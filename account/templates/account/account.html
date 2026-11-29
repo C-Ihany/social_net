@@ -72,8 +72,13 @@
                     </span>
                     {% endif %}
                     {% if region_label %}
-                    <span class="vz-chip vz-chip--static" title="{% trans 'Région' %}">
+                    <span class="vz-chip vz-chip--static" title="{% trans 'Pays de résidence' %}">
                         <span class="material-icons" aria-hidden="true">map</span> {{ region_label }}
+                    </span>
+                    {% endif %}
+                    {% if origin_label %}
+                    <span class="vz-chip vz-chip--static" title="{% trans "Pays d'origine" %}">
+                        <span class="material-icons" aria-hidden="true">public</span> {% trans "Origine" %} : {{ origin_label }}
                     </span>
                     {% endif %}
                     <span class="fihav-stat"

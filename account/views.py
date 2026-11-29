@@ -223,6 +223,10 @@ def account_view(request, *args, **kwargs):
 		context['date_joined'] = account.date_joined
 		from regions import REGION_LABELS
 		context['region_label'] = REGION_LABELS.get(account.region or '', '')
+		# Pays d'origine : affiché seulement s'il diffère du pays où vit le membre
+		import regions as _regions
+		context['origin_label'] = (_regions.COUNTRY_LABELS.get(account.origin_country, '')
+			if account.origin_country and account.origin_country != _regions.country_of(account.region or '') else '')
 
 		# Cover image
 		cover_url = None

@@ -6368,3 +6368,9 @@ msgstr "Vidiny amin'ny %(c)s: ny filazana amin'io vola io ihany no aseho."
 
 msgid "Vaut pour le prix, le loyer et la caution."
 msgstr "Mihatra amin'ny vidiny, ny hofany ary ny antoka."
+
+msgid "Origine"
+msgstr "Fiaviana"
+
+msgid "Image indisponible"
+msgstr "Tsy azo jerena ny sary"

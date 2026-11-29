@@ -14,25 +14,44 @@
     }
     #pied { display: none !important; }
 }
-/* Mobile : position:fixed ancre le layout au viewport visuel.
-   - L'ajustement au clavier virtuel se fait via JS (visualViewport.resize)
-   - Plus besoin de dvh / calc : le JS met à jour bottom dynamiquement */
+/* Mobile : la page de chat occupe exactement le viewport VISUEL.
+   Sur iPhone le clavier ne redimensionne pas la page : il la recouvre. On suit
+   donc window.visualViewport (hauteur réelle au-dessus du clavier + décalage),
+   posés par le script de room.html dans --vvh et --vv-top. Sans ces variables
+   (vieux navigateur), 100dvh sert de repli.
+   - liste des conversations : sous l'en-tête du site, au-dessus de la barre basse ;
+   - conversation ouverte (body.chat-convo-open) : plein écran, comme une messagerie —
+     l'en-tête du site et la barre basse laissent toute la hauteur aux messages ;
+   - clavier ouvert (body.vz-kb-open) : la barre basse disparaît, la saisie est
+     collée au clavier. */
 @media (max-width: 768px) {
-    html, body { overflow: hidden !important; }
+    html, body { overflow: hidden !important; overscroll-behavior: none; }
     main {
-        position: fixed !important;   /* ancré au viewport visuel — clé du fix clavier */
-        top: 62px !important;
+        --chat-top: 62px;
+        --chat-bottom: var(--bnav-h, 58px);
+        position: fixed !important;
+        top: calc(var(--chat-top) + var(--vv-top, 0px)) !important;
         left: 0 !important;
         right: 0 !important;
-        /* Laisser 58px pour la bottom nav (hauteur sans safe-area) */
-        bottom: 58px !important;
-        height: auto !important;
+        bottom: auto !important;
+        height: calc(var(--vvh, 100dvh) - var(--chat-top) - var(--chat-bottom)) !important;
         padding: 0 !important;
         margin: 0 !important;
         overflow: hidden !important;
         min-height: 0 !important;
     }
-    /* Cacher seulement le footer — la bottom nav reste visible */
+    body.vz-kb-open main { --chat-bottom: 0px; }
+    body.chat-convo-open main { --chat-top: 0px; --chat-bottom: 0px; }
+    body.vz-kb-open #zoot-bottom-nav,
+    body.chat-convo-open #zoot-bottom-nav,
+    body.chat-convo-open #header { display: none !important; }
+    /* Conversation plein écran : l'en-tête du chat descend sous l'encoche */
+    body.chat-convo-open #id_room_title {
+        height: calc(56px + env(safe-area-inset-top, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+    /* Clavier ouvert : pas de marge basse « encoche », la saisie touche le clavier */
+    body.vz-kb-open .chat-input-bar { padding-bottom: .45rem; }
     #pied { display: none !important; }
 }
 
@@ -1261,13 +1280,18 @@
    Cadenas de l'en-tête, bandeau, petit cadenas dans les bulles. La fenêtre du code secret
    est la feuille partagée .vz-overlay / .vz-dialog. (static/js/e2ee/chat-secret.js) */
 #vz-secret-banner {
-    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
-    padding: .45rem .9rem; font-size: .8rem; color: var(--text-muted);
+    display: flex; align-items: center; gap: .5rem; flex-shrink: 0;
+    padding: .3rem .75rem; font-size: .76rem; line-height: 1.3; color: var(--text-muted);
     background: rgba(var(--accent-rgb), .07); border-bottom: 1px solid var(--border);
 }
-#vz-secret-banner .material-icons { font-size: 1rem; color: var(--accent); }
-#vz-secret-banner .vz-secret-text { flex: 1; min-width: 12rem; }
-#vz-secret-banner .vz-secret-action { min-height: 44px; }
+#vz-secret-banner .material-icons { font-size: .95rem; color: var(--accent); flex-shrink: 0; }
+#vz-secret-banner .vz-secret-text {
+    flex: 1; min-width: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+#vz-secret-banner .vz-secret-action { min-height: 34px; flex-shrink: 0; white-space: nowrap; }
+/* Pendant la saisie, chaque ligne compte : le bandeau s'efface */
+body.vz-kb-open #vz-secret-banner { display: none; }
 .bubble-lock { font-size: .75rem !important; opacity: .6; margin-right: .2rem; }
 .vz-secret-dialog .vz-field { margin-bottom: .7rem; }
 .vz-secret-error { min-height: 1.2em; margin-bottom: .6rem; }
@@ -1280,3 +1304,21 @@
 .chat-skel-bubble.w35 { width: 35%; } .chat-skel-bubble.w40 { width: 40%; }
 .chat-skel-bubble.w55 { width: 55%; } .chat-skel-bubble.w65 { width: 65%; }
 .chat-skel-bubble.own { align-self: flex-end; }
+
+/* Image qui ne se charge pas (lien expiré, format non lisible) : une tuile sobre
+   au lieu de l'icône « ? » du navigateur dans un grand cadre vide. */
+.chat-img-broken {
+    display: flex; align-items: center; gap: .5rem; padding: .7rem .9rem;
+    color: var(--text-muted); font-size: .82rem; font-style: italic;
+    background: var(--btn-bg); border-radius: 14px;
+}
+.chat-img-broken .material-icons { font-size: 1.2rem; }
+/* Les images réservent leur place avant d'arriver : la liste ne saute plus */
+.msg-file-bubble img.chat-img { min-height: 90px; background: var(--btn-bg); }
+
+/* Zone de saisie : confortable au pouce, le champ grandit avec le texte */
+@media (max-width: 768px) {
+    .chat-input-bar { padding: .45rem .6rem max(.5rem, env(safe-area-inset-bottom, .5rem)); }
+    .chat-input-inner { align-items: flex-end; }
+    #id_chat_log { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding-bottom: .5rem; }
+}

@@ -6281,3 +6281,9 @@ msgstr "Prices in %(c)s: only listings in this currency are shown."
 
 msgid "Vaut pour le prix, le loyer et la caution."
 msgstr "Applies to the price, the rent and the deposit."
+
+msgid "Origine"
+msgstr "Origin"
+
+msgid "Image indisponible"
+msgstr "Image unavailable"

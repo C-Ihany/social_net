@@ -358,6 +358,13 @@
             this.style.height = Math.min(this.scrollHeight, 100) + 'px';
         });
     }
+    /* Toucher « Envoyer » ne doit pas refermer le clavier : on empêche le bouton
+       de prendre le focus (le clic part quand même), on peut enchaîner les messages. */
+    var sendBtn = document.getElementById('id_chat_message_submit');
+    if(sendBtn){
+        sendBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); });
+        sendBtn.addEventListener('mousedown',   function(e){ e.preventDefault(); });
+    }
     // ── Pré-remplissage depuis une fiche Bazar ────────────────────
     {% if bazar_annonce %}
     {% trans "Bonjour, je suis intéressé(e) par votre annonce : " as bz_prefix %}
@@ -606,7 +613,9 @@ function uploadAndSendFile(f){
 {% trans "Fichier illisible sur cet appareil" as ct_s_file_unreadable %}
 {% trans "Déchiffrement…" as ct_s_decrypting %}
 {% trans "Toucher pour télécharger et déchiffrer" as ct_s_tap_decrypt %}
+{% trans "Image indisponible" as ct_img_unavailable %}
 window._CT = {
+  img_unavailable: "{{ ct_img_unavailable|escapejs }}",
   calling_audio:  "{{ ct_calling_audio|escapejs }}",
   calling_video:  "{{ ct_calling_video|escapejs }}",
   inc_audio:      "{{ ct_inc_audio|escapejs }}",
@@ -944,6 +953,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                     chatSocket.send(JSON.stringify(payload));
                     inputEl.value = '';
                     inputEl.style.height = 'auto';
+                    inputEl.dispatchEvent(new Event('input'));   // le micro revient à la place d'« Envoyer »
                     cancelReply();
                 }
             }
@@ -965,6 +975,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         cancelReply();
         inputEl.value = '';
         if(inputEl.style) inputEl.style.height = 'auto';
+        inputEl.dispatchEvent(new Event('input'));   // le micro revient à la place d'« Envoyer »
         inputEl.focus();
     }
 
@@ -978,8 +989,9 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             var errDiv = document.createElement('div');
             errDiv.className = 'chat-err-toast';
             errDiv.textContent = msg;
-            chatLog.appendChild(errDiv);
-            chatLog.scrollTop = chatLog.scrollHeight;
+            /* (liste inversée : le premier enfant est tout en bas, près de la saisie) */
+            chatLog.insertBefore(errDiv, chatLog.firstChild);
+            chatLog.scrollTop = 0;
             setTimeout(function(){ if(errDiv.parentNode) errDiv.remove(); }, 4000);
         }
     }
@@ -1077,53 +1089,58 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             });
         })();
 
-        /* ── Fix clavier virtuel mobile ─────────────────────────────────
-           Comportement selon le navigateur :
-           • iOS Safari  : position:fixed est ancré au VISUAL viewport.
-             bottom:0 = dessus du clavier automatiquement — aucun JS nécessaire.
-           • Android Chrome : position:fixed est ancré au LAYOUT viewport.
-             Quand le clavier s'ouvre, il faut pousser main.style.bottom = kbH
-             pour que l'input reste visible.
-        ─────────────────────────────────────────────────────────────── */
-        if (window.innerWidth <= 768 && window.visualViewport) {
-            var _main    = document.querySelector('main');
-            var _kbTimer = null;
-            /* Détection iOS (iPhone / iPad / iPod + Macs avec touch — iPad en mode desktop) */
-            var _isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            /* Hauteur de la bottom nav (58px base + safe-area) */
-            var _navEl = document.getElementById('zoot-bottom-nav');
-            var _navH  = _navEl ? (_navEl.offsetHeight || 58) : 58;
-
-            function _applyKbFix() {
-                if (!_main) return;
-                if (_isIOS) {
-                    /* iOS : position:fixed = dessus du clavier automatiquement.
-                       On laisse juste la place pour la bottom nav. */
-                    _main.style.bottom = _navH + 'px';
-                } else {
-                    /* Android : ajuster manuellement selon hauteur du clavier.
-                       Quand clavier fermé (kbH=0) → garder place pour la nav.
-                       Quand clavier ouvert (kbH>0) → pousser main au-dessus du clavier. */
-                    var vvH = Math.round(window.visualViewport.height);
-                    var kbH = Math.max(0, Math.round(window.innerHeight) - vvH);
-                    _main.style.bottom = Math.max(kbH, _navH) + 'px';
+        /* ── Clavier virtuel et hauteur réelle (mobile) ─────────────────
+           Sur iPhone le clavier RECOUVRE la page au lieu de la redimensionner :
+           la zone de saisie, posée en bas, se retrouvait dessous. On suit donc
+           window.visualViewport (la partie réellement visible) et on donne sa
+           hauteur et son décalage à la feuille de style (--vvh, --vv-top) :
+           la page de chat tient toujours exactement au-dessus du clavier.
+           Même mécanique sur Android, que le clavier redimensionne ou non. */
+        (function(){
+            var vv = window.visualViewport, root = document.documentElement;
+            if (!vv) return;
+            var log = document.getElementById('id_chat_log');
+            var ta  = document.getElementById('id_chat_message_input');
+            var full = vv.height, raf = 0;
+            function apply(){
+                raf = 0;
+                if (window.innerWidth > 768) {
+                    root.style.removeProperty('--vvh'); root.style.removeProperty('--vv-top');
+                    document.body.classList.remove('vz-kb-open');
+                    return;
                 }
+                var h = vv.height;
+                if (h > full) full = h;                      // plus grande hauteur vue = sans clavier
+                var kb = (full - h) > 120;
+                var nearBottom = log && Math.abs(log.scrollTop) < 160;   // (liste inversée : le bas est à 0)
+                var was = document.body.classList.contains('vz-kb-open');
+                root.style.setProperty('--vvh', Math.round(h) + 'px');
+                root.style.setProperty('--vv-top', Math.round(vv.offsetTop) + 'px');
+                document.body.classList.toggle('vz-kb-open', kb);
+                // On lisait le bas de la conversation : on y reste quand le clavier s'ouvre
+                if (log && (nearBottom || (kb && !was))) log.scrollTop = 0;
             }
+            function schedule(){ if (!raf) raf = requestAnimationFrame(apply); }
+            vv.addEventListener('resize', schedule, { passive: true });
+            vv.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('orientationchange', function(){ full = 0; setTimeout(apply, 350); });
+            if (ta) {
+                // iOS annonce le clavier avec retard : on repasse après l'animation
+                ta.addEventListener('focus', function(){ setTimeout(apply, 60); setTimeout(apply, 350); });
+                ta.addEventListener('blur',  function(){ setTimeout(apply, 120); });
+            }
+            apply();
+        })();
 
-            window.visualViewport.addEventListener('resize', function() {
-                clearTimeout(_kbTimer);
-                _kbTimer = setTimeout(_applyKbFix, 30);
-            }, { passive: true });
-
-            /* Empêcher le scroll de page (iOS) */
-            window.addEventListener('scroll', function() {
-                window.scrollTo(0, 0);
-            }, { passive: true });
-
-            /* Dimensionnement initial */
-            _applyKbFix();
-        }
+        /* Conversation ouverte sur mobile : plein écran (l'en-tête du site et la
+           barre basse s'effacent). La classe suit celle du panneau de chat. */
+        (function(){
+            var page = document.querySelector('.chat-page');
+            if (!page) return;
+            function sync(){ document.body.classList.toggle('chat-convo-open', page.classList.contains('chat-in-convo')); }
+            new MutationObserver(sync).observe(page, { attributes: true, attributeFilter: ['class'] });
+            sync();
+        })();
 
         // Pré-remplir le message si on vient d'une réponse de story
         {% if story_reply_msg %}
@@ -1671,7 +1688,6 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
     }
 
     /* ── Date separator ─────────────────────────────────────────── */
-    var _lastSeenDate = null;
 
     /* Convertit la partie "date" du timestamp en label lisible en français */
     function _formatDateLabel(raw){
@@ -1715,13 +1731,45 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         return sep;
     }
 
-    function _insertDateSeparatorIfNeeded(chatLog, timestamp, isNewMessage){
+    /* Séparateurs de date. La liste est inversée (column-reverse) : le premier
+       enfant est tout en bas. L'étiquette d'un jour doit se trouver AU-DESSUS de
+       ses messages, donc APRÈS eux dans le DOM.
+       - historique (du plus récent au plus ancien, ajouté en fin de liste) : une
+         étiquette « du haut » suit le message le plus ancien affiché ; quand le
+         jour change, elle reste où elle est (au-dessus de son groupe) et une
+         nouvelle prend le relais ;
+       - nouveau message (inséré tout en bas) : si son jour n'est pas celui du
+         dernier message, son étiquette est insérée juste avant lui. */
+    var _topSep = null, _topSepDate = null, _newestDate = null;
+
+    function _dateSepBeforeInsert(chatLog, timestamp, isNewMessage){
         var dateLabel = _extractDate(timestamp);
-        if(dateLabel && dateLabel !== _lastSeenDate){
-            var sep = _makeDateSeparator(dateLabel);
-            if(isNewMessage) chatLog.insertBefore(sep, chatLog.firstChild);
-            else             chatLog.appendChild(sep);
-            _lastSeenDate = dateLabel;
+        if(!dateLabel) return;
+        if(isNewMessage){
+            if(_newestDate !== null && dateLabel !== _newestDate){
+                chatLog.insertBefore(_makeDateSeparator(dateLabel), chatLog.firstChild);
+            }
+            _newestDate = dateLabel;
+            if(_topSepDate === null) _topSepDate = dateLabel;   // conversation vide jusque-là
+        } else if(_newestDate === null){
+            _newestDate = dateLabel;      // premier message d'historique = le plus récent
+        }
+    }
+
+    function _dateSepAfterInsert(chatLog, timestamp, isNewMessage){
+        var dateLabel = _extractDate(timestamp);
+        if(!dateLabel) return;
+        if(isNewMessage){
+            // Premier message d'une conversation vide : son étiquette au-dessus
+            if(!_topSep){ _topSep = _makeDateSeparator(dateLabel); _topSepDate = dateLabel; chatLog.appendChild(_topSep); }
+            return;
+        }
+        if(_topSep && dateLabel === _topSepDate){
+            chatLog.appendChild(_topSep);                 // même jour : l'étiquette remonte au-dessus
+        } else {
+            _topSep = _makeDateSeparator(dateLabel);      // jour plus ancien : nouvelle étiquette du haut
+            _topSepDate = dateLabel;
+            chatLog.appendChild(_topSep);
         }
     }
 
@@ -1748,8 +1796,10 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                 return;
         }
 
+        /* Sur ordinateur, le curseur revient dans la saisie. Sur téléphone, non :
+           chaque message reçu (ou l'ouverture d'une conversation) faisait surgir le clavier. */
         var input = document.getElementById('id_chat_message_input');
-        if(input) input.focus();
+        if(input && window.matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus();
     }
 
     function createChatMessageElement(msg, msg_id, username, profile_image, user_id, timestamp, maintainPosition, isNewMessage, data){
@@ -1874,10 +1924,11 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         })(msg_id, cleanName, msg.trim().substring(0, 100));
         row.appendChild(replyBtn);
 
-        _insertDateSeparatorIfNeeded(chatLog, timestamp, isNewMessage);
+        _dateSepBeforeInsert(chatLog, timestamp, isNewMessage);
 
         if(isNewMessage) chatLog.insertBefore(row, chatLog.firstChild);
         else chatLog.appendChild(row);
+        _dateSepAfterInsert(chatLog, timestamp, isNewMessage);
 
         if(!maintainPosition) chatLog.scrollTop = 0;
     }
@@ -1932,6 +1983,18 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                 var lb = document.getElementById('chat-lightbox');
                 document.getElementById('chat-lightbox-img').src = furl;
                 lb.hidden = false;
+            });
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.addEventListener("error", function(){
+                var tile = document.createElement("div");
+                tile.className = "chat-img-broken";
+                var ic = document.createElement("span");
+                ic.className = "material-icons"; ic.setAttribute("aria-hidden", "true"); ic.textContent = "broken_image";
+                var tx = document.createElement("span");
+                tx.textContent = _ct('img_unavailable', 'Image indisponible');
+                tile.appendChild(ic); tile.appendChild(tx);
+                if (img.parentNode) img.parentNode.replaceChild(tile, img);
             });
             fileBubble.appendChild(img);
         } else if(ftype === 'video'){
@@ -1998,10 +2061,11 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         /* (fichier chiffré : la bulle d'attente est remplacée à sa place par le fichier déchiffré) */
         if(replaceRow && replaceRow.parentNode){ replaceRow.parentNode.replaceChild(row, replaceRow); return row; }
 
-        _insertDateSeparatorIfNeeded(chatLog, data.natural_timestamp, isNewMessage);
+        _dateSepBeforeInsert(chatLog, data.natural_timestamp, isNewMessage);
 
         if(isNewMessage) chatLog.insertBefore(row, chatLog.firstChild);
         else chatLog.appendChild(row);
+        _dateSepAfterInsert(chatLog, data.natural_timestamp, isNewMessage);
 
         if(!maintainPosition) chatLog.scrollTop = 0;
         return row;
@@ -2009,7 +2073,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
 
     function clearChatLog(){
         document.getElementById("id_chat_log").innerHTML = "";
-        _lastSeenDate = null;
+        _topSep = null; _topSepDate = null; _newestDate = null;
     }
 
     function setPageNumber(pageNumber){
