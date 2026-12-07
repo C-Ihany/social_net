@@ -182,13 +182,13 @@
 }
 .pc-body {
     padding: .2rem 1.1rem .7rem; color: var(--text);
-    font-size: .9rem; line-height: 1.68; opacity: .9;
-    max-height: 160px;
+    font-size: .95rem; line-height: 1.55;
+    max-height: calc(1.55em * 4 + .2rem);   /* quatre lignes ; le reste se déplie au toucher */
     overflow: hidden;
     position: relative;
-    cursor: pointer;
 }
-.pc-body:not(.expanded)::after {
+.pc-body.is-clamped:not(.expanded) { cursor: pointer; }
+.pc-body.is-clamped:not(.expanded)::after {
     content: '';
     position: absolute;
     bottom: 0; left: 0; right: 0;
@@ -200,7 +200,7 @@
     max-height: none;
     overflow-x: hidden;
     overflow-y: visible;
-    cursor: default;
+    cursor: pointer;
 }
 .pc-body.expanded::after { display: none; }
 .pc-body img { max-width: 100%; border-radius: 8px; margin: .3rem 0; }
@@ -655,6 +655,21 @@
 .pc-repost-count .material-icons { font-size: 1rem; }
 .pc-comment-send { width: 40px; height: 40px; }
 .pc-comment-reply-btn, .pc-comment-del { min-height: 28px; }
+/* « J'aime » d'un commentaire : cœur discret + compteur (masqué à 0).
+   Cible tactile de 40 px ; les marges négatives gardent la ligne compacte. */
+.pc-comment-like {
+    display: inline-flex; align-items: center; justify-content: center; gap: .2rem;
+    min-width: 40px; min-height: 40px; margin: -6px -.35rem; padding: 0 .35rem;
+    background: none; border: 0; border-radius: 999px; cursor: pointer;
+    color: var(--text-muted); font-family: inherit; font-size: .72rem; font-weight: 700;
+    transition: color .12s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+}
+.pc-comment-like .material-icons { font-size: 1.05rem; }
+.pc-comment-like:hover { color: var(--danger); }
+.pc-comment-like:active { transform: scale(.9); }
+.pc-comment-like:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.pc-comment-like.is-liked { color: var(--danger); }
 .pc-comment-textarea.is-invalid, .pc-reply-textarea.is-invalid { border-color: var(--danger); }
 .reaction-emoji-btn { min-width: 44px; min-height: 44px; }
 .post-card--detail .pc-comment-list { max-height: none; overflow: visible; }
@@ -669,3 +684,37 @@
 }
 .pc-mention-ac__item:hover, .pc-mention-ac__item:focus-visible { background: var(--btn-bg); }
 .pc-read-more { padding: 0; }
+
+/* ── Double-tap « J'adore » : cœur qui éclot au centre de la photo ── */
+.pc-heart-burst {
+    position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
+    font-size: 5.5rem; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.45);
+    transform: translate(-50%, -50%) scale(0); opacity: 0;
+    animation: pcHeartBurst .85s cubic-bezier(.2,.9,.3,1.2) forwards;
+}
+@keyframes pcHeartBurst {
+    0%   { transform: translate(-50%, -50%) scale(0);    opacity: 0; }
+    25%  { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+    45%  { transform: translate(-50%, -50%) scale(.95);  opacity: 1; }
+    75%  { transform: translate(-50%, -50%) scale(1);    opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-heart-burst { animation-duration: .01s; } }
+
+/* ── Fil mobile bord à bord (2026-12) ──────────────────────────────────
+   Sur téléphone, les publications du fil occupent toute la largeur, sans
+   carte arrondie ni ombre : la photo touche les deux bords de l'écran. */
+@media (max-width: 600px) {
+    .feed-main .post-card {
+        /* !important : la feuille de base fixe rayon et marge des cartes sur mobile */
+        border-radius: 0 !important; box-shadow: none; margin-bottom: .5rem !important;
+        border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .feed-main .post-card:hover { top: 0; box-shadow: none; }
+    .feed-main .pc-gallery { margin-top: .5rem; max-height: none; gap: 2px; }
+    /* Photo seule : grand format, au plus 4:5 comme sur les applis photo */
+    .feed-main .pc-gallery-1 .pc-gal-item { min-height: 0; max-height: 125vw; }
+    .feed-main .pc-gallery-1 .pc-gal-img { height: auto; max-height: 125vw; }
+    .feed-main .pc-gal-item:hover .pc-gal-img { transform: none; }
+}
+

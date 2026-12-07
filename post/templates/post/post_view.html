@@ -125,6 +125,15 @@
 
         {% include 'stories/story_bar.html' %}
 
+        {# Raccourcis (mobile) : les rubriques qui ne sont plus dans la barre du bas #}
+        <nav class="feed-shortcuts" aria-label="{% trans 'Rubriques' %}">
+            <a class="feed-shortcut" href="{% url 'bazar:index' %}"><span class="material-icons" aria-hidden="true">storefront</span>Bazar</a>
+            <a class="feed-shortcut" href="{% url 'resto:index' %}"><span class="material-icons" aria-hidden="true">restaurant</span>Resto</a>
+            <a class="feed-shortcut" href="{% url 'group:list' %}"><span class="material-icons" aria-hidden="true">groups</span>{% trans "Groupes" %}</a>
+            <a class="feed-shortcut" href="{% url 'tourisme:home' %}"><span class="material-icons" aria-hidden="true">travel_explore</span>{% trans "Voyage" %}</a>
+            <a class="feed-shortcut" href="{% url 'post:tendances' %}"><span class="material-icons" aria-hidden="true">trending_up</span>{% trans "Tendances" %}</a>
+        </nav>
+
         <!-- ── Onglets : Mon fil · Pour toi · Ma région (contrôle segmenté partagé) ── -->
         <nav class="vz-segmented vz-segmented--block feed-tabs" aria-label="{% trans "Onglets du fil" %}">
             <a href="{% url 'post:post-view' %}?tab=feed" class="vz-seg{% if active_tab == 'feed' %} active{% endif %}"
@@ -174,6 +183,11 @@
                     {% trans "What's new" %} {{ request.user.username }} ?
                 </button>
 
+                {# État FERMÉ : accès direct aux photos, à droite de la pastille #}
+                <button class="cb-quick-photo" id="cb-quick-photo" type="button" aria-label="{% trans 'Photos' %}" title="{% trans 'Photos' %}">
+                    <span class="material-icons" aria-hidden="true">photo_library</span>
+                </button>
+
                 {# État OUVERT : textarea (remplace le pill) #}
                 <textarea id="cb-body" rows="2"
                     placeholder="{% trans "What's on your mind?" %}"
@@ -183,31 +197,29 @@
             {# Mosaïque prévisualisation (visible uniquement si fichiers) #}
             <div id="cb-preview-grid"></div>
 
-            {# Pied formulaire : Annuler + Publier (visible uniquement si ouvert) #}
-            <div id="cb-submit-bar">
-                <span id="cb-file-count"></span>
-                <button type="button" id="cb-cancel-btn" class="vz-btn vz-btn--muted vz-btn--sm">
-                    {% trans "Annuler" %}
-                </button>
-                <button type="button" id="cb-submit-btn" class="vz-btn vz-btn--primary vz-btn--sm">
-                    <span class="material-icons" aria-hidden="true">send</span>
-                    {% trans "Publier" %}
-                </button>
-            </div>
+            <span id="cb-file-count"></span>
 
-            <hr class="create-box-divider">
-
-            {# ── Boutons d'action ── #}
-            <div class="create-box-actions">
-                <button class="create-box-action photo" type="button" id="cb-photo-btn">
-                    <span class="material-icons">add_photo_alternate</span><span class="btn-label"> {% trans "Photos" %}</span>
-                </button>
-                <button class="create-box-action file" type="button" id="cb-file-btn">
-                    <span class="material-icons">attach_file</span><span class="btn-label"> {% trans "File" %}</span>
-                </button>
-                <button class="create-box-action post" type="button" id="cb-write-btn">
-                    <span class="material-icons">edit_note</span><span class="btn-label"> {% trans "Write" %}</span>
-                </button>
+            {# Barre d'outils (visible quand la boîte est ouverte) : pièces jointes à gauche, Publier à droite #}
+            <div class="cb-toolbar">
+                <div class="create-box-actions">
+                    <button class="create-box-action photo" type="button" id="cb-photo-btn" aria-label="{% trans 'Photos' %}" title="{% trans 'Photos' %}">
+                        <span class="material-icons" aria-hidden="true">photo_library</span>
+                    </button>
+                    <button class="create-box-action file" type="button" id="cb-file-btn" aria-label="{% trans 'File' %}" title="{% trans 'File' %}">
+                        <span class="material-icons" aria-hidden="true">attach_file</span>
+                    </button>
+                    <a class="create-box-action post" id="cb-write-btn" href="{% url 'post:addPost' %}" aria-label="{% trans 'Éditeur complet' %}" title="{% trans 'Éditeur complet' %}">
+                        <span class="material-icons" aria-hidden="true">open_in_full</span>
+                    </a>
+                </div>
+                <div id="cb-submit-bar">
+                    <button type="button" id="cb-cancel-btn" class="vz-btn vz-btn--ghost vz-btn--sm">
+                        {% trans "Annuler" %}
+                    </button>
+                    <button type="button" id="cb-submit-btn" class="vz-btn vz-btn--primary vz-btn--sm vz-btn--pill is-empty">
+                        {% trans "Publier" %}
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -233,6 +245,9 @@
 
         var selectedFiles = [];
         var isOpen = false;
+        var quickPhoto = document.getElementById('cb-quick-photo');
+        /* « Publier » reste estompé tant qu'il n'y a ni texte ni fichier */
+        function syncSubmit() { submitBtn.classList.toggle('is-empty', !bodyTA.value.trim() && !selectedFiles.length); }
         {% trans "Retirer" as cb_remove %}{% trans "%s fichier sélectionné" as cb_file %}{% trans "%s fichiers sélectionnés" as cb_files %}
         {% trans "Publication…" as cb_sending %}{% trans "Erreur lors de la publication." as cb_err %}{% trans "Erreur réseau." as cb_net %}{% trans "Publier" as cb_publish %}
         var CB_T = { remove: "{{ cb_remove|escapejs }}", file: "{{ cb_file|escapejs }}", files: "{{ cb_files|escapejs }}",
@@ -243,6 +258,7 @@
         function expand(doFocus) {
             if (isOpen) return;
             isOpen = true;
+            box.classList.add('is-open');
             trigger.style.display = 'none';
             bodyTA.style.display  = 'block';
             submitBar.classList.add('open');
@@ -253,6 +269,7 @@
         function collapse() {
             if (!isOpen) return;
             isOpen = false;
+            box.classList.remove('is-open');
             bodyTA.style.display  = 'none';
             bodyTA.value          = '';
             bodyTA.style.height   = '';
@@ -261,6 +278,7 @@
             selectedFiles = [];
             prevGrid.innerHTML = ''; prevGrid.style.display = 'none';
             fileCount.textContent = '';
+            syncSubmit();
         }
 
         /* ── Auto-resize textarea ── */
@@ -278,6 +296,7 @@
 
         function renderPreview() {
             var n = selectedFiles.length;
+            syncSubmit();
             if (!n) {
                 prevGrid.style.display='none'; prevGrid.innerHTML=''; prevGrid.className='';
                 fileCount.textContent=''; return;
@@ -329,7 +348,8 @@
 
         /* ── Listeners ── */
         trigger.addEventListener('click', function(){ expand(); });
-        writeBtn.addEventListener('click', function(){ expand(); });
+        bodyTA.addEventListener('input', syncSubmit);
+        quickPhoto.addEventListener('click', function(){ photoBtn.click(); });
         photoBtn.addEventListener('click', function(){ mediaInput.value=''; mediaInput.click(); expand(false); });
         fileBtn.addEventListener('click',  function(){ fileInput.value='';  fileInput.click();  expand(false); });
         cancelBtn.addEventListener('click', function(){ collapse(); });

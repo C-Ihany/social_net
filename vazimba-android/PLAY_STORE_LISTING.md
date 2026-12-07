@@ -2,24 +2,24 @@
 
 ## Titre de l'application (max 30 caractères)
 ```
-Vazimba — Réseau africain
+Vazimba — Réseau social
 ```
-*(25 caractères)*
+*(23 caractères)*
 
 ---
 
 ## Description courte (max 80 caractères)
 ```
-Le réseau social africain : posts, stories, chat, appels vidéo et bazar.
+Le réseau social ouvert à tous : posts, stories, chat, appels et bazar.
 ```
-*(73 caractères)*
+*(71 caractères)*
 
 ---
 
 ## Description complète (max 4000 caractères)
 
 ```
-🌍 Vazimba, le réseau social fait par et pour les Africains.
+🌍 Vazimba, le réseau social ouvert à tout le monde.
 
 Restez connecté avec vos amis et votre famille, partagez vos moments, achetez et vendez localement — en trois langues.
 
@@ -51,7 +51,7 @@ Créez ou rejoignez des groupes thématiques : quartier, école, équipe, associ
 ═══════════════════════════════
 🛒 BAZAR — PETITES ANNONCES
 ═══════════════════════════════
-Achetez et vendez entre particuliers : téléphones, vêtements, électroménager, services… Filtrez par région. Contactez le vendeur directement par message. Les vendeurs vérifiés ont un badge de confiance.
+Achetez et vendez entre particuliers : téléphones, vêtements, électroménager, services… Filtrez par pays. Contactez le vendeur directement par message. Les vendeurs vérifiés ont un badge de confiance.
 
 ═══════════════════════════════
 📡 LIVE STREAMING
@@ -70,7 +70,7 @@ Interface disponible en trois langues.
 
 ---
 
-Vazimba est un projet indépendant, né en Afrique, pour l'Afrique.
+Vazimba est un projet indépendant, ouvert à tous, partout dans le monde.
 
 Rejoignez la communauté Vazimba dès aujourd'hui !
 ```
@@ -115,7 +115,7 @@ Rejoignez la communauté Vazimba dès aujourd'hui !
 ### Feature Graphic (obligatoire) :
 - Taille exacte : **1 024 × 500 px**
 - Format : JPEG ou PNG 24 bits (pas d'alpha)
-- Suggestion : fond `#1a1a2e` avec logo Vazimba centré + slogan "Le réseau social africain"
+- Suggestion : fond `#1a1a2e` avec logo Vazimba centré + slogan "Le réseau social ouvert à tous"
 
 ---
 

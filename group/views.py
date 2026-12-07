@@ -38,8 +38,9 @@ def _enrich_posts(posts, post_ids, user):
     from django.db.models import Count as DjCount
 
     # Commentaires
+    from post.comments_utils import with_like_info
     comments_all = list(
-        Comment.objects.filter(post_id__in=post_ids)
+        with_like_info(Comment.objects.filter(post_id__in=post_ids), user)
         .select_related('author').order_by('created_at')
     )
     top_by_post = {}

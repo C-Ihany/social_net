@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}
+  Bouton « j'aime » d'un commentaire ou d'une réponse (paramètre : c).
+  Le clic est géré par délégation dans static/js/vz-post-card.js
+  ([data-comment-like]) ; le même balisage y est produit par commentHtml()
+  pour les commentaires ajoutés ou reçus en direct.
+{% endcomment %}<button type="button" class="pc-comment-like{% if c.liked_by_me %} is-liked{% endif %}" data-comment-like="{{ c.id }}"
+        aria-pressed="{% if c.liked_by_me %}true{% else %}false{% endif %}" aria-label="{% trans 'Aimer ce commentaire' %}">
+    <span class="material-icons" aria-hidden="true">{% if c.liked_by_me %}favorite{% else %}favorite_border{% endif %}</span>
+    <span class="pc-comment-like-count"{% if not c.like_count %} hidden{% endif %}>{{ c.like_count|default:0 }}</span>
+</button>

@@ -1,0 +1,21 @@
+node_modules/
+
+# Générés par « npx cap sync ios »
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/capacitor-cordova-ios-plugins/
+
+# Xcode
+ios/App/build/
+ios/App/output/
+ios/DerivedData/
+xcuserdata/
+*.xcarchive
+*.ipa
+
+# Signature — ne jamais committer
+*.p8
+*.p12
+*.mobileprovision
+ExportOptions.local.plist

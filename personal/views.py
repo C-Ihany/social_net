@@ -70,6 +70,11 @@ def landing_view(request):
 	if request.user.is_authenticated:
 		from django.shortcuts import redirect
 		return redirect('post:post-view')
+	# Dans l'application installée, la vitrine n'a pas sa place : on arrive sur la connexion
+	from ZOOT.context_processors import native_platform
+	if native_platform(request):
+		from django.shortcuts import redirect
+		return redirect('login')
 
 	now = timezone.now()
 
@@ -90,10 +95,10 @@ def landing_view(request):
 
 	context = {
 		'announcements': announcements,
-		'page_title': 'Vazimba — le réseau social africain',
+		'page_title': 'Vazimba — le réseau social ouvert à tous',
 		'meta_description': (
-			"Vazimba réunit l'Afrique et sa diaspora : fil d'actualité, stories, "
-			"Bazar pour acheter et vendre, groupes, lives et découverte du continent. "
+			"Vazimba, le réseau social ouvert à tous : fil d'actualité, stories, messages, "
+			"Bazar pour acheter et vendre, groupes, lives et idées de voyage. "
 			"Gratuit, en trois langues."
 		),
 		'hero': hero,

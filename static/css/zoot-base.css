@@ -1035,6 +1035,13 @@ html.data-saver .ds-img-wrap { position: relative; }
                 color: var(--neon-cyan, var(--accent));
             }
 
+            /* Onglet Profil : la photo du membre, cerclée quand l'onglet est actif */
+            .zbn-avatar {
+                width: 26px; height: 26px; border-radius: 50%; object-fit: cover;
+                border: 2px solid transparent; background: var(--bg-soft, var(--border));
+            }
+            .zbn-item.active .zbn-avatar { border-color: var(--accent); }
+
             /* New post button — highlighted */
             .zbn-item.zbn-new {
                 color: var(--bg-card);
@@ -2110,3 +2117,19 @@ a.vz-card:hover .vz-card__chevron, .vz-card--link:hover .vz-card__chevron { colo
 
 /* Bouton « S'inscrire » de l'en-tête visiteur : lisible en thème sombre */
 [data-theme="dark"] a.zoot-anon-signup, [data-theme="dark"] a.zoot-anon-signup:hover { color: var(--on-accent); }
+
+/* ── Tirer pour rafraîchir (application et PWA installée ; voir vz-core.js) ── */
+html.vz-ptr-on, html.vz-ptr-on body { overscroll-behavior-y: contain; }
+.vz-ptr {
+    position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; z-index: 9000;
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, .16);
+    transform: translate(-50%, -48px); opacity: 0; pointer-events: none;
+}
+.vz-ptr .material-icons { font-size: 1.35rem; }
+.vz-ptr.is-ready { color: var(--accent); }
+.vz-ptr.is-loading .material-icons { animation: vz-ptr-spin .7s linear infinite; }
+@keyframes vz-ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vz-ptr.is-loading .material-icons { animation-duration: 1.6s; } }

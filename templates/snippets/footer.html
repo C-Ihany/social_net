@@ -11,11 +11,13 @@
             <a href="/" aria-label="Vazimba">
                 <img class="vz-footer-logo" src="{% static 'logo/vazimba_v2_icon.png' %}" alt="Vazimba" onerror="this.style.display='none'">
             </a>
-            <p class="vz-footer-tagline">{% trans "Le réseau social africain." %}</p>
+            <p class="vz-footer-tagline">{% trans "Le réseau social ouvert à tous." %}</p>
+            {% if vz_native != 'ios' %}
             <p class="vz-footer-dl">{% trans "Téléchargez l'application Android" %}</p>
             <a class="vz-footer-badge" href="https://play.google.com/store/apps/details?id=com.vazimba.io" target="_blank" rel="noopener" title="{% trans 'Vazimba sur Google Play' %}">
                 <img src="{% static 'logo/google-play-badge-fr.png' %}" alt="{% trans 'Disponible sur Google Play' %}" loading="lazy">
             </a>
+            {% endif %}
         </div>
 
         <!-- Navigation -->
@@ -37,9 +39,9 @@
             <a href="{% url 'group:list' %}">{% trans "Groupes" %}</a>
             <a href="{% url 'bazar:create' %}">{% trans "Vendre au Bazar" %}</a>
             <a href="{% url 'resto:vendor_dashboard' %}">{% trans "Ouvrir un Resto" %}</a>
-            <a href="https://play.google.com/store/apps/details?id=com.vazimba.io" target="_blank" rel="noopener">
+{% if vz_native != 'ios' %}            <a href="https://play.google.com/store/apps/details?id=com.vazimba.io" target="_blank" rel="noopener">
                 <span class="material-icons" aria-hidden="true">android</span>{% trans "Appli Android" %}
-            </a>
+            </a>{% endif %}
         </nav>
 
         <!-- Contact + langues -->

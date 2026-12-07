@@ -11,7 +11,7 @@
 
 {% block content %}
 {{ initial_items|json_script:"vf-initial" }}
-<div class="vf-stage" id="vf-stage">
+<div class="vf-stage" id="vf-stage" data-vz-no-ptr>
     <div class="vf-scroller" id="vf-scroller" data-next="{{ next_offset|default_if_none:'' }}"
          data-more-url="{% url 'post:video-feed-more' %}"
          data-react-url="{% url 'post:react-post' %}"
@@ -41,7 +41,8 @@
 <section class="vf-cs" id="vf-cs" aria-label="{% trans 'Commentaires' %}"
          data-list-url="{% url 'post:new-comments' 0 %}"
          data-add-url="{% url 'post:add-comment' 0 %}"
-         data-del-url="{% url 'post:delete-comment' 0 %}">
+         data-del-url="{% url 'post:delete-comment' 0 %}"
+         data-like-url="{% url 'post:like-comment' 0 %}">
     <div class="vf-cs-head">
         <span id="vf-cs-title">{% trans "Commentaires" %}</span>
         <button type="button" class="vf-cs-close" id="vf-cs-close" aria-label="{% trans 'Fermer' %}"><span class="material-icons">close</span></button>
@@ -104,7 +105,8 @@
         {% trans 'Commentaires' as L_comments %}comments: "{{ L_comments|escapejs }}",
         {% trans 'Aucun commentaire. Soyez le premier !' as L_noComment %}noComment: "{{ L_noComment|escapejs }}",
         {% trans 'Supprimer' as L_del %}del: "{{ L_del|escapejs }}",
-        {% trans 'Supprimer ce commentaire ?' as L_confirmDel %}confirmDel: "{{ L_confirmDel|escapejs }}"
+        {% trans 'Supprimer ce commentaire ?' as L_confirmDel %}confirmDel: "{{ L_confirmDel|escapejs }}",
+        {% trans 'Aimer ce commentaire' as L_likeComment %}likeComment: "{{ L_likeComment|escapejs }}"
     };
 
     function csrf() { var m = document.cookie.match(/csrftoken=([^;]+)/); return m ? m[1] : ''; }
@@ -244,7 +246,12 @@
         div.innerHTML = '<a href="' + PROFILE_URL.replace('/0/', '/' + c.author_id + '/') + '"><img src="' + esc(c.avatar) + '" alt=""></a>' +
             '<div class="vf-cs-body"><b>' + esc(c.author) + '</b><p>' + esc(c.body) + '</p>' +
             '<div class="vf-cs-meta"><span>' + esc(c.created_at) + '</span>' +
+            '<button type="button" class="vf-cs-like' + (c.liked ? ' is-liked' : '') + '" aria-pressed="' + (c.liked ? 'true' : 'false') + '" aria-label="' + esc(L.likeComment) + '">' +
+            '<span class="material-icons" aria-hidden="true">' + (c.liked ? 'favorite' : 'favorite_border') + '</span>' +
+            '<span class="vf-cs-like-n"' + (c.like_count > 0 ? '' : ' hidden') + '>' + (parseInt(c.like_count, 10) || 0) + '</span></button>' +
             (canDel ? '<button type="button" class="vf-cs-del">' + L.del + '</button>' : '') + '</div></div>';
+        var likeBtn = div.querySelector('.vf-cs-like');
+        likeBtn.onclick = function () { likeComment(c.id, likeBtn); };
         var del = div.querySelector('.vf-cs-del');
         if (del) del.onclick = function () {
             vzConfirm({ text: L.confirmDel, danger: true, confirmText: L.del }).then(function (ok) {
@@ -254,6 +261,30 @@
             });
         };
         return div;
+    }
+    /* « J'aime » d'un commentaire : affichage optimiste, retour arrière si la requête échoue */
+    function paintLike(btn, liked, count) {
+        btn.classList.toggle('is-liked', liked);
+        btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        btn.querySelector('.material-icons').textContent = liked ? 'favorite' : 'favorite_border';
+        var n = btn.querySelector('.vf-cs-like-n');
+        n.textContent = count; n.hidden = !(count > 0);
+    }
+    function likeComment(id, btn) {
+        if (btn._busy) return;
+        var wasLiked = btn.classList.contains('is-liked');
+        var wasCount = parseInt(btn.querySelector('.vf-cs-like-n').textContent, 10) || 0;
+        btn._busy = true;
+        paintLike(btn, !wasLiked, Math.max(0, wasCount + (wasLiked ? -1 : 1)));
+        fetch(csUrl('like', id), { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': csrf(), 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) { btn._busy = false; paintLike(btn, !!d.liked, parseInt(d.count, 10) || 0); })
+            .catch(function () {
+                btn._busy = false;
+                paintLike(btn, wasLiked, wasCount);
+                var msg = (window.VZ_I18N || {}).error || '';
+                if (window.vzToast) window.vzToast(msg, 'error'); else if (msg) toast(msg);
+            });
     }
     function showEmpty() { csList.innerHTML = '<div class="vf-cs-empty">' + L.noComment + '</div>'; }
     function appendComment(c, scroll) {

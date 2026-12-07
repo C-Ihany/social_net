@@ -196,7 +196,7 @@ def _order_payload(order):
 
 def resto_index(request):
     """Page principale : restaurants approuvés, filtres catégorie / région / recherche."""
-    from regions import REGION_CHOICES, REGION_LABELS
+    from regions import REGION_LABELS, filter_codes, region_choices_for
 
     qs = Restaurant.objects.filter(is_approved=True, is_active=True).select_related('owner')
 
@@ -211,10 +211,10 @@ def resto_index(request):
     if cat:
         qs = qs.filter(category=cat)
     if region:
-        qs = qs.filter(region=region)
-    # « Près de moi » : le pays où l'on vit ; pour la diaspora, le pays d'origine
+        qs = qs.filter(region__in=filter_codes(region))
+    # « Près de moi » : le pays où l'on vit, et le pays d'origine s'il diffère
     from regions import nearby_label, nearby_q
-    near_q = nearby_q(request.user, 'region', 'owner') if request.user.is_authenticated else None
+    near_q = nearby_q(request.user, 'region', None) if request.user.is_authenticated else None   # l'origine du gérant ne compte pas
     near = bool(request.GET.get('near')) and near_q is not None
     if near:
         qs = qs.filter(near_q)
@@ -241,7 +241,7 @@ def resto_index(request):
         'page_obj': page_obj, 'total': paginator.count,
         'q': q, 'sel_cat': cat, 'sel_region': region, 'sort': sort,
         'categories': Restaurant.CATEGORY_CHOICES,
-        'regions': [r for r in REGION_CHOICES if r[0]], 'sel_region_label': REGION_LABELS.get(region, ''),
+        'regions': region_choices_for(region)[1:], 'sel_region_label': REGION_LABELS.get(region, ''),
         'near': near, 'near_label': nearby_label(request.user) if near_q is not None else '',
         'cart_summary': _cart_summary(cart),
         'my_restaurants': request.user.restaurants.exists() if request.user.is_authenticated else False,

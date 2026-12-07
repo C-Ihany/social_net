@@ -1322,3 +1322,147 @@ body.vz-kb-open #vz-secret-banner { display: none; }
     .chat-input-inner { align-items: flex-end; }
     #id_chat_log { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding-bottom: .5rem; }
 }
+
+
+/* ════════════════════════════════════════════════════════════════════
+   Rendu des messages (2026-11-29)
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Groupes : la liste est inversée (le premier enfant est en bas), donc
+   « A + B » = B juste AU-DESSUS de A. Dans une suite de messages du même
+   auteur, seule la bulle du bas garde la photo ; un changement d'auteur aère. */
+.message-container { margin-bottom: 3px; }
+.message-container.friend-msg + .message-container.friend-msg .profile-image { visibility: hidden; }
+.message-container.own-msg + .message-container.friend-msg,
+.message-container.friend-msg + .message-container.own-msg { margin-bottom: 12px; }
+.date-separator { margin: 14px 0 8px; }
+#id_chat_log { padding-bottom: .6rem; }
+
+/* Heure dans les bulles de fichier */
+.file-footer { margin: 0; padding: 0 .7rem .4rem; }
+.msg-file-bubble--image, .msg-file-bubble--video { position: relative; }
+.msg-file-bubble--image .file-footer, .msg-file-bubble--video .file-footer {
+    position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px;
+    background: var(--scrim, rgba(0,0,0,.55)); pointer-events: none;
+}
+.msg-file-bubble--image .file-footer .bubble-time, .msg-file-bubble--video .file-footer .bubble-time,
+.msg-file-bubble--image .file-footer .bubble-check, .msg-file-bubble--video .file-footer .bubble-check {
+    color: var(--on-media, white) !important; opacity: 1;
+}
+
+/* ── Message vocal ─────────────────────────────────────────────
+   Bulle aux couleurs des bulles de texte (reçu : carte ; envoyé : accent),
+   bouton de lecture mesuré, onde en barres, durée à gauche et heure à droite. */
+.msg-file-bubble--voice {
+    max-width: 280px; border-radius: 4px 18px 18px 18px; overflow: visible;
+    padding: .5rem .6rem .15rem; box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+.own-msg .msg-file-bubble--voice {
+    background: var(--accent); border-color: transparent; border-radius: 18px 4px 18px 18px;
+}
+.msg-file-bubble--voice .voice-player { padding: 0; gap: 9px; min-width: 200px; max-width: none; }
+.msg-file-bubble--voice .file-footer { padding: 0 .1rem .3rem; margin-top: -14px; }
+.vp-play-btn { flex: 0 0 38px; width: 38px; height: 38px; position: relative; }
+.vp-play-btn::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }   /* cible tactile 46 px */
+.vp-play-btn .material-icons { font-size: 1.45rem; }
+.own-msg .vp-play-btn { background: var(--on-accent); color: var(--accent); }
+.vp-progress { gap: 3px; min-width: 0; }
+.vp-bar {
+    height: 26px; background: none !important; border-radius: 0; overflow: hidden;
+    position: relative; cursor: pointer;
+}
+.vp-wave { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; width: 100%; }
+.vp-wave i { flex: 1 1 0; min-width: 2px; border-radius: 2px; background: var(--text-subtle, var(--text-muted)); opacity: .45; }
+.vp-bar-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; height: auto; width: 0%;
+    background: none !important; border-radius: 0; overflow: hidden;
+}
+/* (la couche colorée garde la largeur de la barre entière : seules ses barres visibles changent) */
+.vp-bar-fill .vp-wave { width: var(--vp-w, 170px); right: auto; }
+.vp-wave--on i { background: var(--accent); opacity: 1; }
+.own-msg .vp-wave i { background: var(--on-accent); opacity: .4; }
+.own-msg .vp-wave--on i { background: var(--on-accent); opacity: 1; }
+.vp-time { font-size: .7rem; }
+.own-msg .vp-time { color: var(--on-accent); opacity: .8; }
+
+/* ── Message ou fichier chiffré que cet appareil ne peut pas encore lire ── */
+.e2ee-locked .msg-file-bubble { border-style: dashed; background: transparent; box-shadow: none; }
+.e2ee-locked .msg-file-doc .file-icon { background: rgba(var(--accent-rgb), .12); color: var(--accent); }
+.e2ee-locked .msg-file-doc .file-name { font-style: normal; white-space: normal; }
+.e2ee-locked .msg-file-doc .file-dl { color: var(--accent); font-weight: 600; }
+.e2ee-locked .msg-text.e2ee-unreadable { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+.own-msg.e2ee-locked .msg-file-doc { color: var(--text); }
+
+/* Bandeau de conversation secrète avec une action : texte court, bouton lisible */
+#vz-secret-banner.has-action .vz-secret-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
+
+/* Fichiers envoyés (bulle claire) : heure et coche en couleur de texte, pas en blanc */
+.own-msg .msg-file-bubble:not(.msg-file-bubble--voice):not(.msg-file-bubble--image):not(.msg-file-bubble--video) .file-footer .bubble-time,
+.own-msg .msg-file-bubble:not(.msg-file-bubble--voice):not(.msg-file-bubble--image):not(.msg-file-bubble--video) .file-footer .bubble-check {
+    color: var(--text-muted); opacity: 1;
+}
+.msg-file-doc .file-name { color: var(--text); }
+.e2ee-locked .msg-file-bubble, .own-msg.e2ee-locked .msg-file-bubble { border: 1.5px dashed var(--border); }
+
+/* ── Accusés de lecture ─────────────────────────────────────────
+   Une coche : envoyé. Double coche : lu — pleine opacité sur les bulles d'accent (texte, vocal),
+   couleur d'accent sur les bulles claires (documents). */
+.bubble-check.is-read { opacity: 1; }
+.own-msg .msg-file-bubble:not(.msg-file-bubble--voice):not(.msg-file-bubble--image):not(.msg-file-bubble--video) .file-footer .bubble-check.is-read {
+    color: var(--accent);
+}
+
+/* ── Supprimer son message ──────────────────────────────────────
+   Même gabarit que les boutons Réagir / Répondre, rouge au survol. */
+.msg-del-btn {
+    width: 32px; height: 32px; padding: 0;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted);
+    opacity: 0; transition: opacity .15s, background .15s, color .15s; flex-shrink: 0;
+    align-self: center; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.msg-del-btn .material-icons { font-size: 1.15rem; }
+.message-container:hover .msg-del-btn { opacity: 1; }
+.msg-del-btn:hover, .msg-del-btn:focus-visible { opacity: 1; background: rgba(var(--danger-rgb), .1); color: var(--danger); }
+@media (hover: none) { .msg-del-btn { opacity: .75; } }
+.message-container.own-msg .msg-del-btn { order: 1; }
+
+/* Message supprimé : bulle neutre en pointillés, texte atténué en italique */
+.message-container.is-deleted .msg-p.msg-deleted {
+    background: transparent; box-shadow: none;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+}
+.msg-deleted-body { display: flex; align-items: center; gap: 5px; font-style: italic; }
+.msg-deleted-icon { font-size: 1rem !important; opacity: .8; }
+.message-container.is-deleted .bubble-time { color: var(--text-muted); opacity: 1; }
+
+/* ── Liste des conversations : heure du dernier message, non-lus en gras (2026-12) ── */
+.friend-top { gap: .5rem; }
+.friend-time { flex-shrink: 0; font-size: .7rem; color: var(--text-muted); white-space: nowrap; }
+.friend-container:has(.friend-unread.has-unread) .friend-preview { color: var(--text); font-weight: 700; }
+.friend-container:has(.friend-unread.has-unread) .friend-time { color: var(--accent); font-weight: 700; }
+
+/* ── Menu d'un message (2026-12) ─────────────────────────────────────────
+   Répondre et Supprimer ne s'affichent plus à côté de chaque bulle : ils
+   sont dans le menu ouvert par un appui long ou par le bouton ⋯.
+   Les boutons d'origine restent dans la page pour que le menu les déclenche. */
+.msg-reply-btn, .msg-del-btn { display: none !important; }
+.msg-more-btn {
+    width: 32px; height: 32px; padding: 0;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted);
+    opacity: 0; transition: opacity .15s, background .15s; flex-shrink: 0;
+    align-self: center; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.msg-more-btn .material-icons { font-size: 1.15rem; }
+.message-container:hover .msg-more-btn { opacity: 1; }
+.msg-more-btn:hover, .msg-more-btn:focus-visible { opacity: 1; background: var(--bg-hover); color: var(--text); }
+.message-container.own-msg .msg-more-btn { order: 1; }
+@media (hover: none) {
+    .msg-more-btn { opacity: .6; }
+    /* L'appui long ouvre notre menu, pas la sélection de texte ni la loupe du système */
+    #id_chat_log .message-container, #id_chat_log .message-container * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}

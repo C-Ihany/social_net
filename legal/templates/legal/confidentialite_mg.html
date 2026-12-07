@@ -18,7 +18,6 @@
     <div class="legal-meta">
         <span class="legal-meta-chip"><span class="material-icons">event</span> Fanavaozana farany: Jona 2026</span>
         <span class="legal-meta-chip"><span class="material-icons">language</span> www.vazimba.io</span>
-        <span class="legal-meta-chip"><span class="material-icons">place</span> Afrika</span>
     </div>
 
     <div class="legal-section">
@@ -28,16 +27,16 @@
             <tbody>
                 <tr><td class="legal-id-key">Anaran'ny fampiharana</td><td>Vazimba</td></tr>
                 <tr><td class="legal-id-key">Mpamorona (anarana ara-dalàna)</td><td><strong>Vazimba</strong></td></tr>
-                <tr><td class="legal-id-key">Kaonty Google Play</td><td>Vazimba</td></tr>
+{% if vz_native != 'ios' %}                <tr><td class="legal-id-key">Kaonty Google Play</td><td>Vazimba</td></tr>{% endif %}
                 <tr><td class="legal-id-key">Adiresy</td><td><br>LOT 0220 AIT Anosikely Antanetibe II, Ambohibary Sambaina, Madagasikara</td></tr>
                 <tr><td class="legal-id-key">Tranonkala</td><td><a href="https://www.vazimba.io" class="legal-link">www.vazimba.io</a></td></tr>
                 <tr><td class="legal-id-key">Adiresy e-mail</td><td><a href="mailto:contact@vazimba.io" class="legal-link">contact@vazimba.io</a></td></tr>
-                <tr><td class="legal-id-key">Hita amin'ny</td><td>Google Play Store — Android</td></tr>
+{% if vz_native != 'ios' %}                <tr><td class="legal-id-key">Hita amin'ny</td><td>Google Play Store — Android</td></tr>{% endif %}
             </tbody>
         </table>
         <p>
             Ny Vazimba dia fampiharana novolavolain'ny <strong>Jean-Claude ANDRIAMIARISOA</strong>
-            (kaonty Google Play: eVazo), monina any Madagasikara.
+            {% if vz_native != 'ios' %}(kaonty Google Play: eVazo), {% endif %}monina any Madagasikara.
             Raha misy fanontaniana momba ny fiarovana ny angon-drakitrao, mifandraisa aminay amin'ny <strong>contact@vazimba.io</strong>.
         </p>
     </div>
@@ -124,7 +123,7 @@
     </div>
 
     <p class="legal-foot">
-        © 2026 VAZIMBA · Tambajotra sosialy afrikanina · Zo rehetra voatokana
+        © 2026 VAZIMBA · Tambajotra sosialy · Zo rehetra voatokana
     </p>
 </div>
 {% endblock content %}

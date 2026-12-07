@@ -24,36 +24,31 @@ def validate_new_username(username):
     return username
 
 
-def residence_groups(with_regions=True):
-    """« Où vivez-vous ? » en groupes : l'Afrique d'abord, puis le reste du monde
-    (France, Belgique, Canada… : là où vit la diaspora), puis « Autre pays »."""
-    from regions import RESIDENCE_GROUPS
-    return [(label, list(items)) for label, items in RESIDENCE_GROUPS
-            if with_regions or label != 'Régions de Madagascar']
-
-
-def residence_choices(with_regions=True):
-    """Les mêmes, à plat, pour la validation du champ."""
-    return [('', _('Choisir…'))] + [item for _label, items in residence_groups(with_regions) for item in items]
+def residence_choices(current=''):
+    """« Où vivez-vous ? » : tous les pays, par ordre alphabétique, puis « Autre pays ».
+    Le code historique que porte déjà le compte reste proposé (pour ne pas le perdre)."""
+    from regions import OTHER, region_choices_for
+    choices = region_choices_for(current, empty_label=_('Choisir…'))
+    if OTHER not in choices:
+        choices.append(OTHER)
+    return choices
 
 
 def origin_choices():
-    from regions import AFRICA_COUNTRIES
-    return [('', _('Non précisé'))] + list(AFRICA_COUNTRIES)
+    from regions import COUNTRIES
+    return [('', _('Non précisé'))] + list(COUNTRIES)
 
 
 def clean_origin(region, origin):
-    """Pays d'origine : repris du pays d'Afrique où l'on vit s'il n'est pas précisé.
-    Hors d'Afrique il reste facultatif (conjoint, ami, curieux) : sans lui, le
-    membre voit simplement le contenu de son pays de résidence."""
+    """Pays d'origine : facultatif, gardé tel que saisi. S'il est le même que le
+    pays où l'on vit, il n'apporte rien : on ne l'enregistre pas."""
     from regions import country_of
-    return origin or country_of(region)
+    return '' if origin and origin == country_of(region) else origin
 
 
 class RegistrationForm(UserCreationForm):
     email = forms.EmailField(max_length=254, help_text=_('Obligatoire. Indiquez une adresse e-mail valide.'))
-    # Où l'on vit, et d'où l'on vient : un membre né au Sénégal qui vit en Europe
-    # choisit « Hors d'Afrique » puis « Sénégal ».
+    # Où l'on vit, et (facultatif) d'où l'on vient.
     region = forms.ChoiceField(label=_('Où vivez-vous ?'), choices=[], required=True,
                                error_messages={'required': _('Indiquez le pays où vous vivez.')})
     origin_country = forms.ChoiceField(label=_("Pays d'origine"), choices=[], required=False)
@@ -64,9 +59,8 @@ class RegistrationForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['region'].choices = residence_choices(with_regions=False)
+        self.fields['region'].choices = residence_choices()
         self.fields['origin_country'].choices = origin_choices()
-        self.residence_groups = residence_groups(with_regions=False)
 
     def clean(self):
         data = super().clean()
@@ -149,10 +143,9 @@ class AccountUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        from regions import REGION_CHOICES
-        self.fields['region'].choices = residence_choices()
+        current = (self.data.get('region') if self.is_bound else None) or getattr(self.instance, 'region', '') or ''
+        self.fields['region'].choices = residence_choices(current)
         self.fields['origin_country'].choices = origin_choices()
-        self.residence_groups = residence_groups()
 
     class Meta:
         model = Account

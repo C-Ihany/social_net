@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from regions import REGION_CHOICES
+from regions import apply_region_choices
 from .models import Restaurant, MenuItem, MenuCategory, Courier, Order
 
 
@@ -26,7 +26,7 @@ class RestaurantForm(forms.ModelForm):
             'banner':      forms.ClearableFileInput(attrs={'accept': 'image/*,.heic,.heif'}),
             'phone':       forms.TextInput(attrs={**_INPUT, 'placeholder': '+… (indicatif du pays)'}),
             'address':     forms.TextInput(attrs={**_INPUT, 'placeholder': _('Quartier, rue, repère')}),
-            'region':      forms.Select(attrs=_INPUT, choices=REGION_CHOICES),
+            'region':      forms.Select(attrs=_INPUT),
             'latitude':    forms.HiddenInput(),
             'longitude':   forms.HiddenInput(),
             'opening_hours':   forms.TextInput(attrs={**_INPUT, 'placeholder': _('Ex : Lun–Sam 10h–22h')}),
@@ -40,6 +40,7 @@ class RestaurantForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        apply_region_choices(self)
         # Devise absente de l'envoi : la valeur en place est gardée
         self.fields['currency'].required = False
 
@@ -149,7 +150,7 @@ class CourierForm(forms.ModelForm):
             'vehicle':       forms.Select(attrs=_INPUT),
             'vehicle_plate': forms.TextInput(attrs={**_INPUT, 'placeholder': _("N° d'immatriculation")}),
             'vehicle_photo': forms.ClearableFileInput(attrs={'accept': 'image/*,.heic,.heif'}),
-            'region':        forms.Select(attrs=_INPUT, choices=REGION_CHOICES),
+            'region':        forms.Select(attrs=_INPUT),
             'zones':         forms.TextInput(attrs=_INPUT),
             'hours':         forms.TextInput(attrs=_INPUT),
             'languages':     forms.TextInput(attrs=_INPUT),
@@ -159,6 +160,10 @@ class CourierForm(forms.ModelForm):
             'guarantor_name':  forms.TextInput(attrs=_INPUT),
             'guarantor_phone': forms.TextInput(attrs={**_INPUT, 'placeholder': '+… (indicatif du pays)'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        apply_region_choices(self)
 
     def clean_cin_number(self):
         raw = (self.cleaned_data.get('cin_number') or '').replace(' ', '')

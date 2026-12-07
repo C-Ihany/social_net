@@ -8,16 +8,16 @@ from django.utils import timezone
 class HeroSettings(models.Model):
     title         = models.CharField(
         max_length=200,
-        default="Le réseau social qui rassemble *l'Afrique*.",
+        default="Le réseau social ouvert à *tout le monde*.",
         verbose_name="Titre principal (H1)",
         help_text=(
             "Saut de ligne possible avec \\n. "
             "Un mot entre *astérisques* s'affiche dans le serif italique de la "
-            "charte — par exemple : Le réseau social qui rassemble *l'Afrique*."
+            "charte — par exemple : Le réseau social ouvert à *tout le monde*."
         ),
     )
     subtitle      = models.TextField(
-        default="Un fil d'actualité, une place de marché et un guide du continent — au même endroit.",
+        default="Un fil d'actualité, une messagerie, une place de marché et des idées de voyage — au même endroit.",
         verbose_name="Texte d'accroche",
         help_text="Une phrase, affichée sous le titre. Les phrases courtes rendent mieux.",
     )

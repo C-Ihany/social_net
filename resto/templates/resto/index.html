@@ -38,7 +38,7 @@
             {% endfor %}
         </select>
         <select name="region" class="rs-select" id="rs-region" onchange="this.form.submit()">
-            <option value="">{% trans "Toute l'Afrique" %}</option>
+            <option value="">{% trans "Tous les pays" %}</option>
             {% for val, label in regions %}
             <option value="{{ val }}" {% if val == sel_region %}selected{% endif %}>{{ label }}</option>
             {% endfor %}

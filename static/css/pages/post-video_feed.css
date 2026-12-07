@@ -196,3 +196,14 @@ main#contenu-principal { padding: 0 !important; margin: 0 !important; max-width:
 /* ── Cibles tactiles (2026-11) ── */
 .vf-back, .vf-sound, .vf-cs-close, .vf-cs-send { min-width: 44px; min-height: 44px; }
 .vf-more, .vf-cs-del { min-height: 32px; }
+/* « J'aime » d'un commentaire dans la feuille de commentaires */
+.vf-cs-meta { align-items: center; }
+.vf-cs-meta .vf-cs-like {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    min-width: 40px; min-height: 40px; margin: -8px -6px; padding: 0 6px;
+    border-radius: 999px; font-weight: 700; transition: color .12s, transform .12s;
+}
+.vf-cs-like .material-icons { font-size: 1.05rem; }
+.vf-cs-like:active { transform: scale(.9); }
+.vf-cs-like.is-liked { color: var(--danger); }
+.vf-cs-like [hidden] { display: none; }

@@ -153,6 +153,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.i18n',
+                'ZOOT.context_processors.native_app',      # vz_native : 'ios' / 'android' / ''
             ],
             # Filtres disponibles partout sans {% load %} : dates relatives, prix Ariary
             'builtins': ['post.templatetags.vz_tags'],
@@ -367,8 +368,17 @@ VAPID_PUBLIC_KEY   = config('VAPID_PUBLIC_KEY',   default='')
 VAPID_PRIVATE_KEY  = config('VAPID_PRIVATE_KEY',  default='')
 VAPID_CLAIMS_EMAIL = config('VAPID_CLAIMS_EMAIL', default='admin@vazimba.com')
 
+# ── Notifications push de l'application iPhone (APNs) ────────────────────────
+# Clé « .p8 » créée sur developer.apple.com (Certificates, IDs & Profiles → Keys,
+# case « Apple Push Notifications service »). Vides : aucun envoi vers les iPhone.
+# Voir notification/apns.py et vazimba-ios/GUIDE_APP_STORE.md.
+APNS_KEY_ID   = config('APNS_KEY_ID',   default='')
+APNS_TEAM_ID  = config('APNS_TEAM_ID',  default='')
+APNS_AUTH_KEY = config('APNS_AUTH_KEY', default='')
+APNS_TOPIC    = config('APNS_TOPIC',    default='com.vazimba.io')
+
 # ── SMS (vérification numéro de téléphone) ────────────────────────────────────
-# Fournisseur : Africa's Talking (couvre la plupart des pays d'Afrique)
+# Fournisseur : Africa's Talking (nom du prestataire SMS)
 # En développement : backend console (aucun SMS réel envoyé)
 # En production    : backend Africa's Talking
 # Variables Railway à créer :

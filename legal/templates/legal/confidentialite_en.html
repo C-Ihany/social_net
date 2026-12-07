@@ -18,7 +18,6 @@
     <div class="legal-meta">
         <span class="legal-meta-chip"><span class="material-icons">event</span> Last updated: June 2026</span>
         <span class="legal-meta-chip"><span class="material-icons">language</span> www.vazimba.io</span>
-        <span class="legal-meta-chip"><span class="material-icons">place</span> Africa</span>
     </div>
 
     <div class="legal-section">
@@ -28,16 +27,16 @@
             <tbody>
                 <tr><td class="legal-id-key">Application name</td><td>Vazimba</td></tr>
                 <tr><td class="legal-id-key">Developer (legal name)</td><td><strong>Vazimba</strong></td></tr>
-                <tr><td class="legal-id-key">Google Play account</td><td>Vazimba</td></tr>
+{% if vz_native != 'ios' %}                <tr><td class="legal-id-key">Google Play account</td><td>Vazimba</td></tr>{% endif %}
                 <tr><td class="legal-id-key">Address</td><td><br>LOT 0220 AIT Anosikely Antanetibe II, Ambohibary Sambaina, Madagascar</td></tr>
                 <tr><td class="legal-id-key">Website</td><td><a href="https://www.vazimba.io" class="legal-link">www.vazimba.io</a></td></tr>
                 <tr><td class="legal-id-key">Contact email</td><td><a href="mailto:contact@vazimba.io" class="legal-link">contact@vazimba.io</a></td></tr>
-                <tr><td class="legal-id-key">Available on</td><td>Google Play Store — Android</td></tr>
+{% if vz_native != 'ios' %}                <tr><td class="legal-id-key">Available on</td><td>Google Play Store — Android</td></tr>{% endif %}
             </tbody>
         </table>
         <p>
             Vazimba is an independent application developed and operated by
-            <strong>Jean-Claude ANDRIAMIARISOA</strong> (Google Play account: eVazo), based in Madagascar.
+            <strong>Jean-Claude ANDRIAMIARISOA</strong>{% if vz_native != 'ios' %} (Google Play account: eVazo){% endif %}, based in Madagascar.
             For any questions regarding the protection of your personal data, contact us at
             <strong>contact@vazimba.io</strong>.
         </p>
@@ -125,7 +124,7 @@
     </div>
 
     <p class="legal-foot">
-        © 2026 VAZIMBA · African social network · All rights reserved
+        © 2026 VAZIMBA · Social network · All rights reserved
     </p>
 </div>
 {% endblock content %}

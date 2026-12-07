@@ -12,7 +12,7 @@
                 {% if query %}
                     <span>{% trans "Résultats pour" %} <span class="query-hl">« {{ query }} »</span></span>
                 {% else %}
-                    {% trans "Recherche" %}
+                    {% trans "Explorer" %}
                 {% endif %}
             </h1>
             {% if query %}
@@ -24,7 +24,7 @@
     <form class="rech-bar" method="get" action="{% url 'recherche' %}" role="search">
         <span class="material-icons" aria-hidden="true">search</span>
         <input type="search" name="q" value="{{ query }}" aria-label="{% trans 'Rechercher' %}"
-               placeholder="{% trans 'Rechercher dans les posts, annonces, utilisateurs…' %}" autofocus>
+               placeholder="{% trans 'Rechercher dans les posts, annonces, utilisateurs…' %}" {% if query %}autofocus{% endif %}>
         <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm vz-btn--pill">{% trans "Rechercher" %}</button>
     </form>
 
@@ -143,6 +143,43 @@
         </div>
         {% endif %}
 
+        {% endif %}
+
+    {% else %}
+
+        {# ── Explorer : hashtags du moment + grille des publications en images ── #}
+        {% if explore_hashtags %}
+        <div class="rech-hashtag-grid rech-hashtag-grid--scroll">
+            {% for ht in explore_hashtags %}
+            <a class="rech-ht-pill" href="{% url 'post:hashtag' ht.slug %}">{{ ht.tag }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if explore_tiles %}
+        <div class="explore-grid">
+            {% for t in explore_tiles %}
+            <a class="explore-tile" href="{% url 'post:post-detail' t.post.id %}"
+               aria-label="{% blocktrans with name=t.post.author.username %}Publication de {{ name }}{% endblocktrans %}">
+                {% if t.thumb %}
+                <img src="{{ t.thumb }}" alt="" loading="lazy" decoding="async">
+                {% elif t.video_url %}
+                <video src="{{ t.video_url }}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>
+                {% endif %}
+                {% if t.is_video %}
+                <span class="material-icons explore-tile__badge" aria-hidden="true">play_arrow</span>
+                {% elif t.many %}
+                <span class="material-icons explore-tile__badge" aria-hidden="true">collections</span>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="vz-empty">
+            <span class="material-icons" aria-hidden="true">photo_library</span>
+            <p class="vz-empty-title">{% trans "Rien à explorer pour l'instant" %}</p>
+            <p class="vz-empty-text">{% trans "Les photos et vidéos publiées par la communauté apparaîtront ici." %}</p>
+        </div>
         {% endif %}
 
     {% endif %}

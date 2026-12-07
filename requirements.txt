@@ -56,6 +56,7 @@ pyOpenSSL==25.3.0    # 25.1.0 exige cryptography<46 → conflit avec le pin ci-d
 
 # ── Web Push Notifications (VAPID) ───────────────────────────────────────────
 pywebpush==2.0.3
+httpx[http2]>=0.27    # Notifications de l'application iPhone : l'API d'Apple (APNs) exige HTTP/2
 
 # ── Twisted (requis par Daphne/Channels) ─────────────────────────────────────
 Twisted==24.11.0

@@ -9,7 +9,7 @@ msgstr ""
 
 # ── Navigation ──
 msgid "Feed"
-msgstr "Fil d'actualité"
+msgstr "Accueil"
 
 msgid "Explore"
 msgstr "Explorer"
@@ -664,10 +664,6 @@ msgstr "Soyez le premier à publier quelque chose."
 msgid "Create the first post"
 msgstr "Créer le premier post"
 
-# ── Footer ──
-msgid "Social network · Africa"
-msgstr "Réseau social · Afrique"
-
 msgid "News feed"
 msgstr "Fil d'actualités"
 
@@ -679,9 +675,6 @@ msgstr "© 2025"
 
 msgid "All rights reserved."
 msgstr "Tous droits réservés."
-
-msgid "Built with ❤️ for the African community."
-msgstr "Construit avec ❤️ pour la communauté africaine."
 
 # ── Groupes ──
 msgid "Groups"
@@ -851,9 +844,6 @@ msgstr "Le Dina est un accord communautaire — un ensemble de règles et d'enga
 # ── Kabary numérique ──
 msgid "Kabary numérique"
 msgstr "Kabary numérique"
-
-msgid "The Kabary is a traditional African oral art form — a structured speech that opens with a salutation, develops ideas with imagery and proverbs, and closes with a blessing. Share your thoughts in this timeless format."
-msgstr "Le Kabary est un art oratoire traditionnel africain — un discours structuré qui s'ouvre par une salutation, développe des idées avec des images et des proverbes, et se conclut par une bénédiction. Partagez vos pensées dans ce format intemporel."
 
 msgid "Title (optional)"
 msgstr "Titre (optionnel)"
@@ -1138,7 +1128,6 @@ msgstr "Saisissez votre mot de passe actuel et choisissez-en un nouveau"
 
 msgid "Old password"
 msgstr "Ancien mot de passe"
-
 
 msgid "Request pending"
 msgstr "Demande en attente"

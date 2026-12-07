@@ -9,7 +9,7 @@ msgstr ""
 
 # ── Navigasiona ──
 msgid "Feed"
-msgstr "Vaovao"
+msgstr "Fandraisana"
 
 msgid "Explore"
 msgstr "Tsidihana"
@@ -613,9 +613,6 @@ msgstr "Maika"
 msgid "Search users, posts…"
 msgstr "Hikaroka olona, lahatsoratra…"
 
-msgid "Continents"
-msgstr "Kaontinanta"
-
 msgid "Countries"
 msgstr "Firenena"
 
@@ -664,10 +661,6 @@ msgstr "Aoka ianao no voalohany hizara zavatra."
 msgid "Create the first post"
 msgstr "Mamorona ny lahatsoratra voalohany"
 
-# ── Footer ──
-msgid "Social network · Africa"
-msgstr "Tambajotra sosialy · Afrika"
-
 msgid "News feed"
 msgstr "Fil vaovao"
 
@@ -679,9 +672,6 @@ msgstr "© 2025"
 
 msgid "All rights reserved."
 msgstr "Zo rehetra voatokana."
-
-msgid "Built with ❤️ for the African community."
-msgstr "Natao tamin'ny ❤️ ho an'ny fiaraha-monina afrikanina."
 
 # ── Groupes / Vondrona ──
 msgid "Groups"
@@ -851,9 +841,6 @@ msgstr "Ny Dina dia fifanarahana iombonana — andian-dàlana sy fanekena nekena
 # ── Kabary ──
 msgid "Kabary numérique"
 msgstr "Kabary nomerika"
-
-msgid "The Kabary is a traditional African oral art form — a structured speech that opens with a salutation, develops ideas with imagery and proverbs, and closes with a blessing. Share your thoughts in this timeless format."
-msgstr "Ny Kabary dia zavakanto am-bava afrikanina nentim-paharazana — lahateny voarafitra izay manomboka amin'ny fiarahabana, mamelabelatra hevitra amin'ny sary sy ohabolana, ary mifarana amin'ny tsodrano. Zarao ny hevitrao amin'ity endrika tsy lany andro ity."
 
 msgid "Title (optional)"
 msgstr "Lohateny (tsy voatery)"
@@ -1132,9 +1119,6 @@ msgstr "Namidy"
 
 msgid "Vous n'avez aucune annonce"
 msgstr "Tsy manana fivarotana ianao"
-
-msgid "Publiez votre première annonce et touchez des milliers de personnes à travers l'Afrique."
-msgstr "Avoahy ny filazanao voalohany ary tratraro ny olona an'arivony manerana an'i Afrika."
 
 msgid "Publier maintenant"
 msgstr "Mamoaka aloha"
@@ -1457,9 +1441,6 @@ msgstr "Voaadika !"
 msgid "Près de chez moi :"
 msgstr "Akaikin'ny fonenako :"
 
-msgid "Toute l'Afrique"
-msgstr "Afrika manontolo"
-
 msgid "Détecter mon pays automatiquement"
 msgstr "Tadiavo ho azy ny fireneko"
 
@@ -1583,10 +1564,6 @@ msgstr "Ny tantarako"
 
 msgid "Stories"
 msgstr "Tantara"
-
-# post/tendances.html
-msgid "Tendances en Afrique"
-msgstr "Malaza eto Afrika"
 
 msgid "Les hashtags les plus utilisés sur Vazimba — %(hours_label)s"
 msgstr "Ny hashtag ampiasaina indrindra amin'ny Vazimba — %(hours_label)s"
@@ -2895,9 +2872,6 @@ msgstr "Faritra"
 msgid "Disponibilités"
 msgstr "Fotoana ahafahana"
 
-msgid "Langues"
-msgstr "Fiteny"
-
 msgid "ans d'expérience"
 msgstr "taona traikefa"
 
@@ -3115,7 +3089,6 @@ msgstr "Nohamarinin'ny mpanjifa ny fandraisana"
 msgid "Commande %(n)s : réception confirmée par le client"
 msgstr "Kaomandy %(n)s : nohamarinin'ny mpanjifa ny fandraisana"
 
-
 msgid "Request pending"
 msgstr "Fangatahana miandry"
 
@@ -3238,9 +3211,6 @@ msgstr "Tsiambaratelo"
 
 msgid "Vazimba sur Google Play"
 msgstr "Vazimba ao amin'ny Google Play"
-
-msgid "Le réseau social africain."
-msgstr "Ny tambajotra sosialy afrikanina."
 
 msgid "Téléchargez l'application Android"
 msgstr "Alaivo ny rindrambaiko Android"
@@ -3619,9 +3589,6 @@ msgstr "JPG, PNG, WEBP — 8 sary farafahabetsany"
 msgid "L'hôte a mis fin à la diffusion."
 msgstr "Nahatsahatra ny fandefasana ny tompon-trano."
 
-msgid "Un continent vous attend — savanes, déserts, plages de corail, forêts et paysages à couper le souffle."
-msgstr "Kaontinanta iray miandry anao — tanety, tany efitra, morontsiraka, ala ary tontolo mahavariana."
-
 msgid "LIVE"
 msgstr "LIVE"
 
@@ -3676,9 +3643,6 @@ msgstr "Zarao ny efijerinao handefasana ny lalao, na ampiasao ny fakan-tsarinao.
 msgid "Partager l'écran"
 msgstr "Hizara efijery"
 
-msgid "Partagez un lieu que vous connaissez et aidez les voyageurs à découvrir l'Afrique."
-msgstr "Zarao ny toerana fantatrao ary ampio ny mpandeha hahita an'i Afrika."
-
 msgid "Pas d'image disponible"
 msgstr "Tsy misy sary"
 
@@ -3726,9 +3690,6 @@ msgstr "Hitady toerana…"
 
 msgid "Regardez le match ensemble"
 msgstr "Jereo miaraka ny lalao"
-
-msgid "Rejoignez notre réseau de guides touristiques et aidez les voyageurs à découvrir le continent."
-msgstr "Midira ao amin'ny tambajotran'ny mpitari-dalana ary ampio ny mpandeha hahita ny kaontinanta."
 
 msgid "Rejoindre"
 msgstr "Hiditra"
@@ -3825,12 +3786,6 @@ msgstr "Hita ao amin'ny lisitry ny mpitari-dalana ny mombamomba anao raha vao vo
 
 msgid "Votre proposition sera vérifiée par un administrateur avant d'être publiée. Vous recevrez une notification dès qu'elle sera approuvée."
 msgstr "Hohamarinin'ny mpitantana ny tolotrao alohan'ny hamoahana azy. Hahazo fampandrenesana ianao raha vao ekena izy."
-
-msgid "Vous connaissez un coin d'Afrique ?"
-msgstr "Mahafantatra zoro iray eto Afrika ve ianao ?"
-
-msgid "Vous guidez des voyageurs en Afrique ?"
-msgstr "Mitarika mpandeha eto Afrika ve ianao ?"
 
 msgid "Vérifiés"
 msgstr "Voamarina"
@@ -3951,9 +3906,6 @@ msgstr "Fampisehoana"
 
 msgid "Début du clip (30 s max)"
 msgstr "Fiandohan'ny clip (30 s farafahabetsany)"
-
-msgid "Découvrir l'Afrique"
-msgstr "Hizaha an'i Afrika"
 
 msgid "Effacer"
 msgstr "Fafao"
@@ -4403,12 +4355,6 @@ msgstr "Safidio (na soraty miaraka amin'ny +kaodin'ny firenena ny laharana)"
 msgid "La recherche se fait pays par pays, les annonces et les restaurants sont ceux de votre région, et un mode économie charge les médias à la demande pour que le site reste utilisable quand le réseau ne suit pas."
 msgstr "Isaky ny firenena ny fikarohana, ny filazana sy ny trano fisakafoanana dia ireo akaiky anao, ary misy fomba fitsitsiana mampiditra ny sary rehefa ilaina mba hahazoana mampiasa ny tranonkala na dia malemy aza ny tambajotra."
 
-msgid "Afrique"
-msgstr "Afrika"
-
-msgid "l'Afrique"
-msgstr "an'i Afrika"
-
 msgid "Format international, avec l'indicatif du pays (+…)."
 msgstr "Endrika iraisam-pirenena, miaraka amin'ny kaody ny firenena (+…)."
 
@@ -4417,9 +4363,6 @@ msgstr "Ohatra : fokontany, tanàna"
 
 msgid "Autre mobile money"
 msgstr "Mobile money hafa"
-
-msgid "Océan Indien"
-msgstr "Ranomasimbe Indianina"
 
 msgid "Non précisé"
 msgstr "Tsy voalaza"
@@ -4878,16 +4821,6 @@ msgid_plural "%(n)s pièces"
 msgstr[0] "efitra %(n)s"
 msgstr[1] "efitra %(n)s"
 
-msgid "%(n)s destination à découvrir en Afrique"
-msgid_plural "%(n)s destinations à découvrir en Afrique"
-msgstr[0] "Toerana %(n)s azo tsidihina eto Afrika"
-msgstr[1] "Toerana %(n)s azo tsidihina eto Afrika"
-
-msgid "%(n)s guide disponible en Afrique"
-msgid_plural "%(n)s guides disponibles en Afrique"
-msgstr[0] "Mpitari-dalana %(n)s eto Afrika"
-msgstr[1] "Mpitari-dalana %(n)s eto Afrika"
-
 msgid "%(n)s résultat"
 msgid_plural "%(n)s résultats"
 msgstr[0] "Valiny %(n)s"
@@ -4918,14 +4851,8 @@ msgid_plural "Jusqu'à %(n)s personnes"
 msgstr[0] "Hatramin'ny olona %(n)s"
 msgstr[1] "Hatramin'ny olona %(n)s"
 
-msgid "Lieux à visiter et guides locaux à travers l'Afrique, recommandés par la communauté."
-msgstr "Toerana azo tsidihina sy mpitari-dalana eto an-toerana manerana an'i Afrika, atolotry ny fiaraha-monina."
-
 msgid "Pays"
 msgstr "Firenena"
-
-msgid "Millions de km²"
-msgstr "Tapitrisa km²"
 
 msgid "Se connecter"
 msgstr "Hiditra"
@@ -6336,14 +6263,8 @@ msgstr "amin'ny fiteny telo"
 msgid "Choisir…"
 msgstr "Safidio…"
 
-msgid "Hors d'Afrique (diaspora)"
-msgstr "Ivelan'i Afrika (am-pielezana)"
-
 msgid "Le même pays"
 msgstr "Io firenena io ihany"
-
-msgid "Vous vivez hors d'Afrique : indiquez votre pays d'origine."
-msgstr "Mipetraka ivelan'i Afrika ianao : lazao ny firenena niavianao."
 
 msgid "Où vivez-vous ?"
 msgstr "Aiza ianao no mipetraka ?"
@@ -6356,9 +6277,6 @@ msgstr "Firenena niaviana"
 
 msgid "Pays de résidence"
 msgstr "Firenena onenana"
-
-msgid "Si vous vivez hors d'Afrique ou dans un autre pays que le vôtre, indiquez votre pays d'origine en Afrique : vous retrouverez sa communauté."
-msgstr "Raha mipetraka ivelan'i Afrika na any amin'ny firenena hafa ianao, lazao ny firenena afrikanina niavianao : ho hitanao ny fiaraha-moniny."
 
 msgid "Devise"
 msgstr "Vola ampiasaina"
@@ -6374,3 +6292,134 @@ msgstr "Fiaviana"
 
 msgid "Image indisponible"
 msgstr "Tsy azo jerena ny sary"
+
+msgid "Message chiffré — touchez pour saisir votre code secret"
+msgstr "Hafatra voaaro — tsindrio hampidirana ny kaody miafinao"
+
+msgid "Touchez pour saisir votre code secret"
+msgstr "Tsindrio hampidirana ny kaody miafinao"
+
+msgid "Téléchargement impossible"
+msgstr "Tsy afaka nalaina"
+
+# ── Vazimba neutre, monde entier (2026-12) ──
+msgid "Découvrir le monde"
+msgstr "Hitsidika izao tontolo izao"
+
+msgid "Les lieux pays par pays, les avis de ceux qui y sont allés, et des guides locaux à contacter."
+msgstr "Ny toerana isaky ny firenena, ny hevitry ny efa tany, ary ny mpitari-dalana eo an-toerana azo antsoina."
+
+msgid "Le réseau social ouvert à tous."
+msgstr "Tambajotra sosialy misokatra ho an'ny rehetra."
+
+msgid "Tendances du moment"
+msgstr "Malaza amin'izao fotoana izao"
+
+msgid "Publiez votre première annonce et touchez des milliers de personnes."
+msgstr "Avoahy ny filazanao voalohany ary tratraro ny olona an'arivony."
+
+msgid "Lieux à visiter et guides locaux partout dans le monde, recommandés par la communauté."
+msgstr "Toerana tsidihina sy mpitari-dalana eo an-toerana manerana izao tontolo izao, atolotry ny fiarahamonina."
+
+msgid "Voyage"
+msgstr "Dia"
+
+msgid "le monde"
+msgstr "izao tontolo izao"
+
+msgid "Le monde vous attend — villes, plages, déserts, forêts, montagnes et paysages à couper le souffle."
+msgstr "Miandry anao izao tontolo izao — tanàna, torapasika, efitra, ala, tendrombohitra ary tontolo mahavariana."
+
+msgid "Vous connaissez bien votre région ?"
+msgstr "Fantatrao tsara ve ny faritra misy anao?"
+
+msgid "Rejoignez notre réseau de guides touristiques et aidez les voyageurs à la découvrir."
+msgstr "Midira ao amin'ny tambajotran'ny mpitari-dalana ary ampio ny mpizaha tany hahita azy."
+
+msgid "Vous guidez des voyageurs ?"
+msgstr "Mitari-dalana mpizaha tany ve ianao?"
+
+msgid "Partagez un lieu que vous connaissez et aidez les voyageurs à le découvrir."
+msgstr "Zarao ny toerana fantatrao ary ampio ny mpizaha tany hahita azy."
+
+msgid "Facultatif. Si vous vivez dans un autre pays que le vôtre, indiquez votre pays d'origine : vous retrouverez aussi sa communauté."
+msgstr "Tsy voatery. Raha mipetraka any amin'ny firenena hafa ianao, lazao ny firenena niavianao: ho hitanao koa ny fiarahamoniny."
+
+msgid "Permet de filtrer le fil, les groupes et le Bazar par pays."
+msgstr "Ahafahana manivana ny vaovao, ny vondrona ary ny Bazar isaky ny firenena."
+
+msgid "Choisissez un pays dans la liste."
+msgstr "Misafidiana firenena ao amin'ny lisitra."
+
+msgid "Choisissez votre pays dans la liste."
+msgstr "Safidio ao amin'ny lisitra ny firenenao."
+
+msgid "Choisir mon pays"
+msgstr "Hisafidy ny fireneko"
+
+msgid "Ex : ville, quartier"
+msgstr "Oh: tanàna, fokontany"
+
+msgid "Pays (pour le filtre \"Près de chez moi\")"
+msgstr "Firenena (ho an'ny sivana \"Akaiky ahy\")"
+
+msgid "%(n)s guide disponible"
+msgid_plural "%(n)s guides disponibles"
+msgstr[0] "Mpitari-dalana %(n)s azo antsoina"
+msgstr[1] "Mpitari-dalana %(n)s azo antsoina"
+
+msgid "%(n)s destination à découvrir"
+msgid_plural "%(n)s destinations à découvrir"
+msgstr[0] "Toerana %(n)s azo tsidihina"
+msgstr[1] "Toerana %(n)s azo tsidihina"
+
+msgid "Les notifications sont bloquées. Autorisez-les dans Réglages > Notifications > Vazimba."
+msgstr "Voasakana ny fampandrenesana. Avelao ao amin'ny Réglages > Notifications > Vazimba."
+
+msgid "Aimer ce commentaire"
+msgstr "Tiako ity hevitra ity"
+
+msgid "Supprimer ce message ?"
+msgstr "Hofafana ve ity hafatra ity?"
+
+msgid "Il sera supprimé pour vous et pour votre contact."
+msgstr "Hofafana ho anao sy ho an'ny olona ifandraisanao izy."
+
+msgid "Ce message ne peut pas être supprimé."
+msgstr "Tsy azo fafana ity hafatra ity."
+
+msgid "Message supprimé"
+msgstr "Hafatra voafafa"
+
+msgid "Envoyé"
+msgstr "Lasa"
+
+msgid "Lu"
+msgstr "Voavaky"
+
+msgid "Langues"
+msgstr "Fiteny"
+
+msgid "Rien à explorer pour l'instant"
+msgstr "Mbola tsy misy hotetezina"
+
+msgid "Les photos et vidéos publiées par la communauté apparaîtront ici."
+msgstr "Hiseho eto ny sary sy horonantsary avoakan'ny mpikambana."
+
+msgid "Publication de %(name)s"
+msgstr "Navoakan'i %(name)s"
+
+msgid "Copier le texte"
+msgstr "Adikao ny soratra"
+
+msgid "Texte copié"
+msgstr "Voadika ny soratra"
+
+msgid "Options du message"
+msgstr "Safidy momba ny hafatra"
+
+msgid "Voir qui a vu cette story"
+msgstr "Jereo izay nahita ity story ity"
+
+msgid "Éditeur complet"
+msgstr "Tonian-dahatsoratra feno"

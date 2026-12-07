@@ -85,7 +85,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 			elif command == "get_room_chat_messages":
 				await self.display_progress_bar(True)
 				room = await get_room_or_error(content['room_id'], self.scope["user"])
-				payload = await get_room_chat_messages(room, content['page_number'])
+				payload = await get_room_chat_messages(room, content['page_number'], self.scope["user"])
 				if payload != None:
 					payload = json.loads(payload)
 					await self.send_messages_payload(payload['messages'], payload['new_page_number'])
@@ -221,6 +221,11 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 				)
 			elif command == "react":
 				await self.react_message(content.get("msg_id"), content.get("emoji"))
+			elif command == "read":
+				# Accusé de lecture : la conversation est ouverte ET visible chez cette personne.
+				await self.read_room()
+			elif command == "delete":
+				await self.delete_message(content.get("msg_id"))
 		except ClientError as e:
 			await self.handle_client_error(e)
 		except Exception:
@@ -511,6 +516,60 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 		except Exception as e:
 			logger.debug(f"react_message error: {e}")
 
+	async def read_room(self):
+		"""Enregistre « lu jusqu'à maintenant » et l'annonce à la conversation : l'expéditeur
+		voit ses coches passer en double coche. Rien n'est diffusé s'il n'y avait rien à lire."""
+		if not self.room_id:
+			return
+		room = await get_room_or_error(self.room_id, self.scope["user"])
+		read_at = await mark_read(room, self.scope["user"])
+		if read_at is None:
+			return
+		await self.channel_layer.group_send(
+			room.group_name,
+			{
+				"type":    "chat.read",
+				"user_id": self.scope["user"].id,
+				"ts":      ms(read_at),
+			}
+		)
+
+	async def delete_message(self, msg_id):
+		"""« Supprimer pour tout le monde » : seul l'auteur peut supprimer son message. Permis même
+		entre personnes bloquées (on retire ce qu'on a soi-même écrit)."""
+		if not self.room_id:
+			raise ClientError("ROOM_ACCESS_DENIED", "Accès refusé à cette conversation.")
+		room = await get_room_or_error(self.room_id, self.scope["user"])
+		result = await delete_own_message(msg_id, room, self.scope["user"])
+		if result is None:
+			raise ClientError("DELETE_DENIED", "Ce message ne peut pas être supprimé.")
+		await self.channel_layer.group_send(
+			room.group_name,
+			{
+				"type":     "chat.deleted",
+				"msg_id":   str(result["msg_id"]),
+				"user_id":  self.scope["user"].id,
+				"was_last": result["was_last"],
+			}
+		)
+		# L'autre personne n'a pas la conversation ouverte et ce message était son aperçu
+		# (liste, cloche) : l'aperçu devient « Message supprimé » chez elle aussi.
+		if result["unread_count"]:
+			other = room.user1 if room.user2.id == self.scope["user"].id else room.user2
+			await self.channel_layer.group_send(
+				f"user_{other.id}",
+				{
+					"type":          "chat.unread_notif",
+					"msg_type":      MSG_TYPE_UNREAD_NOTIF,
+					"from_user_id":  self.scope["user"].id,
+					"count":         result["unread_count"],
+					"from_username": self.scope["user"].username,
+					"from_image":    self.scope["user"].profile_image.url if self.scope["user"].profile_image else "",
+					"preview":       DELETED_PREVIEW,
+					"deleted":       True,
+				}
+			)
+
 	# These helper methods are named by the types we send - so chat.join becomes chat_join
 	async def chat_join(self, event):
 		"""
@@ -653,6 +712,25 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 			"from_username": event.get("from_username", ""),
 			"from_image":    event.get("from_image", ""),
 			"preview":       event.get("preview"),
+			# (aperçu d'un message supprimé : le navigateur l'écrit dans sa langue)
+			"deleted":       event.get("deleted", False),
+		})
+
+	async def chat_read(self, event):
+		"""L'autre personne a lu la conversation jusqu'à `ts` (ms)."""
+		await self.send_json({
+			"msg_type": MSG_TYPE_READ,
+			"user_id":  event["user_id"],
+			"ts":       event["ts"],
+		})
+
+	async def chat_deleted(self, event):
+		"""Un message a été supprimé par son auteur : la bulle devient « Message supprimé »."""
+		await self.send_json({
+			"msg_type": MSG_TYPE_DELETED,
+			"msg_id":   event["msg_id"],
+			"user_id":  event["user_id"],
+			"was_last": event.get("was_last", False),
 		})
 
 	async def chat_reaction(self, event):
@@ -750,7 +828,7 @@ def secret_change_of(room):
 def file_link_or_none(msg_id, room, user):
 	"""Le lien vérifié d'un fichier envoyé par `user` dans `room`, sinon None."""
 	try:
-		msg = RoomChatMessage.objects.get(pk=int(msg_id), room=room, user=user)
+		msg = RoomChatMessage.objects.get(pk=int(msg_id), room=room, user=user, deleted_at__isnull=True)
 	except (RoomChatMessage.DoesNotExist, TypeError, ValueError):
 		return None
 	return (msg.file_link, msg) if msg.file_link else None
@@ -815,7 +893,7 @@ def create_room_chat_message(room, user, message, reply_to_id=None, encrypted=Fa
 def get_reply_data(reply_to_id, room):
 	"""Retourne {'id', 'username', 'content'} du message cité (dans `room`), ou None."""
 	try:
-		msg = RoomChatMessage.objects.select_related('user').get(pk=int(reply_to_id), room=room)
+		msg = RoomChatMessage.objects.select_related('user').get(pk=int(reply_to_id), room=room, deleted_at__isnull=True)
 		if msg.encrypted:
 			body = msg.preview          # (le serveur ne peut pas citer un message chiffré)
 		else:
@@ -836,7 +914,7 @@ def toggle_reaction(msg_id, room, user, emoji):
 	"""
 	from chat.models import MessageReaction
 	try:
-		if not RoomChatMessage.objects.filter(pk=int(msg_id), room=room).exists():
+		if not RoomChatMessage.objects.filter(pk=int(msg_id), room=room, deleted_at__isnull=True).exists():
 			return False
 	except (ValueError, TypeError):
 		return False
@@ -865,7 +943,47 @@ def get_message_reactions(msg_id):
 
 
 @database_sync_to_async
-def get_room_chat_messages(room, page_number):
+def mark_read(room, user):
+	from chat.models import mark_room_read
+	return mark_room_read(room, user)
+
+
+@database_sync_to_async
+def delete_own_message(msg_id, room, user):
+	"""
+	Supprime le message `msg_id` s'il est bien à `user`, dans `room`, et pas déjà supprimé.
+	Renvoie None en cas de refus, sinon {'msg_id', 'was_last', 'unread_count'} :
+	- was_last : c'était le dernier message de la conversation (donc l'aperçu de la liste) ;
+	- unread_count : non-lus de l'autre personne si son aperçu (liste, cloche) vient d'être
+	  remplacé par « Message supprimé », sinon 0.
+	"""
+	from django.contrib.contenttypes.models import ContentType
+	from notification.models import Notification
+	try:
+		msg = RoomChatMessage.objects.get(pk=int(msg_id), room=room, user_id=user.id, deleted_at__isnull=True)
+	except (RoomChatMessage.DoesNotExist, TypeError, ValueError):
+		return None
+	last_id = (RoomChatMessage.objects.filter(room=room).order_by('-timestamp', '-id')
+		.values_list('id', flat=True).first())
+	was_last = (last_id == msg.id)
+	if not msg.delete_for_everyone():
+		return None
+	unread_count = 0
+	if was_last:
+		unread = UnreadChatRoomMessages.objects.filter(room=room).exclude(user_id=user.id).first()
+		if unread is not None and unread.count > 0:
+			# (.update() : pas de signal, le compteur et la date de la notification ne bougent pas)
+			UnreadChatRoomMessages.objects.filter(pk=unread.pk).update(most_recent_message=DELETED_PREVIEW)
+			Notification.objects.filter(
+				target_id=unread.user_id, object_id=str(unread.id),
+				content_type=ContentType.objects.get_for_model(UnreadChatRoomMessages),
+			).update(verb=DELETED_PREVIEW)
+			unread_count = unread.count
+	return {'msg_id': msg.id, 'was_last': was_last, 'unread_count': unread_count}
+
+
+@database_sync_to_async
+def get_room_chat_messages(room, page_number, user=None):
 	try:
 		qs = RoomChatMessage.objects.by_room(room)
 		p = Paginator(qs, DEFAULT_ROOM_CHAT_MESSAGE_PAGE_SIZE)
@@ -876,6 +994,10 @@ def get_room_chat_messages(room, page_number):
 		if new_page_number <= p.num_pages:
 			new_page_number = new_page_number + 1
 			s = LazyRoomChatMessageEncoder()
+			if user is not None:
+				from chat.models import peer_read_at
+				s.viewer_id = user.id
+				s.peer_read_at = peer_read_at(room, user)
 			payload['messages'] = s.serialize(p.page(page_number).object_list)
 		else:
 			payload['messages'] = "None"

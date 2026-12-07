@@ -112,6 +112,11 @@ def logout_view(request):
 	déconnecter : une requête GET n'est pas protégée contre le CSRF.
 	"""
 	if request.method == 'POST':
+		# L'application installée sur cet appareil ne doit plus recevoir les notifications de ce compte
+		device_token = request.session.get('vz_device_token')
+		if device_token and request.user.is_authenticated:
+			from notification.models import DeviceToken
+			DeviceToken.objects.filter(token=device_token, user=request.user).delete()
 		logout(request)
 		return redirect('landing')
 	if not request.user.is_authenticated:
@@ -368,8 +373,8 @@ def edit_account_view(request, *args, **kwargs):
 		)
 	context['form'] = form
 	context['DATA_UPLOAD_MAX_MEMORY_SIZE'] = settings.DATA_UPLOAD_MAX_MEMORY_SIZE
-	from regions import REGION_CHOICES
-	context['region_choices'] = REGION_CHOICES
+	from regions import REGION_SELECT
+	context['region_choices'] = REGION_SELECT
 	context['blocked_users'] = Account.objects.filter(blocks_received__blocker=request.user).order_by('username')
 	# Confirmation du numéro : tous les pays, et le moyen de recevoir le code
 	context['phone_countries'] = country_choices(get_language() or 'fr')

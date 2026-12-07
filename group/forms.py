@@ -2,7 +2,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from .models import Group
-from regions import REGION_CHOICES
+from regions import apply_region_choices
 
 
 class GroupForm(forms.ModelForm):
@@ -25,17 +25,21 @@ class GroupForm(forms.ModelForm):
                 'maxlength': 500,
             }),
             'category': forms.Select(attrs={'class': 'gp-input'}),
-            'region':   forms.Select(attrs={'class': 'gp-input'}, choices=REGION_CHOICES),
+            'region':   forms.Select(attrs={'class': 'gp-input'}),
             'privacy':  forms.Select(attrs={'class': 'gp-input'}),
         }
         labels = {
             'name':     'Nom',
             'category': _('Catégorie'),
-            'region':   'Pays ou région',
+            'region':   _('Pays'),
             'description': _('Description'),
             'cover':    'Image de couverture',
             'privacy':  'Confidentialité',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        apply_region_choices(self)
 
     def clean_name(self):
         name = self.cleaned_data['name'].strip()

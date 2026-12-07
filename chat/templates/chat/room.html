@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/chat-room.css' %}">
 
 <!-- ── Page layout ───────────────────────────────────────────── -->
-<div class="chat-page">
+<div class="chat-page" data-vz-no-ptr>
 
     <!-- Liste des conversations -->
     <aside class="chat-sidebar" id="chat-sidebar">
@@ -44,7 +44,7 @@
                 <div class="friend-info">
                     <div class="friend-top">
                         <span class="friend-name">{{ x.friend.username }}</span>
-                        <span class="friend-time"></span>
+                        <span class="friend-time">{{ x.time }}</span>
                     </div>
                     <div class="friend-preview">{{ x.message|truncatechars:30 }}</div>
                 </div>
@@ -545,6 +545,9 @@ function uploadAndSendFile(f){
 {% trans "Une erreur est survenue" as ct_error %}
 {% trans "Réagir" as ct_react %}
 {% trans "Répondre" as ct_reply %}
+{% trans "Copier le texte" as ct_copy %}
+{% trans "Texte copié" as ct_copied %}
+{% trans "Options du message" as ct_more %}
 {% trans "fichier" as ct_file %}
 {% trans "Message vocal" as ct_voice %}
 {% trans "Contact" as ct_contact %}
@@ -609,13 +612,30 @@ function uploadAndSendFile(f){
 {% trans "L'envoi du fichier a échoué." as ct_s_file_failed %}
 {% trans "Le fichier n'a pas pu être chiffré : il n'est pas parti." as ct_s_file_enc_failed %}
 {% trans "Chiffré de bout en bout" as ct_s_e2e %}
-{% trans "Message illisible sur cet appareil" as ct_s_unreadable %}
-{% trans "Fichier illisible sur cet appareil" as ct_s_file_unreadable %}
+{% trans "Message chiffré — touchez pour saisir votre code secret" as ct_s_unreadable %}
+{% trans "Fichier chiffré" as ct_s_file_unreadable %}
+{% trans "Touchez pour saisir votre code secret" as ct_s_need_code %}
+{% trans "Téléchargement impossible" as ct_s_dl_failed %}
+{% trans "Conversation secrète" as ct_s_banner_short %}
 {% trans "Déchiffrement…" as ct_s_decrypting %}
 {% trans "Toucher pour télécharger et déchiffrer" as ct_s_tap_decrypt %}
 {% trans "Image indisponible" as ct_img_unavailable %}
+{% trans "Supprimer" as ct_del %}
+{% trans "Supprimer ce message ?" as ct_del_title %}
+{% trans "Il sera supprimé pour vous et pour votre contact." as ct_del_text %}
+{% trans "Ce message ne peut pas être supprimé." as ct_del_denied %}
+{% trans "Message supprimé" as ct_msg_deleted %}
+{% trans "Envoyé" as ct_sent %}
+{% trans "Lu" as ct_read %}
 window._CT = {
   img_unavailable: "{{ ct_img_unavailable|escapejs }}",
+  del:            "{{ ct_del|escapejs }}",
+  del_title:      "{{ ct_del_title|escapejs }}",
+  del_text:       "{{ ct_del_text|escapejs }}",
+  del_denied:     "{{ ct_del_denied|escapejs }}",
+  msg_deleted:    "{{ ct_msg_deleted|escapejs }}",
+  sent:           "{{ ct_sent|escapejs }}",
+  read:           "{{ ct_read|escapejs }}",
   calling_audio:  "{{ ct_calling_audio|escapejs }}",
   calling_video:  "{{ ct_calling_video|escapejs }}",
   inc_audio:      "{{ ct_inc_audio|escapejs }}",
@@ -648,6 +668,9 @@ window._CT = {
   error:          "{{ ct_error|escapejs }}",
   react:          "{{ ct_react|escapejs }}",
   reply:          "{{ ct_reply|escapejs }}",
+  copy:           "{{ ct_copy|escapejs }}",
+  copied:         "{{ ct_copied|escapejs }}",
+  more:           "{{ ct_more|escapejs }}",
   file:           "{{ ct_file|escapejs }}",
   voice:          "{{ ct_voice|escapejs }}",
   contact:        "{{ ct_contact|escapejs }}",
@@ -713,6 +736,9 @@ window._CT = {
   s_file_enc_failed: "{{ ct_s_file_enc_failed|escapejs }}",
   s_e2e:          "{{ ct_s_e2e|escapejs }}",
   s_unreadable:   "{{ ct_s_unreadable|escapejs }}",
+  s_need_code:    "{{ ct_s_need_code|escapejs }}",
+  s_dl_failed:    "{{ ct_s_dl_failed|escapejs }}",
+  s_banner_short: "{{ ct_s_banner_short|escapejs }}",
   s_file_unreadable: "{{ ct_s_file_unreadable|escapejs }}",
   s_decrypting:   "{{ ct_s_decrypting|escapejs }}",
   s_tap_decrypt:  "{{ ct_s_tap_decrypt|escapejs }}",
@@ -875,6 +901,12 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         if(previewText != null){
             var prev = row.querySelector('.friend-preview');
             if(prev) prev.textContent = String(previewText).replace(/\s+/g, ' ').substring(0, 30);
+        }
+        /* Heure du dernier message, comme dans les autres messageries */
+        var time = row.querySelector('.friend-time');
+        if(time && previewText != null){
+            var d = new Date();
+            time.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
         }
         var list = row.parentNode;
         if(list && list.firstElementChild !== row) list.insertBefore(row, list.firstElementChild);
@@ -1058,8 +1090,11 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         document.addEventListener('visibilitychange', function(){
             if(!document.hidden && roomId && (!chatSocket || chatSocket.readyState === WebSocket.CLOSED)){
                 setupWebSocket(roomId);
+            } else if(!document.hidden){
+                sendRead();     /* retour sur l'onglet : ce qui est arrivé entre-temps est lu */
             }
         });
+        window.addEventListener('focus', function(){ sendRead(); });
         /* Reconnexion à délai croissant (1 s → 30 s) pilotée par onclose,
            au lieu d'un poll de 8 s jamais arrêté. Remise à zéro dès qu'une
            connexion s'ouvre. */
@@ -1183,11 +1218,30 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         var prog = document.createElement('div');
         prog.className = 'vp-progress';
 
+        /* Onde stylisée : une rangée de barres (hauteurs fixes, propres à chaque
+           message) ; la partie déjà écoutée se colore par-dessus. */
         var bar  = document.createElement('div');
         bar.className = 'vp-bar';
+        var seed = 0, key = String(furl || '');
+        for(var si = 0; si < key.length; si++){ seed = (seed * 31 + key.charCodeAt(si)) >>> 0; }
+        var heights = [];
+        for(var wi = 0; wi < 28; wi++){
+            seed = (seed * 1103515245 + 12345) >>> 0;
+            heights.push(25 + (seed >>> 16) % 75);
+        }
+        function wave(cls){
+            var w = document.createElement('div');
+            w.className = cls;
+            heights.forEach(function(h){ var b = document.createElement('i'); b.style.height = h + '%'; w.appendChild(b); });
+            return w;
+        }
+        bar.appendChild(wave('vp-wave'));
         var fill = document.createElement('div');
         fill.className = 'vp-bar-fill';
+        fill.appendChild(wave('vp-wave vp-wave--on'));
         bar.appendChild(fill);
+        /* La couche colorée garde la largeur de la barre : on ne fait que la découvrir */
+        function _vpFill(w){ fill.firstChild.style.width = bar.clientWidth + 'px'; fill.style.width = w; }
 
         var timeEl = document.createElement('span');
         timeEl.className = 'vp-time';
@@ -1234,13 +1288,13 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             if(_fixingSeeked || aud.paused) return; /* ignorer seek trick + état pausé */
             var pct = (aud.duration && isFinite(aud.duration))
                       ? (aud.currentTime / aud.duration * 100) : 0;
-            fill.style.width = pct + '%';
+            _vpFill(pct + '%');
             timeEl.textContent = fmtAudioTime(aud.currentTime);
         });
 
         aud.addEventListener('ended', function(){
             playBtn.innerHTML = '<span class="material-icons">play_arrow</span>';
-            fill.style.width = '0%';
+            _vpFill('0%');
             timeEl.textContent = fmtAudioTime(
                 isFinite(aud.duration) ? aud.duration : 0
             );
@@ -1532,8 +1586,257 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         bWrap.appendChild(div);
     }
 
+    /* ═══════════════════════════════════════════════════════
+       ACCUSÉS DE LECTURE — une coche : envoyé ; double coche : lu
+       ═══════════════════════════════════════════════════════ */
+    var _peerReadTs = 0;      /* l'autre personne a lu jusqu'à cette heure (ms, heure du serveur) */
+    var _roomJoined = false;
+
+    /* Dit au serveur que la conversation est sous les yeux : seulement si l'onglet est visible
+       (et, sur téléphone, si l'on est bien dans la conversation et pas sur la liste). */
+    function sendRead(){
+        if(!_roomJoined || !roomId || !chatSocket || chatSocket.readyState !== WebSocket.OPEN) return;
+        if(document.visibilityState !== 'visible') return;
+        if(window.innerWidth <= 768){
+            var page = document.querySelector('.chat-page');
+            if(page && !page.classList.contains('chat-in-convo')) return;
+        }
+        chatSocket.send(JSON.stringify({ "command": "read", "room": roomId }));
+    }
+
+    function _setCheckRead(check, isRead){
+        check.textContent = isRead ? "done_all" : "done";
+        check.classList.toggle("is-read", !!isRead);
+        check.title = isRead ? _ct('read', 'Lu') : _ct('sent', 'Envoyé');
+        check.setAttribute("aria-label", check.title);
+    }
+
+    /* La coche d'une bulle envoyée ; `data.read` vient de l'historique, `data.ts` se compare
+       à ce que l'autre personne a déjà lu. */
+    function _makeCheck(row, data){
+        var check = document.createElement("span");
+        check.className = "material-icons bubble-check";
+        check.setAttribute("role", "img");
+        var ts = Number(data && data.ts) || 0;
+        if(ts) row.setAttribute("data-ts", String(ts));
+        _setCheckRead(check, !!(data && data.read) || (ts && ts <= _peerReadTs));
+        return check;
+    }
+
+    /* msg_type 13 : l'autre personne a lu jusqu'à `ts` → double coche sur nos bulles d'avant */
+    function applyRead(data){
+        if(String(data.user_id) === String(currentUserId)) return;
+        var ts = Number(data.ts) || 0;
+        if(ts > _peerReadTs) _peerReadTs = ts;
+        document.querySelectorAll('#id_chat_log .message-container.own-msg').forEach(function(row){
+            var check = row.querySelector('.bubble-check');
+            if(!check || check.classList.contains('is-read')) return;
+            var rowTs = Number(row.getAttribute('data-ts')) || 0;
+            if(!rowTs || rowTs <= _peerReadTs) _setCheckRead(check, true);
+        });
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SUPPRIMER SON MESSAGE (pour tout le monde)
+       ═══════════════════════════════════════════════════════ */
+    function _makeDeleteBtn(msgId){
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.classList.add("vz-tap", "msg-del-btn");
+        btn.title = _ct('del', 'Supprimer');
+        btn.setAttribute("aria-label", btn.title);
+        btn.innerHTML = '<span class="material-icons" aria-hidden="true">delete_outline</span>';
+        btn.addEventListener("click", function(e){ e.stopPropagation(); askDeleteMessage(msgId); });
+        return btn;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       MENU D'UN MESSAGE : appui long sur la bulle, ou bouton ⋯
+       Répondre, Copier le texte et Supprimer ne sont plus affichés en
+       permanence à côté de chaque bulle : ils sortent dans un menu.
+       Les boutons d'origine restent dans la page (masqués par le CSS) et
+       le menu les déclenche : une seule implémentation de chaque action.
+       Le bouton Réagir, lui, reste visible.
+       ═══════════════════════════════════════════════════════ */
+    function openMessageMenu(row, anchor){
+        if(!row || row.querySelector('.msg-deleted')) return;
+        var replyBtn = row.querySelector('.msg-reply-btn');
+        var delBtn   = row.querySelector('.msg-del-btn');
+        var text     = row.getAttribute('data-text') || '';
+        if(!text){
+            var body = row.querySelector('.msg-p');
+            if(body) text = (body.innerText || '').trim();
+        }
+        var items = [];
+        if(replyBtn) items.push({ icon: 'reply', label: _ct('reply', 'Répondre'), onClick: function(){ replyBtn.click(); } });
+        if(text)     items.push({ icon: 'content_copy', label: _ct('copy', 'Copier le texte'),
+                                  onClick: function(){ vzCopy(text, _ct('copied', 'Texte copié')); } });
+        if(delBtn)   items.push('sep', { icon: 'delete_outline', label: _ct('del', 'Supprimer'), danger: true,
+                                  onClick: function(){ delBtn.click(); } });
+        if(items[0] === 'sep') items.shift();
+        if(!items.length) return;
+        vzMenu(anchor || row.querySelector('.msg-more-btn') || row, items);
+    }
+    function _addMoreBtn(row){
+        if(!row.classList || !row.classList.contains('message-container')) return;
+        if(row.querySelector('.msg-more-btn')) return;
+        if(!row.querySelector('.msg-reply-btn, .msg-del-btn')) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.classList.add('vz-tap', 'msg-more-btn');
+        btn.title = _ct('more', 'Options du message');
+        btn.setAttribute('aria-label', btn.title);
+        btn.setAttribute('aria-haspopup', 'menu');
+        btn.innerHTML = '<span class="material-icons" aria-hidden="true">more_horiz</span>';
+        btn.addEventListener('click', function(e){ e.stopPropagation(); openMessageMenu(row, btn); });
+        row.appendChild(btn);
+    }
+    (function(){
+        var log = document.getElementById('id_chat_log');
+        if(!log) return;
+        /* Le bouton ⋯ est posé sur chaque message, quel que soit le code qui l'a construit
+           (texte, fichier, message chiffré, bulle remplacée après suppression). */
+        new MutationObserver(function(muts){
+            muts.forEach(function(m){
+                m.addedNodes.forEach(function(n){ if(n.nodeType === 1) _addMoreBtn(n); });
+                if(m.target !== log && m.target.closest){
+                    var row = m.target.closest('.message-container');
+                    if(row && !row.querySelector('.msg-reply-btn, .msg-del-btn')){
+                        var more = row.querySelector('.msg-more-btn'); if(more) more.remove();
+                    } else if(row) _addMoreBtn(row);
+                }
+            });
+        }).observe(log, { childList: true, subtree: true });
+
+        /* Appui long (tactile) ou clic droit (souris) sur le message */
+        var timer = null, sx = 0, sy = 0, pressed = false;
+        function rowOf(e){
+            if(!e.target.closest || e.target.closest('button, a, audio, input, .reaction-chip')) return null;
+            return e.target.closest('.message-container');
+        }
+        function cancel(){ if(timer){ clearTimeout(timer); timer = null; } }
+        log.addEventListener('touchstart', function(e){
+            var row = rowOf(e); cancel(); pressed = false;
+            if(!row || e.touches.length !== 1) return;
+            sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+            timer = setTimeout(function(){
+                timer = null; pressed = true;
+                if(navigator.vibrate){ try { navigator.vibrate(12); } catch(err){} }
+                openMessageMenu(row);
+            }, 480);
+        }, { passive: true });
+        log.addEventListener('touchmove', function(e){
+            if(!timer) return;
+            var t = e.touches[0];
+            if(Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) cancel();
+        }, { passive: true });
+        log.addEventListener('touchend', function(e){
+            cancel();
+            /* Le doigt se relève après l'ouverture du menu : ce relâchement ne doit ni
+               ouvrir la photo, ni lancer la vidéo qui se trouve dessous. */
+            if(pressed){ if(e.cancelable) e.preventDefault(); setTimeout(function(){ pressed = false; }, 350); }
+        });
+        log.addEventListener('touchcancel', cancel, { passive: true });
+        log.addEventListener('click', function(e){
+            /* e.isTrusted : seuls les vrais taps sont avalés, pas les clics déclenchés par le menu */
+            if(pressed && e.isTrusted){ pressed = false; e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        log.addEventListener('contextmenu', function(e){
+            var row = rowOf(e);
+            if(!row || !row.querySelector('.msg-reply-btn, .msg-del-btn')) return;
+            e.preventDefault();
+            if(!pressed) openMessageMenu(row);
+        });
+    })();
+
+    function askDeleteMessage(msgId){
+        vzConfirm({
+            title: _ct('del_title', 'Supprimer ce message ?'),
+            text: _ct('del_text', 'Il sera supprimé pour vous et pour votre contact.'),
+            confirmText: _ct('del', 'Supprimer'),
+            danger: true,
+        }).then(function(yes){
+            if(!yes) return;
+            if(chatSocket && chatSocket.readyState === WebSocket.OPEN && roomId){
+                chatSocket.send(JSON.stringify({ "command": "delete", "msg_id": String(msgId) }));
+            } else {
+                _showChatError(_ct('conn_lost', 'Connexion perdue. Reconnexion…'));
+            }
+        });
+    }
+
+    /* La ligne d'un message supprimé : une bulle « Message supprimé », sans action ni identifiant
+       (un déchiffrement encore en cours ne doit plus pouvoir y réécrire le message). */
+    function _deletedRow(isOwn, avatarSrc, timeStr){
+        var row = document.createElement("div");
+        row.classList.add("message-container", isOwn ? "own-msg" : "friend-msg", "is-deleted");
+        var avatar = document.createElement("img");
+        avatar.classList.add("profile-image", "rounded-circle");
+        avatar.src = avatarSrc || "{% static 'images/profile_pic.png' %}";
+        avatar.alt = "";
+        row.appendChild(avatar);
+        var wrap = document.createElement("div");
+        wrap.classList.add("msg-content-wrap");
+        var bubble = document.createElement("div");
+        bubble.classList.add("msg-p", "msg-deleted");
+        var ic = document.createElement("span");
+        ic.className = "material-icons msg-deleted-icon";
+        ic.setAttribute("aria-hidden", "true");
+        ic.textContent = "block";
+        var textEl = document.createElement("span");
+        textEl.classList.add("msg-deleted-text");
+        textEl.textContent = _ct('msg_deleted', 'Message supprimé');
+        var body = document.createElement("div");
+        body.classList.add("msg-deleted-body");
+        body.appendChild(ic); body.appendChild(textEl);
+        bubble.appendChild(body);
+        var foot = document.createElement("div");
+        foot.classList.add("bubble-footer");
+        var time = document.createElement("span");
+        time.classList.add("bubble-time");
+        time.textContent = timeStr || '';
+        foot.appendChild(time);
+        bubble.appendChild(foot);
+        var bWrap = document.createElement("div");
+        bWrap.classList.add("msg-bubble-wrap");
+        bWrap.appendChild(bubble);
+        wrap.appendChild(bWrap);
+        row.appendChild(wrap);
+        return row;
+    }
+
+    /* msg_type 14 : la bulle est remplacée, chez les deux personnes */
+    function applyDeleted(data){
+        var id  = String(data.msg_id);
+        var row = document.querySelector('#id_chat_log .message-container[data-msg-id="' + id + '"]');
+        if(row){
+            /* (un message vocal en cours d'écoute s'arrête) */
+            var play = row.querySelector('.vp-play-btn');
+            if(play && play.textContent.indexOf('pause') >= 0) play.click();
+            row.querySelectorAll('video').forEach(function(v){ try { v.pause(); } catch(e){} });
+            var avatar = row.querySelector('img.profile-image');
+            var time   = row.querySelector('.bubble-time');
+            var fresh  = _deletedRow(row.classList.contains('own-msg'), avatar ? avatar.src : '',
+                                     time ? time.textContent : '');
+            row.parentNode.replaceChild(fresh, row);
+        }
+        if(String(_replyToId) === id) cancelReply();
+        if(String(_epMsgId) === id) closeEmojiPicker();
+        /* Les bulles qui citaient ce message */
+        document.querySelectorAll('#id_chat_log .msg-quote[data-quote-of="' + id + '"] .msg-quote-body').forEach(function(q){
+            q.textContent = _ct('msg_deleted', 'Message supprimé');
+        });
+        /* C'était le dernier message : l'aperçu de la liste suit */
+        if(data.was_last && currentFriendId){
+            var side = document.getElementById('id_friend_container_' + currentFriendId);
+            var prev = side && side.querySelector('.friend-preview');
+            if(prev) prev.textContent = _ct('msg_deleted', 'Message supprimé');
+        }
+    }
+
     function setupWebSocket(room_id){
         roomId = room_id
+        _peerReadTs = 0; _roomJoined = false;
         closeWebSocket()
         showChatSkeleton()
 
@@ -1555,6 +1858,8 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                     errMsg = _ct('room_invalid', 'Conversation introuvable.');
                 } else if(data.error === 'BLOCKED'){
                     errMsg = _ct('unavailable', "Cette conversation n'est pas disponible.");
+                } else if(data.error === 'DELETE_DENIED'){
+                    errMsg = _ct('del_denied', 'Ce message ne peut pas être supprimé.');
                 } else if(data.error === 500){
                     errMsg = _ct('error', 'Une erreur est survenue');
                 } else if(data.error === 'SECRET_ROOM' || data.error === 'NOT_SECRET_ROOM'){
@@ -1565,13 +1870,14 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                 _showChatError(errMsg);
                 return;
             }
-            if (data.join)  { if(window.VZSecret) VZSecret.onJoin(data); getUserInfo(); getRoomChatMessages(); enableChatLogScrollListener(); if(currentFriendId) clearUnreadBadge(currentFriendId); }
+            if (data.join)  { _roomJoined = true; sendRead(); if(window.VZSecret) VZSecret.onJoin(data); getUserInfo(); getRoomChatMessages(); enableChatLogScrollListener(); if(currentFriendId) clearUnreadBadge(currentFriendId); }
             if (data.leave) { console.log("Leaving room " + data.leave); }
             if (data.user_info) { handleUserInfoPayload(data.user_info) }
             if (data.msg_type == 0) {
                 appendChatMessage(data, false, true);
                 // Mettre à jour le sidebar : preview du dernier message
                 updateSidebarPreview(data.user_id, data.encrypted ? _ct('enc_msg', 'Message chiffré') : data.message);
+                if(String(data.user_id) !== String(currentUserId)) sendRead();
             }
             if (data.msg_type == 1 || data.msg_type == 2) {
                 // MSG_TYPE_ENTER : si on est caller en attente et que le peer vient de rejoindre
@@ -1614,6 +1920,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                 appendFileMessage(data, false, true);
                 updateSidebarPreview(data.user_id, data.encrypted ? _ct('enc_file', 'Fichier chiffré')
                     : (data.file_type === 'voice' ? _ct('voice', 'Message vocal') : (data.file_name || _ct('file', 'fichier'))));
+                if(String(data.user_id) !== String(currentUserId)) sendRead();
             }
             if (data.msg_type == 4) { showTypingIndicator(data.username) }   // typing
             if (data.msg_type == 5) { console.log('[CALL] offer reçu', data); handleCallOffer(data); }
@@ -1625,10 +1932,12 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                 /* Quelqu'un qui n'était pas encore dans la liste : sa ligne est créée */
                 ensureFriendRow(data.from_user_id, data.from_username, data.from_image);
                 updateUnreadBadge(data.from_user_id, data.count);
-                if(data.count > 0) touchFriendRow(data.from_user_id, data.preview);
+                if(data.count > 0) touchFriendRow(data.from_user_id, data.deleted ? _ct('msg_deleted', 'Message supprimé') : data.preview);
             }
             if (data.msg_type == 11){ applyReactions(data.msg_id, data.reactions); }   // réaction emoji
             if (data.msg_type == 12 && window.VZSecret){ VZSecret.onToggle(data); }    // conversation secrète
+            if (data.msg_type == 13){ applyRead(data); }       // accusé de lecture
+            if (data.msg_type == 14){ applyDeleted(data); }    // message supprimé par son auteur
             if (data.messages_payload) { handleMessagesPayload(data.messages, data.new_page_number) }
         };
 
@@ -1640,6 +1949,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             }
         })
         chatSocket.onclose = function(e){
+            _roomJoined = false;
             setWsIndicator(false);
             if(window._vzChatScheduleReconnect) window._vzChatScheduleReconnect();
         };
@@ -1745,6 +2055,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
     function _dateSepBeforeInsert(chatLog, timestamp, isNewMessage){
         var dateLabel = _extractDate(timestamp);
         if(!dateLabel) return;
+        dateLabel = _formatDateLabel(dateLabel);     // on compare les libellés affichés (« Aujourd'hui »), pas le texte brut
         if(isNewMessage){
             if(_newestDate !== null && dateLabel !== _newestDate){
                 chatLog.insertBefore(_makeDateSeparator(dateLabel), chatLog.firstChild);
@@ -1759,6 +2070,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
     function _dateSepAfterInsert(chatLog, timestamp, isNewMessage){
         var dateLabel = _extractDate(timestamp);
         if(!dateLabel) return;
+        dateLabel = _formatDateLabel(dateLabel);     // on compare les libellés affichés (« Aujourd'hui »), pas le texte brut
         if(isNewMessage){
             // Premier message d'une conversation vide : son étiquette au-dessus
             if(!_topSep){ _topSep = _makeDateSeparator(dateLabel); _topSepDate = dateLabel; chatLog.appendChild(_topSep); }
@@ -1808,6 +2120,17 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         var isOwn   = (String(user_id) === String(currentUserId));
         var cleanName = (username || '').replace(/:\s*$/, '');
 
+        /* Message supprimé par son auteur (historique) : la bulle « Message supprimé » */
+        if(data.deleted){
+            var gone = _deletedRow(isOwn, profile_image, _extractTime(timestamp));
+            _dateSepBeforeInsert(chatLog, timestamp, isNewMessage);
+            if(isNewMessage) chatLog.insertBefore(gone, chatLog.firstChild);
+            else chatLog.appendChild(gone);
+            _dateSepAfterInsert(chatLog, timestamp, isNewMessage);
+            if(!maintainPosition) chatLog.scrollTop = 0;
+            return;
+        }
+
         var row = document.createElement("div");
         row.classList.add("message-container");
         row.classList.add(isOwn ? "own-msg" : "friend-msg");
@@ -1836,26 +2159,20 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
 
         var bubble = document.createElement("div");
         bubble.classList.add("msg-p");
-        /* Long-press mobile → emoji picker */
-        if(msg_id){
-            (function(id){
-                var _lpt = null;
-                bubble.addEventListener('touchstart', function(){ _lpt = setTimeout(function(){ openEmojiPicker(id, bubble); }, 500); }, { passive:true });
-                bubble.addEventListener('touchend',  function(){ clearTimeout(_lpt); }, { passive:true });
-                bubble.addEventListener('touchmove', function(){ clearTimeout(_lpt); }, { passive:true });
-            })(msg_id);
-        }
+        /* L'appui long ouvre le menu du message (voir « MENU D'UN MESSAGE ») ; les réactions
+           passent par le bouton smiley à côté de la bulle. */
 
         /* ── Citation (reply) ─────────────────────────────────── */
         if (data.reply_to_id) {
             var quote = document.createElement("div");
             quote.classList.add("msg-quote");
+            quote.setAttribute("data-quote-of", String(data.reply_to_id));
             var qAuthor = document.createElement("span");
             qAuthor.classList.add("msg-quote-author");
             qAuthor.textContent = data.reply_to_username || '';
             var qBody = document.createElement("div");
             qBody.classList.add("msg-quote-body");
-            qBody.textContent = data.reply_to_content || '';
+            qBody.textContent = data.reply_to_deleted ? _ct('msg_deleted', 'Message supprimé') : (data.reply_to_content || '');
             quote.appendChild(qAuthor);
             quote.appendChild(qBody);
             bubble.appendChild(quote);
@@ -1876,12 +2193,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         bTime.classList.add("bubble-time");
         bTime.textContent = timeStr;
         bFooter.appendChild(bTime);
-        if(isOwn){
-            var bCheck = document.createElement("span");
-            bCheck.classList.add("bubble-check", "material-icons");
-            bCheck.textContent = "done";
-            bFooter.appendChild(bCheck);
-        }
+        if(isOwn) bFooter.appendChild(_makeCheck(row, data));
         bubble.appendChild(bFooter);
 
         /* ── Wrapper bulle — ancre pour les badges de réaction ── */
@@ -1923,6 +2235,9 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             });
         })(msg_id, cleanName, msg.trim().substring(0, 100));
         row.appendChild(replyBtn);
+
+        /* ── Bouton supprimer (ses propres messages) ──────────── */
+        if(isOwn && msg_id) row.appendChild(_makeDeleteBtn(msg_id));
 
         _dateSepBeforeInsert(chatLog, timestamp, isNewMessage);
 
@@ -2047,6 +2362,17 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             fileBubble.appendChild(link);
         }
 
+        /* Heure (et coche d'envoi) dans la bulle, comme pour les messages texte */
+        fileBubble.classList.add('msg-file-bubble--' + ftype);
+        var fFoot = document.createElement("div");
+        fFoot.className = "bubble-footer file-footer";
+        var fTime = document.createElement("span");
+        fTime.className = "bubble-time";
+        fTime.textContent = _extractTime(data.natural_timestamp || '');
+        fFoot.appendChild(fTime);
+        if(isOwn) fFoot.appendChild(_makeCheck(row, data));
+        fileBubble.appendChild(fFoot);
+
         wrap.appendChild(fileBubble);
 
         // Timestamp
@@ -2057,9 +2383,13 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
 
         row.appendChild(wrap);
         if(data.msg_id) row.setAttribute("data-msg-id", String(data.msg_id));
+        /* Bouton supprimer (ses propres fichiers) */
+        if(isOwn && data.msg_id) row.appendChild(_makeDeleteBtn(data.msg_id));
 
         /* (fichier chiffré : la bulle d'attente est remplacée à sa place par le fichier déchiffré) */
         if(replaceRow && replaceRow.parentNode){ replaceRow.parentNode.replaceChild(row, replaceRow); return row; }
+        /* (bulle d'attente disparue entre-temps — message supprimé, conversation changée : rien à montrer) */
+        if(replaceRow) return null;
 
         _dateSepBeforeInsert(chatLog, data.natural_timestamp, isNewMessage);
 
@@ -2213,7 +2543,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         iceServers: [
             // Fallback statique (remplacé par le fetch /chat/ice-servers/ au chargement)
             { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
-            // freestun.net = serveur européen, plus accessible depuis l'Afrique
+            // freestun.net = serveur européen, plus accessible sur les réseaux mobiles
             { urls: ['turn:freestun.net:3479', 'turns:freestun.net:5350'], username: 'free', credential: 'free' },
             { urls: ['turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
         ]

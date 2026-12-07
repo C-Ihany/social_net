@@ -3,11 +3,11 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 
-from regions import AFRICA_COUNTRIES, CURRENCY_CHOICES, DEFAULT_CURRENCY, currency_symbol, format_money
+from regions import COUNTRIES, CURRENCY_CHOICES, DEFAULT_CURRENCY, currency_symbol, format_money
 
-# Les 54 pays d'Afrique, puis les régions de Madagascar sous leur code d'origine
-# (des lieux déjà publiés les portent).
-_MADAGASCAR_REGIONS = [
+# Les lieux se rangent par pays. Codes de région historiques : des lieux déjà publiés
+# les portent ; ils restent valides mais ne sont plus proposés (voir REGION_SELECT).
+_LEGACY_REGIONS = [
     ('analamanga',      'Analamanga'),
     ('vakinankaratra',  'Vakinankaratra'),
     ('itasy',           'Itasy'),
@@ -31,7 +31,20 @@ _MADAGASCAR_REGIONS = [
     ('diana',           'Diana'),
     ('sava',            'SAVA'),
 ]
-REGION_CHOICES = AFRICA_COUNTRIES + [(code, 'Madagascar — ' + label) for code, label in _MADAGASCAR_REGIONS]
+REGION_SELECT = list(COUNTRIES)                                  # proposé dans les listes
+REGION_CHOICES = REGION_SELECT + list(_LEGACY_REGIONS)           # tous les codes valides
+_LEGACY_CODES = [code for code, _label in _LEGACY_REGIONS]
+
+
+def region_filter_codes(region):
+    """Codes à chercher pour ce lieu : le pays des codes historiques les ramène aussi."""
+    return [region] + _LEGACY_CODES if region == 'mg' else [region]
+
+
+def region_select_for(current=''):
+    """Liste proposée, plus le code historique que porte déjà la fiche."""
+    extra = [(current, REGION_LABELS[current])] if current in _LEGACY_CODES else []
+    return REGION_SELECT + extra
 REGION_LABELS = dict(REGION_CHOICES)
 REGION_CODES = set(REGION_LABELS)
 
@@ -39,10 +52,11 @@ REGION_CODES = set(REGION_LABELS)
 def region_search_terms(code):
     """
     Ce qu'il faut chercher dans un texte libre (« régions couvertes » d'un guide)
-    pour une région choisie dans la liste : sa clé, son libellé, et le libellé sans
-    le préfixe « Madagascar — » ni les tirets/underscores (« Haute Matsiatra »).
+    pour un lieu choisi dans la liste : son libellé (et, pour un code historique,
+    sa clé avec ou sans tirets/underscores).
     """
-    terms = [code, code.replace('_', ' '), code.replace('_', '-')]
+    # Un code de pays (« fr ») n'est pas cherché tel quel : il se trouverait dans n'importe quel mot.
+    terms = [] if len(code) <= 2 else [code, code.replace('_', ' '), code.replace('_', '-')]
     label = REGION_LABELS.get(code)
     if label:
         terms.append(label)

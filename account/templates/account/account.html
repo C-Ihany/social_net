@@ -57,11 +57,11 @@
                 </h1>
                 {% if bio %}<p class="profile-bio-text">{{ bio }}</p>{% endif %}
                 <div class="profile-stats-row">
-                    <span class="profile-stat">
+                    <span class="profile-stat profile-stat--count">
                         <span class="material-icons">article</span>
                         <span class="profile-stat-val">{{ post_count }}</span>&nbsp;{% trans "posts" %}
                     </span>
-                    <span class="profile-stat">
+                    <span class="profile-stat profile-stat--count">
                         <span class="material-icons">group</span>
                         <span class="profile-stat-val">{{ friends_count }}</span>&nbsp;{% trans "friends" %}
                     </span>

@@ -342,6 +342,43 @@
         }).catch(fail);
     };
 
+    /* ── Double-tap sur une photo = « J'adore » (écrans tactiles) ─────────
+       Un tap simple ouvre toujours la photo en grand, après un court délai
+       qui laisse le temps au second tap. Le double-tap n'enlève jamais une
+       réaction déjà posée : il ne fait qu'en ajouter une. */
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+        var tapItem = null, tapTimer = null;
+        var heartBurst = function (item) {
+            var h = document.createElement('span');
+            h.className = 'material-icons pc-heart-burst';
+            h.setAttribute('aria-hidden', 'true');
+            h.textContent = 'favorite';
+            item.appendChild(h);
+            setTimeout(function () { h.remove(); }, 900);
+        };
+        document.addEventListener('click', function (e) {
+            var item = e.target.closest ? e.target.closest('.post-card .pc-gal-item:not(.pc-gal-video)') : null;
+            if (!item || e.detail === 0) return;          // clavier / lecteur d'écran : comportement normal
+            e.preventDefault(); e.stopPropagation();
+            if (tapTimer && tapItem === item) {
+                clearTimeout(tapTimer); tapTimer = null; tapItem = null;
+                heartBurst(item);
+                var card = item.closest('.post-card');
+                var id = card && parseInt((card.id || '').replace('post-', ''), 10);
+                var btn = id && $('react-btn-' + id);
+                var cur = id && (userReactions[id] !== undefined ? userReactions[id] : (btn && btn.dataset.reaction));
+                if (id && !cur) window.sendReaction(id, 'heart');
+                return;
+            }
+            if (tapTimer) clearTimeout(tapTimer);
+            tapItem = item;
+            tapTimer = setTimeout(function () {
+                tapTimer = null; tapItem = null;
+                if (window.openPostMedia) window.openPostMedia(item);
+            }, 260);
+        }, true);
+    }
+
     /* ── Panneau de commentaires ─────────────────────────────────────── */
     function subscribe(postId, on) {
         if (window.notificationSocketSend) {
@@ -378,11 +415,19 @@
     };
 
     function profileUrl(id) { return withId(U.profile, id); }
+    /* Même balisage que post/_comment_like.html. */
+    function likeBtnHtml(c) {
+        var n = parseInt(c.like_count, 10) || 0, liked = !!c.liked;
+        return '<button type="button" class="pc-comment-like' + (liked ? ' is-liked' : '') + '" data-comment-like="' + c.id + '"'
+            + ' aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="' + esc(T.likeComment) + '">'
+            + '<span class="material-icons" aria-hidden="true">' + (liked ? 'favorite' : 'favorite_border') + '</span>'
+            + '<span class="pc-comment-like-count"' + (n > 0 ? '' : ' hidden') + '>' + n + '</span></button>';
+    }
     function commentHtml(c, postId, isReply) {
         var addUrl = withId(U.addComment, postId);
         var canDelete = c.can_delete !== undefined ? c.can_delete
             : !!(ME && (c.author_id === ME || c.post_author_id === ME));
-        var tools = '';
+        var tools = likeBtnHtml(c);
         if (!isReply) {
             tools += '<button class="pc-comment-reply-btn vz-tap" type="button" onclick="toggleReplyForm(' + c.id + ',' + postId + ',\'' + addUrl + '\')">' + esc(T.reply) + '</button>';
         }
@@ -490,6 +535,34 @@
         });
     };
 
+    /* ── « J'aime » d'un commentaire : clic délégué (cartes chargées plus
+          tard comprises), affichage optimiste puis recalage sur la réponse
+          du serveur ; en cas d'échec, retour à l'état précédent. ─────────── */
+    function paintCommentLike(btn, liked, count) {
+        btn.classList.toggle('is-liked', liked);
+        btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        var icon = btn.querySelector('.material-icons'), n = btn.querySelector('.pc-comment-like-count');
+        if (icon) icon.textContent = liked ? 'favorite' : 'favorite_border';
+        if (n) { n.textContent = count; n.hidden = !(count > 0); }
+    }
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-comment-like]') : null;
+        if (!btn || btn._vzBusy || !U.likeComment) return;
+        var n = btn.querySelector('.pc-comment-like-count');
+        var wasLiked = btn.classList.contains('is-liked');
+        var wasCount = parseInt(n && n.textContent, 10) || 0;
+        btn._vzBusy = true;
+        paintCommentLike(btn, !wasLiked, Math.max(0, wasCount + (wasLiked ? -1 : 1)));
+        send(withId(U.likeComment, btn.getAttribute('data-comment-like')), {}).then(function (data) {
+            btn._vzBusy = false;
+            paintCommentLike(btn, !!data.liked, parseInt(data.count, 10) || 0);
+        }).catch(function () {
+            btn._vzBusy = false;
+            paintCommentLike(btn, wasLiked, wasCount);
+            fail();
+        });
+    });
+
     /* ── Commentaires en direct : WebSocket de notifications, avec une
           interrogation HTTP de secours toutes les 45 s ─────────────────── */
     var lastId = {};
@@ -539,12 +612,13 @@
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('.pc-read-more');
         if (btn) { window.expandBodyBtn(btn); return; }
-        /* Toucher le texte tronqué le déplie aussi (hors liens et médias) */
+        /* Toucher un texte long le déplie, le toucher de nouveau le replie
+           (hors liens et médias, et pas pendant une sélection de texte) */
         var body = e.target.closest('.pc-body');
-        if (body && !body.classList.contains('expanded') && !body.classList.contains('pc-body--full')
-            && !e.target.closest('a, button, video, img')) {
+        if (body && !body.classList.contains('pc-body--full') && !e.target.closest('a, button, video, img')) {
+            var sel = window.getSelection && String(window.getSelection());
             var rm = readMoreBtn(body);
-            if (rm && !rm.hidden) setExpanded(body, true);
+            if (rm && !rm.hidden && !sel) setExpanded(body, !body.classList.contains('expanded'));
         }
     });
 
@@ -587,7 +661,9 @@
         document.querySelectorAll('.pc-body').forEach(function (el) {
             if (el.classList.contains('expanded')) return;
             var rm = readMoreBtn(el);
-            if (rm) rm.hidden = el.scrollHeight <= el.clientHeight + 2;
+            var clamped = el.scrollHeight > el.clientHeight + 2;
+            el.classList.toggle('is-clamped', clamped);      // le fondu et le curseur ne valent que pour un texte coupé
+            if (rm) rm.hidden = !clamped;
         });
         document.querySelectorAll('.pc-comment-item[id]').forEach(function (el) {
             var m = el.id.match(/comment-item-(\d+)/), panel = el.closest('[id^="comment-panel-"]');

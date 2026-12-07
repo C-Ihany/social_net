@@ -219,7 +219,6 @@ body { background: var(--bg); }
     .profile-body { grid-template-columns: 1fr; overflow-x: hidden; }
     .profile-sidebar { display: none; }
     /* Create-box : icônes seules sur mobile */
-    .create-box-action span.btn-label { display: none; }
     .create-box-actions { gap: .1rem; padding: .4rem .3rem; }
     .profile-cover { height: 140px; }
     .avatar-ring-wrap { width: 88px; height: 88px; }
@@ -303,15 +302,8 @@ body { background: var(--bg); }
         max-width: 100%;
         box-sizing: border-box;
     }
-    /* Stats en ligne scrollable */
-    .profile-stats-row {
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        scrollbar-width: none;
-        padding-bottom: .2rem;
-        gap: .65rem;
-    }
-    .profile-stats-row::-webkit-scrollbar { display: none; }
+    /* Stats : passent à la ligne plutôt que d'être coupées au bord de l'écran */
+    .profile-stats-row { flex-wrap: wrap; gap: .35rem .8rem; }
     .profile-stat { flex-shrink: 0; }
     .fihav-badge-inline { font-size: .68rem; padding: .1rem .45rem; }
 
@@ -1132,4 +1124,18 @@ a.create-box-action { color: var(--text-muted); text-decoration: none; }
 @media (max-width: 480px) {
     .profile-tabs .tab-btn { justify-content: center; font-size: .78rem; text-overflow: ellipsis; }
     .profile-tabs .tab-btn .material-icons { display: none; }
+}
+
+/* ── Profil mobile façon applis photo (2026-12) ─────────────────────────
+   Compteurs « chiffre au-dessus du libellé » et grille Photos à 3 colonnes
+   serrées, bord à bord. */
+@media (max-width: 600px) {
+    .profile-stat--count {
+        flex-direction: column; align-items: center; gap: 0;
+        min-width: 4.2rem; font-size: .74rem; line-height: 1.25; text-align: center;
+    }
+    .profile-stat--count .material-icons { display: none; }
+    .profile-stat--count .profile-stat-val { font-size: 1.12rem; font-weight: 800; }
+    .photos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -.75rem; }
+    .photo-thumb, .photo-thumb-overlay { border-radius: 0; }
 }

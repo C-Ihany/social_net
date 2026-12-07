@@ -52,7 +52,7 @@
 (function(){
   const latEl = document.getElementById('id_latitude'), lngEl = document.getElementById('id_longitude');
   if(!window.L) { window.rsLocate = () => {}; return; }
-  // Pas encore de position : vue d'ensemble du continent (« Ma position » ou un toucher place le repère)
+  // Pas encore de position : vue d'ensemble (« Ma position » ou un toucher place le repère)
   const start = (latEl.value && lngEl.value) ? [parseFloat(latEl.value), parseFloat(lngEl.value)] : [1.5, 17.5];
   const map = L.map('rs-pickmap').setView(start, latEl.value ? 15 : 3);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);

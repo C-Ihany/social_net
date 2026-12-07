@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.utils.html import escape
 from django.utils.translation import gettext as _
-from django.http import HttpResponse
+from django.http import HttpResponse, Http404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -275,12 +275,13 @@ def get_profile_suggestions(user, limit=12):
     # 2. Complément : même région, puis comptes les plus récents
     if len(suggestions) < limit:
         taken = excluded | {a.id for a in suggestions}
-        # Même lieu de vie, ou même pays d'origine (diaspora comprise)
+        # Même lieu de vie, ou même pays d'origine
         from django.db.models import Q as _Q
+        from regions import OTHER as _OTHER
         region = getattr(user, 'region', '') or ''
         origin = getattr(user, 'origin_country', '') or ''
         near = _Q()
-        if region and region != 'diaspora':
+        if region and region != _OTHER[0]:
             near |= _Q(region=region)
         if origin:
             near |= _Q(origin_country=origin) | _Q(region=origin)
@@ -310,7 +311,7 @@ def get_profile_suggestions(user, limit=12):
     for account in suggestions:
         if not hasattr(account, 'mutuals'):
             account.mutuals = 0
-        account.region_label = REGION_LABELS.get(account.region, '')
+        account.region_label = REGION_LABELS.get(account.region, '') if account.region else ''
 
     return suggestions
 
@@ -332,7 +333,7 @@ def _feed_page(user, tab, page_number, friends):
     Renvoie (page, tab_normalisé). Toutes les listes passent par visible_posts().
     """
     from .foryou import foryou_page
-    # « Près de chez moi » : pays où l'on vit, ou pays d'origine pour la diaspora
+    # « Près de chez moi » : pays où l'on vit, et pays d'origine s'il diffère
     from regions import nearby_q
     near = nearby_q(user, 'region', 'author')
     if tab == 'region' and near is not None:
@@ -1010,6 +1011,8 @@ def add_comment(request, post_id):
             "created_at": relative_label(comment.created_at),
             "can_delete": True,
             "parent_id":  comment.parent_id,
+            "like_count": 0,
+            "liked":      False,
         })
 
     return JsonResponse({"error": "Commentaire invalide."}, status=400)
@@ -1029,7 +1032,10 @@ def new_comments(request, post_id):
     except (ValueError, TypeError):
         since_id = 0
 
-    qs = Comment.objects.filter(post=post, id__gt=since_id, parent__isnull=True).select_related('author').order_by('id')
+    from .comments_utils import with_like_info, comment_like_payload
+    qs = with_like_info(
+        Comment.objects.filter(post=post, id__gt=since_id, parent__isnull=True), request.user
+    ).select_related('author').order_by('id')
     comments = []
     for c in qs:
         can_delete = (request.user == c.author or request.user == post.author)
@@ -1042,6 +1048,7 @@ def new_comments(request, post_id):
             "created_at": relative_label(c.created_at),
             "can_delete": can_delete,
             "parent_id": c.parent_id,
+            **comment_like_payload(c),
         })
     return JsonResponse({"comments": comments})
 
@@ -1059,6 +1066,71 @@ def delete_comment(request, comment_id):
         return JsonResponse({"error": "Non autorisé."}, status=403)
     comment.delete()
     return JsonResponse({"ok": True})
+
+
+@login_required(login_url="login")
+@require_POST
+def like_comment(request, comment_id):
+    """Bascule le « j'aime » de l'utilisateur sur un commentaire. Retourne JSON.
+
+    Mêmes règles que le reste des commentaires : le post doit être visible
+    (brouillon, groupe privé, post masqué, auteur bloqué → 404) et l'auteur
+    du commentaire ne doit être ni bloqué par moi ni m'avoir bloqué.
+    """
+    from django.db import IntegrityError, transaction
+    from account.models import UserBlock
+    from .models import CommentLike
+
+    comment = get_object_or_404(Comment.objects.select_related('author'), id=comment_id)
+    post = get_visible_post_or_404(request.user, comment.post_id)
+    if comment.author_id in UserBlock.hidden_user_ids(request.user):
+        raise Http404("Commentaire introuvable.")
+
+    deleted, _ = CommentLike.objects.filter(comment=comment, user=request.user).delete()
+    liked = not deleted
+    if liked:
+        try:
+            with transaction.atomic():
+                CommentLike.objects.create(comment=comment, user=request.user)
+        except IntegrityError:
+            pass        # double clic simultané : le like existe déjà
+
+    if liked and comment.author_id != request.user.id:
+        _notify_comment_like(request, post, comment)
+
+    return JsonResponse({
+        "liked": liked,
+        "count": CommentLike.objects.filter(comment=comment).count(),
+    })
+
+
+def _notify_comment_like(request, post, comment):
+    """Notification à l'auteur du commentaire (une seule par membre et par post :
+    aimer, retirer puis aimer de nouveau ne fait que la rafraîchir)."""
+    try:
+        from django.urls import reverse
+        from django.contrib.contenttypes.models import ContentType
+        from notification.models import Notification
+
+        post_ct = ContentType.objects.get_for_model(Post)
+        verb = f"{request.user.username} a aimé votre commentaire"
+        notif = Notification.objects.filter(
+            target=comment.author, from_user=request.user,
+            content_type=post_ct, object_id=post.id, verb=verb,
+        ).first()
+        if notif is None:
+            Notification.objects.create(
+                target=comment.author, from_user=request.user,
+                redirect_url=request.build_absolute_uri(reverse('post:post-detail', args=[post.id])),
+                verb=verb, content_type=post_ct, object_id=post.id, read=False,
+            )
+        else:
+            notif.read = False
+            notif.timestamp = timezone.now()
+            notif.save(update_fields=['read', 'timestamp'])
+        # Diffusion temps réel : signal post_save de Notification (notification/signals.py)
+    except Exception:
+        _logger.exception("Notification « commentaire aimé » impossible (commentaire %s)", comment.pk)
 
 
 # ──────────────────────────────────────────────
@@ -1284,9 +1356,11 @@ def post_detail(request, post_id):
     # Ici on montre tous les commentaires (le fil n'en charge qu'une fenêtre).
     if not post.is_locked:
         from account.models import UserBlock
+        from .comments_utils import with_like_info
         hidden = UserBlock.hidden_user_ids(request.user)
         all_comments = [
-            c for c in Comment.objects.filter(post=post).select_related('author').order_by('created_at', 'id')
+            c for c in with_like_info(Comment.objects.filter(post=post), request.user)
+            .select_related('author').order_by('created_at', 'id')
             if c.author_id not in hidden
         ]
         top_comments = [c for c in all_comments if c.parent_id is None]
@@ -1417,7 +1491,39 @@ def global_search_view(request):
             + hashtags_qs.count() + annonces_qs.count()
         )
 
+    else:
+        context.update(_explore_context(request.user))
+
     return render(request, 'post/recherche.html', context)
+
+
+def _explore_context(user, limit=36):
+    """Page Explorer (recherche sans requête) : grille des publications avec photo
+    ou vidéo, les plus appréciées d'abord parmi les récentes, et hashtags du moment.
+    Mêmes règles de visibilité que le fil (brouillons, groupes privés, blocages)."""
+    from django.db.models import Count
+    recent = unsealed(visible_posts(
+        Post.objects.filter(media_files__isnull=False), user,
+    )).order_by('-id').values_list('id', flat=True).distinct()[:150]
+    posts = list(
+        Post.objects.filter(id__in=list(recent))
+        .annotate(explore_score=Count('reactions', distinct=True) + Count('comments', distinct=True))
+        .order_by('-explore_score', '-id')
+        .prefetch_related('media_files')[:limit]
+    )
+    tiles = []
+    for p in posts:
+        medias = list(p.media_files.all())
+        first = medias[0] if medias else None
+        if first is None:
+            continue
+        thumb = first.url if not first.is_video else (first.poster.url if first.poster else None)
+        if not thumb and not first.is_video:
+            continue
+        tiles.append({'post': p, 'thumb': thumb, 'is_video': first.is_video,
+                      'video_url': first.url if first.is_video and not thumb else None,
+                      'many': len(medias) > 1, 'score': p.explore_score})
+    return {'explore_tiles': tiles, 'explore_hashtags': get_trending_hashtags(limit=12)}
 
 
 # ──────────────────────────────────────────────

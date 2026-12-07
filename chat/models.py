@@ -98,23 +98,60 @@ class RoomChatMessage(models.Model):
 		related_name='replies'
 	)
 
+	# « Supprimer pour tout le monde » : la ligne reste (la bulle devient « Message supprimé »
+	# chez les deux personnes), mais le texte est vidé et le fichier retiré du stockage.
+	deleted_at = models.DateTimeField(null=True, blank=True)
+
 	objects = RoomChatMessageManager()
 
 	class Meta:
 		indexes = [models.Index(fields=['room', 'timestamp'], name='chatmsg_room_time_idx')]
 
 	def __str__(self):
+		if self.deleted_at:
+			return '[supprimé]'
 		if self.file:
 			return f'[{self.file_type or "file"}] {self.file.name}'
 		return self.content[:80]
 
 	@property
+	def is_deleted(self):
+		return self.deleted_at is not None
+
+	@property
 	def preview(self):
 		"""Le texte à montrer hors de la conversation (aperçu, notification, citation)."""
-		from chat.constants import SECRET_FILE_PREVIEW, SECRET_PREVIEW
+		from chat.constants import DELETED_PREVIEW, SECRET_FILE_PREVIEW, SECRET_PREVIEW
+		if self.deleted_at:
+			return DELETED_PREVIEW
 		if self.encrypted:
 			return SECRET_FILE_PREVIEW if self.file else SECRET_PREVIEW
 		return self.content
+
+	def delete_for_everyone(self):
+		"""Supprime le message pour les deux personnes : texte vidé (clair ou chiffré), fichier
+		retiré du stockage, réactions effacées. Renvoie False s'il l'était déjà."""
+		if self.deleted_at:
+			return False
+		if self.file:
+			name, storage = self.file.name, self.file.storage
+			try:
+				storage.delete(name)
+				# (ancien fichier pas encore déplacé dans le seau privé : il est dans le seau public,
+				#  voir chat.views.chat_file)
+				from django.core.files.storage import default_storage
+				if storage is not default_storage and default_storage.exists(name):
+					default_storage.delete(name)
+			except Exception:
+				import logging
+				logging.getLogger(__name__).exception('delete_for_everyone : fichier %s', name)
+		self.content = ''
+		self.file = None
+		self.file_type = ''
+		self.deleted_at = timezone.now()
+		self.save(update_fields=['content', 'file', 'file_type', 'deleted_at'])
+		self.reactions.all().delete()
+		return True
 
 	@property
 	def file_link(self):
@@ -160,6 +197,11 @@ class UnreadChatRoomMessages(models.Model):
 
 	# last time msgs were read by the user
 	reset_timestamp     = models.DateTimeField()
+
+	# Accusé de lecture : `user` a lu la conversation jusqu'à cette date. Un message de l'autre
+	# personne envoyé avant porte la double coche chez elle. (Écrit par mark_room_read, avec
+	# .update() : les signaux de la cloche ci-dessous ne sont pas concernés.)
+	last_read_at        = models.DateTimeField(null=True, blank=True)
 
 	notifications       = GenericRelation(Notification)
 
@@ -270,3 +312,25 @@ def reset_unread(room, user):
 		unread.count = 0
 		unread.save()
 	return unread
+
+
+def mark_room_read(room, user):
+	"""
+	Accusé de lecture : `user` a la conversation sous les yeux. Enregistre « lu jusqu'à maintenant »
+	et renvoie cette date, ou None s'il n'y avait rien de nouveau à lire (rien à annoncer à l'autre).
+	"""
+	unread, _ = UnreadChatRoomMessages.objects.get_or_create(room=room, user_id=user.id)
+	incoming = RoomChatMessage.objects.filter(room=room).exclude(user_id=user.id)
+	if unread.last_read_at is not None:
+		incoming = incoming.filter(timestamp__gt=unread.last_read_at)
+	if not incoming.exists():
+		return None
+	now = timezone.now()
+	UnreadChatRoomMessages.objects.filter(pk=unread.pk).update(last_read_at=now)
+	return now
+
+
+def peer_read_at(room, user):
+	"""Jusqu'à quand l'AUTRE personne de la conversation a lu (None : jamais)."""
+	return (UnreadChatRoomMessages.objects.filter(room=room).exclude(user_id=user.id)
+		.values_list('last_read_at', flat=True).first())

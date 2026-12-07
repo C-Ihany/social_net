@@ -7,6 +7,11 @@
 <div class="zs-bar" id="zs-bar">
 
   {% if request.user.is_authenticated %}
+  {# Deux boutons distincts : « Créer » ouvre le créateur, « Ma story » ouvre mes stories. #}
+  <button class="zs-item zs-item--create" id="zs-create-item" type="button" onclick="zsMyCreate()">
+    <span class="zs-create-circle"><span class="material-icons" aria-hidden="true">add</span></span>
+    <span class="zs-label">{% trans "Créer" %}</span>
+  </button>
   <div class="zs-item" id="zs-mine-item" onclick="zsMyTap()">
     <div class="zs-ring mine" id="zs-mine-ring">
       <div class="zs-ring-inner">
@@ -14,7 +19,6 @@
              src="{{ request.user.profile_image.url }}" alt=""
              onerror="this.style.display='none'">
       </div>
-      <div class="zs-plus-badge" id="zs-mine-plus">+</div>
     </div>
     <div class="zs-label">{% trans "Ma story" %}</div>
   </div>
@@ -48,6 +52,10 @@
         </div>
       </div>
       <div class="zsv-topbtns">
+        {# Indicateur « cette story a une musique » : même gabarit que les deux boutons voisins #}
+        <span class="zsv-ibtn zsv-audio-ind" id="zsv-audio-ind" title="{% trans 'Musique' %}" aria-hidden="true">
+          <span class="material-icons" id="zsv-audio-icon">music_note</span>
+        </span>
         <button class="zsv-ibtn" id="zsv-mute-btn" onclick="zvToggleMute()" title="{% trans 'Son' %}" aria-label="{% trans 'Son' %}" type="button">
           <span class="material-icons" id="zsv-mute-icon">volume_up</span>
         </button>
@@ -73,28 +81,51 @@
     </a>
   </div>
 
-  <!-- Indicateur audio -->
-  <div id="zsv-audio-ind" onclick="zvToggleMute()">
-    <span class="material-icons" id="zsv-audio-icon">music_note</span>
-  </div>
-
   <!-- Audio caché -->
   <audio id="zsv-audio" loop hidden></audio>
 
-  <!-- Signaler la story d'un autre utilisateur -->
-  <button type="button" id="zsv-report-btn" class="zsv-ibtn" onclick="zvReportCurrent()" aria-label="{% trans 'Signaler cette story' %}" title="{% trans 'Signaler' %}" style="display:none;">
-    <span class="material-icons">flag</span>
+  <!-- Vues (bas, à gauche) : seulement sur mes stories. Ouvre la liste des personnes
+       qui ont vu, aimé ou répondu, dans un panneau qui monte du bas. -->
+  <button class="zsv-views-btn" id="zsv-views-btn" onclick="zvOpenViewers()" type="button"
+          aria-label="{% trans 'Voir qui a vu cette story' %}">
+    <span class="material-icons" aria-hidden="true">visibility</span>
+    <span id="zsv-view-count">0</span>
   </button>
 
-  <!-- Barre "mes views" -->
-  <div id="zsv-mine-bar">
-    <button class="zsv-views-btn" onclick="zvOpenViewers()" type="button">
-      <span class="material-icons">visibility</span>
-      <span id="zsv-view-count">0</span>&nbsp;{% trans "vue(s)" %}
-    </button>
-    <button class="zsv-del-btn" onclick="zvDeleteCurrent()" type="button">
-      <span class="material-icons" aria-hidden="true">delete</span> {% trans "Supprimer" %}
-    </button>
+  <!-- Rail d'actions vertical (bas, à droite) -->
+  <div id="zsv-rail">
+    <div class="zsv-ritem">
+      <button class="zsv-ibtn zsv-rbtn" id="zsv-like-btn" onclick="zvLike()" type="button" aria-label="{% trans "J'aime" %}" aria-pressed="false">
+        <span class="material-icons" id="zsv-like-icon" aria-hidden="true">favorite_border</span>
+      </button>
+      <span class="zsv-rcount" id="zsv-like-count"></span>
+    </div>
+    <div class="zsv-ritem">
+      <button class="zsv-ibtn zsv-rbtn" id="zsv-comment-btn" onclick="zvComment()" type="button" aria-label="{% trans 'Commentaires' %}">
+        <span class="material-icons" aria-hidden="true">chat_bubble_outline</span>
+      </button>
+      <span class="zsv-rcount" id="zsv-comment-count"></span>
+    </div>
+    <div class="zsv-ritem">
+      <button class="zsv-ibtn zsv-rbtn" onclick="zvShareCurrent()" type="button" aria-label="{% trans 'Partager' %}">
+        <span class="material-icons" aria-hidden="true">share</span>
+      </button>
+    </div>
+    <div class="zsv-ritem" id="zsv-save-item">
+      <button class="zsv-ibtn zsv-rbtn" onclick="zvSaveCurrent()" type="button" aria-label="{% trans 'Enregistrer' %}">
+        <span class="material-icons" aria-hidden="true">download</span>
+      </button>
+    </div>
+    <div class="zsv-ritem" id="zsv-del-item">
+      <button class="zsv-ibtn zsv-rbtn zsv-rbtn--danger" onclick="zvDeleteCurrent()" type="button" aria-label="{% trans 'Supprimer' %}">
+        <span class="material-icons" aria-hidden="true">delete_outline</span>
+      </button>
+    </div>
+    <div class="zsv-ritem" id="zsv-report-item">
+      <button class="zsv-ibtn zsv-rbtn" id="zsv-report-btn" onclick="zvReportCurrent()" type="button" aria-label="{% trans 'Signaler cette story' %}" title="{% trans 'Signaler' %}">
+        <span class="material-icons" aria-hidden="true">flag</span>
+      </button>
+    </div>
   </div>
 
   <!-- Réactions + réponse -->
@@ -294,19 +325,18 @@
   </div>
   <div class="zsc-music-chips" id="zsc-music-chips">
     <button type="button" class="zsc-mchip active" data-tag="tendances" onclick="zscMusicTag('tendances',this)"><i class="material-icons" aria-hidden="true">local_fire_department</i> {% trans "Tendances" %}</button>
-    <button type="button" class="zsc-mchip" data-tag="afro"   onclick="zscMusicTag('afro',this)">Afro</button>
-    <button type="button" class="zsc-mchip" data-tag="amapiano" onclick="zscMusicTag('amapiano',this)">Amapiano</button>
-    <button type="button" class="zsc-mchip" data-tag="rumba"  onclick="zscMusicTag('rumba',this)">Rumba</button>
-    <button type="button" class="zsc-mchip" data-tag="bongo"  onclick="zscMusicTag('bongo',this)">Bongo Flava</button>
-    <button type="button" class="zsc-mchip" data-tag="gasy"   onclick="zscMusicTag('gasy',this)">{% trans "Océan Indien" %}</button>
-    <button type="button" class="zsc-mchip" data-tag="love"   onclick="zscMusicTag('love',this)">{% trans "Amour" %}</button>
-    <button type="button" class="zsc-mchip" data-tag="gospel" onclick="zscMusicTag('gospel',this)">Gospel</button>
+    <button type="button" class="zsc-mchip" data-tag="pop" onclick="zscMusicTag('pop',this)">Pop</button>
     <button type="button" class="zsc-mchip" data-tag="hiphop" onclick="zscMusicTag('hiphop',this)">Hip-hop</button>
-    <button type="button" class="zsc-mchip" data-tag="dance"  onclick="zscMusicTag('dance',this)">Dance</button>
-    <button type="button" class="zsc-mchip" data-tag="chill"  onclick="zscMusicTag('chill',this)">Chill</button>
-    <button type="button" class="zsc-mchip" data-tag="rnb"    onclick="zscMusicTag('rnb',this)">R&amp;B</button>
-    <button type="button" class="zsc-mchip" data-tag="rock"   onclick="zscMusicTag('rock',this)">Rock</button>
-    <button type="button" class="zsc-mchip" data-tag="pop"    onclick="zscMusicTag('pop',this)">Pop</button>
+    <button type="button" class="zsc-mchip" data-tag="rnb" onclick="zscMusicTag('rnb',this)">R&amp;B</button>
+    <button type="button" class="zsc-mchip" data-tag="afro" onclick="zscMusicTag('afro',this)">Afro</button>
+    <button type="button" class="zsc-mchip" data-tag="latino" onclick="zscMusicTag('latino',this)">Latino</button>
+    <button type="button" class="zsc-mchip" data-tag="electro" onclick="zscMusicTag('electro',this)">Électro</button>
+    <button type="button" class="zsc-mchip" data-tag="rock" onclick="zscMusicTag('rock',this)">Rock</button>
+    <button type="button" class="zsc-mchip" data-tag="reggae" onclick="zscMusicTag('reggae',this)">Reggae</button>
+    <button type="button" class="zsc-mchip" data-tag="kpop" onclick="zscMusicTag('kpop',this)">K-pop</button>
+    <button type="button" class="zsc-mchip" data-tag="gospel" onclick="zscMusicTag('gospel',this)">Gospel</button>
+    <button type="button" class="zsc-mchip" data-tag="love" onclick="zscMusicTag('love',this)">{% trans "Amour" %}</button>
+    <button type="button" class="zsc-mchip" data-tag="chill" onclick="zscMusicTag('chill',this)">Chill</button>
   </div>
   <div class="zsc-music-list" id="zsc-results" aria-live="polite"></div>
   <div class="zsc-music-foot">
@@ -377,7 +407,7 @@ var _sv = {
   groups: [], curG: 0, curS: 0,
   raf: null, startTime: 0, elapsed: 0, paused: false, holding: false, muted: false,
   replyFocus: false,   /* true quand l'input reply est actif → bloque l'avance auto */
-  duration: 5000,
+  duration: 7000,
 };
 var _sc = {
   file: null, bitmap: null, audioFile: null, audioName: '', audioTrimStart: 0,
@@ -571,8 +601,8 @@ window.zsMyTap = function(){
   if(!ME_ID){ window.location.href='/login/'; return; }
   var myGroup = _sv.groups.find(function(g){ return g.user_id===ME_ID; });
   if(myGroup && myGroup.stories && myGroup.stories.length>0){
-    /* A des stories : proposer Voir ou Créer */
-    _zsMySheet(_sv.groups.indexOf(myGroup));
+    /* A des stories : les voir tout de suite. Pour en créer une : le bouton « + ». */
+    zvOpen(_sv.groups.indexOf(myGroup), 0);
   } else {
     /* Pas de stories : ouvrir le créateur (3 boutons mosaïque à l'intérieur)
        Pas de .click() programmatique — l'APK l'ignore dans un handler indirect. */
@@ -580,33 +610,10 @@ window.zsMyTap = function(){
   }
 };
 
-/* Feuille de choix "Ma story" */
-function _zsMySheet(gi){
-  var sh = document.getElementById('_zs-mysheet');
-  if(sh){ sh.remove(); return; }
-  sh = document.createElement('div');
-  sh.id = '_zs-mysheet';
-  sh.className = 'zs-sheet-overlay';
-  sh.innerHTML =
-    '<div class="zs-sheet">' +
-      '<button class="zs-sheet-btn zs-sheet-btn--primary" onclick="_zsMySheetCreate()" type="button">' +
-        '<span class="material-icons">add_circle</span> {% trans "Créer une story"|escapejs %}' +
-      '</button>' +
-      '<button class="zs-sheet-btn" onclick="_zsMySheetView('+gi+')" type="button">' +
-        '<span class="material-icons">play_circle</span> {% trans "Voir mes stories"|escapejs %}' +
-      '</button>' +
-      '<button class="zs-sheet-cancel" onclick="document.getElementById(\'_zs-mysheet\').remove()" type="button">{% trans "Annuler"|escapejs %}</button>' +
-    '</div>';
-  sh.onclick = function(e){ if(e.target===sh) sh.remove(); };
-  document.body.appendChild(sh);
-}
-window._zsMySheetCreate = function(){
-  var sh=document.getElementById('_zs-mysheet'); if(sh) sh.remove();
+/* Bouton « + » du badge : toujours le créateur */
+window.zsMyCreate = function(){
+  if(!ME_ID){ window.location.href='/login/'; return; }
   zscOpen();
-};
-window._zsMySheetView = function(gi){
-  var sh=document.getElementById('_zs-mysheet'); if(sh) sh.remove();
-  zvOpen(gi, 0);
 };
 
 /* ═══════════════════════════════════════════════════
@@ -645,7 +652,9 @@ function _zvLoad(){
      le décodeur audio — sans load() l'audio continue en arrière-plan */
   vid.pause(); vid.removeAttribute('src'); vid.load();
   vid.onloadedmetadata = null; vid.onended = null; vid.onerror = null;
-  _sv.duration = 5000;
+  /* Durée d'affichage (photo, texte) : 7 s, plus le temps de lire quand il y a du texte
+     (70 ms par caractère), 15 s au plus. Une vidéo dure sa propre longueur (30 s au plus). */
+  _sv.duration = Math.max(7000, Math.min(15000, 3500 + 70 * (story.caption || '').length));
 
   if(story.media_type==='video' && story.media_url){
     vid.src = story.media_url; vid.muted = _sv.muted;
@@ -660,7 +669,7 @@ function _zvLoad(){
     /* La vidéo se termine avant le timer (durée réelle < cap 30 s) :
        avancer immédiatement sans attendre → pas de rebouclage inutile */
     vid.onended = function(){ if(!_sv.paused) _zvAdvance(); };
-    vid.onerror = function(){ _sv.duration=5000; _zvStartProgress(); };
+    vid.onerror = function(){ _sv.duration=7000; _zvStartProgress(); };
     vid.play().catch(function(){});
   } else if(story.media_url){
     img.src = story.media_url; img.classList.add('active');
@@ -728,20 +737,19 @@ function _zvLoad(){
   document.getElementById('zsv-audio-icon').textContent = _sv.muted ? 'volume_off' : 'music_note';
   document.getElementById('zsv-mute-icon').textContent  = _sv.muted ? 'volume_off' : 'volume_up';
 
-  /* Propres stories */
-  var mineBar = document.getElementById('zsv-mine-bar');
+  /* Mes stories : bouton Vues à gauche. Stories des autres : réactions + réponse en bas. */
+  var viewsBtn = document.getElementById('zsv-views-btn');
   var bottomEl = document.getElementById('zsv-bottom');
-  var reportBtn = document.getElementById('zsv-report-btn');
-  if(reportBtn) reportBtn.style.display = (story.is_mine || !window.openReportModal) ? 'none' : 'flex';
+  document.getElementById('zsv-inner').classList.toggle('zsv-own', !!story.is_mine);
   if(story.is_mine){
-    mineBar.style.display='flex'; bottomEl.style.display='none';
+    viewsBtn.style.display='flex'; bottomEl.style.display='none';
     document.getElementById('zsv-view-count').textContent = story.view_count||0;
   } else {
-    mineBar.style.display='none'; bottomEl.style.display='block';
-    document.querySelectorAll('.zsv-emobtn').forEach(function(b){ b.classList.remove('active'); });
+    viewsBtn.style.display='none'; bottomEl.style.display='block';
     document.getElementById('zsv-reply-in').value='';
     document.getElementById('zsv-reply-send').disabled=true;
   }
+  _zvRenderRail(story);
 
   /* Marquer comme vu */
   if(ME_ID && !story.is_mine){
@@ -892,6 +900,53 @@ window.zvToggleMute = function(){
   document.getElementById('zsv-audio').muted = _sv.muted;
 };
 
+/* Rail d'actions : état du cœur, compteurs, boutons selon « ma story » ou non */
+function _zvRenderRail(story){
+  var mine = !!story.is_mine, liked = !!story.my_reaction;
+  var likeBtn = document.getElementById('zsv-like-btn');
+  likeBtn.classList.toggle('liked', liked);
+  likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  document.getElementById('zsv-like-icon').textContent = liked ? 'favorite' : 'favorite_border';
+  document.getElementById('zsv-like-count').textContent = story.reaction_count > 0 ? story.reaction_count : '';
+  document.getElementById('zsv-comment-count').textContent = (mine && story.reply_count > 0) ? story.reply_count : '';
+  document.getElementById('zsv-save-item').style.display = (mine && story.media_url) ? '' : 'none';
+  document.getElementById('zsv-del-item').style.display = mine ? '' : 'none';
+  document.getElementById('zsv-report-item').style.display = (mine || !window.openReportModal) ? 'none' : '';
+  document.querySelectorAll('.zsv-emobtn').forEach(function(b){
+    b.classList.toggle('active', !!story.my_reaction && b.textContent.trim() === story.my_reaction);
+  });
+}
+function _zvCurrent(){ return (_sv.groups[_sv.curG]||{stories:[]}).stories[_sv.curS]; }
+
+/* Cœur du rail : pose ou retire un « J'adore ». Une autre réaction déjà posée est retirée. */
+window.zvLike = function(){
+  var story = _zvCurrent(); if(!story) return;
+  zvReact(story.my_reaction || '❤️');
+};
+/* Bulle du rail : sur ma story, la liste des réponses ; sinon, le champ pour écrire à l'auteur */
+window.zvComment = function(){
+  var story = _zvCurrent(); if(!story) return;
+  if(story.is_mine){ zvOpenViewers(); return; }
+  var inp = document.getElementById('zsv-reply-in'); if(inp) inp.focus();
+};
+window.zvShareCurrent = function(){
+  var story = _zvCurrent(); if(!story) return;
+  _zvPause();
+  var url = '/account/' + story.user_id + '/';
+  var done = function(){ if(!_sv.holding) _zvResume(); };
+  if(window.vzShare){
+    var r = vzShare({ title: story.username, url: url });
+    if(r && r.then) r.then(done, done); else setTimeout(done, 1500);
+  } else { done(); }
+};
+/* Enregistrer le média de MA story sur l'appareil */
+window.zvSaveCurrent = function(){
+  var story = _zvCurrent(); if(!story || !story.is_mine || !story.media_url) return;
+  var a = document.createElement('a');
+  a.href = story.media_url; a.download = 'vazimba-story-' + story.id; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
 window.zvReact = function(emoji){
   var story = (_sv.groups[_sv.curG]||{stories:[]}).stories[_sv.curS];
   if(!story||!ME_ID) return;
@@ -900,13 +955,11 @@ window.zvReact = function(emoji){
     headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
     body: JSON.stringify({emoji:emoji})
   }).then(function(r){ return r.json(); }).then(function(d){
-    document.querySelectorAll('.zsv-emobtn').forEach(function(b){ b.classList.remove('active'); });
-    if(d.emoji){
-      document.querySelectorAll('.zsv-emobtn').forEach(function(b){
-        if(b.textContent.trim()===emoji) b.classList.add('active');
-      });
-    }
-    _toast(emoji, 'rgba(30,30,40,.9)');
+    if(d.ok === false) return;
+    story.my_reaction = d.emoji || '';
+    if(typeof d.count === 'number') story.reaction_count = d.count;
+    if(_zvCurrent() === story) _zvRenderRail(story);
+    if(d.emoji) _toast(d.emoji, 'rgba(30,30,40,.9)');
   }).catch(function(){});
 };
 
@@ -1062,7 +1115,7 @@ function _zvInitGestures(){
       return;
     }
     if(Math.abs(dx)<20 && Math.abs(dy)<20 && dt<500){
-      var uiEl = t.target.closest('.zsv-ibtn,.zsv-emobtn,.zsv-reply-input,.zsv-reply-send,.zsv-views-btn,.zsv-del-btn,#zsv-link,#zsv-vmodal');
+      var uiEl = t.target.closest('.zsv-ibtn,.zsv-emobtn,.zsv-reply-input,.zsv-reply-send,.zsv-views-btn,.zsv-del-btn,#zsv-link,#zsv-rail,#zsv-vmodal');
       if(!uiEl){
         e.preventDefault();   /* bloque le click synthétique Android WebView */
         _lastTouchNav = Date.now();
@@ -1071,6 +1124,15 @@ function _zvInitGestures(){
     }
     g.swiping=false; _zvHoldEnd();
   },{passive:false});   /* passive:false requis pour pouvoir appeler preventDefault */
+
+  /* Le système interrompt parfois le toucher (geste iOS, notification, appel) : aucun
+     touchend n'arrive alors. On relâche le maintien sans naviguer, sinon la story
+     resterait figée ou le maintien ne serait jamais armé au toucher suivant. */
+  inner.addEventListener('touchcancel', function(){
+    clearTimeout(g.holdTid);
+    if(g.swiping){ inner.style.transform=''; inner.style.opacity=''; g.swiping=false; _zvResume(); }
+    _zvHoldEnd(); _lastTouchNav = Date.now();
+  },{passive:true});
 
   /* Desktop uniquement — ignoré sur mobile (touch déclenche preventDefault avant) */
   var _lastTouchNav = 0;
@@ -1082,7 +1144,7 @@ function _zvInitGestures(){
   function mouseDown(e){
     if(e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     if(e.button !== 0) return;
-    if(e.target.closest('.zsv-ibtn,.zsv-emobtn,.zsv-reply-input,.zsv-reply-send,.zsv-views-btn,.zsv-del-btn,#zsv-link,#zsv-vmodal')) return;
+    if(e.target.closest('.zsv-ibtn,.zsv-emobtn,.zsv-reply-input,.zsv-reply-send,.zsv-views-btn,.zsv-del-btn,#zsv-link,#zsv-rail,#zsv-vmodal')) return;
     m.down = true; m.held = false; clearTimeout(m.tid);
     m.tid = setTimeout(function(){ m.held = true; _zvHoldStart(); }, 220);
     e.preventDefault();   /* pas de sélection de texte / drag d'image pendant le maintien */

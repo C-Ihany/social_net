@@ -12,7 +12,7 @@
 <div class="lieux-hero">
     <div>
         <h1>{% trans "Lieux touristiques" %}</h1>
-        <p>{% blocktrans count n=total %}{{ n }} destination à découvrir en Afrique{% plural %}{{ n }} destinations à découvrir en Afrique{% endblocktrans %}</p>
+        <p>{% blocktrans count n=total %}{{ n }} destination à découvrir{% plural %}{{ n }} destinations à découvrir{% endblocktrans %}</p>
     </div>
     {% if user.is_authenticated %}
     <a href="{% url 'tourisme:lieu_submit' %}" class="vz-btn vz-btn--pill tour-hero-btn--main">

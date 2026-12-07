@@ -11,7 +11,7 @@
 <!-- ── Hero ── -->
 <div class="guides-hero">
     <h1>{% trans "Guides touristiques" %}</h1>
-    <p>{% blocktrans count n=total %}{{ n }} guide disponible en Afrique{% plural %}{{ n }} guides disponibles en Afrique{% endblocktrans %}</p>
+    <p>{% blocktrans count n=total %}{{ n }} guide disponible{% plural %}{{ n }} guides disponibles{% endblocktrans %}</p>
 </div>
 
 <!-- ── Filtres ── -->
@@ -47,7 +47,7 @@
     <div class="become-guide-banner">
         <span class="material-icons become-guide-icon" aria-hidden="true">explore</span>
         <div class="text-wrap">
-            <h2>{% trans "Vous guidez des voyageurs en Afrique ?" %}</h2>
+            <h2>{% trans "Vous guidez des voyageurs ?" %}</h2>
             <p>{% trans "Inscrivez-vous gratuitement et soyez trouvé par des milliers de voyageurs." %}</p>
         </div>
         {% if user.is_authenticated %}

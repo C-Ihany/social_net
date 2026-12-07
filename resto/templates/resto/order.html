@@ -202,7 +202,7 @@
     if(state.delivery.lat !== null){ mDrop = L.marker([state.delivery.lat, state.delivery.lng], {icon:icon('home')}).addTo(map).bindTooltip(I18N.you); pts.push([state.delivery.lat, state.delivery.lng]); }
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || 'currentColor';
     if(pts.length >= 2) line = L.polyline(pts, {color:accent, dashArray:'6 8', weight:3}).addTo(map);
-    if(pts.length) map.fitBounds(L.latLngBounds(pts).pad(.3)); else map.setView([1.5, 17.5], 3);   // aucune position connue : vue d'ensemble du continent
+    if(pts.length) map.fitBounds(L.latLngBounds(pts).pad(.3)); else map.setView([1.5, 17.5], 3);   // aucune position connue : vue d'ensemble
     window._rsIcon = icon;
   }
   function render(s){

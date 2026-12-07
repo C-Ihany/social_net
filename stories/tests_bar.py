@@ -190,6 +190,6 @@ class MusicCatalogueTests(TestCase):
 
     def test_music_sheet_markup(self):
         html = self.c.get(reverse('post:post-view') + '?tab=feed').content.decode()
-        for needle in ['id="zsc-music-chips"', 'data-tag="gasy"', 'zscMusicPreview(', 'id="zsc-trim"', 'function _musicLoad()']:
+        for needle in ['id="zsc-music-chips"', 'data-tag="latino"', 'zscMusicPreview(', 'id="zsc-trim"', 'function _musicLoad()']:
             self.assertIn(needle, html)
         self.assertNotIn('zscAudioTab', html)

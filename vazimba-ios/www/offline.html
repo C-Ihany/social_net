@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vazimba</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f6f8; --text: #111827; --muted: #5b6472; --accent: #0f766e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1419; --text: #e7ecf1; --muted: #9aa5b1; --accent: #2dd4bf; } }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+         padding: 24px; box-sizing: border-box; background: var(--bg); color: var(--text); text-align: center;
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  svg { width: 56px; height: 56px; color: var(--muted); }
+  h1 { font-size: 1.25rem; margin: 0; }
+  p { margin: 0; color: var(--muted); max-width: 22rem; }
+  button { margin-top: 10px; padding: 12px 28px; border: 0; border-radius: 999px; background: var(--accent);
+           color: #fff; font: inherit; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { button { color: #06201d; } }
+</style>
+</head>
+<body>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8a15 15 0 0 0-8-3.6M5 12.9a10 10 0 0 1 3.3-2.1M19 12.9a10 10 0 0 0-3-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/>
+  </svg>
+  <h1 id="t">Pas de connexion</h1>
+  <p id="d">Vérifiez votre connexion Internet, puis réessayez.</p>
+  <button type="button" id="b">Réessayer</button>
+<script>
+  var HOME = 'https://www.vazimba.io/feed/';
+  if (!/^fr/i.test(navigator.language || 'fr')) {
+    document.documentElement.lang = 'en';
+    document.getElementById('t').textContent = 'No connection';
+    document.getElementById('d').textContent = 'Check your Internet connection, then try again.';
+    document.getElementById('b').textContent = 'Try again';
+  }
+  function go() { window.location.replace(HOME); }
+  document.getElementById('b').addEventListener('click', go);
+  window.addEventListener('online', go);
+</script>
+</body>
+</html>

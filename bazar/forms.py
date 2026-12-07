@@ -3,10 +3,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from .models import Annonce, AnnonceImage
 
-try:
-    from regions import REGION_CHOICES
-except ImportError:
-    REGION_CHOICES = []
+from regions import apply_region_choices
 
 
 class AnnonceForm(forms.ModelForm):
@@ -89,12 +86,9 @@ class AnnonceForm(forms.ModelForm):
             }),
             'location': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': _('Ex : Dakar, Plateau'),
+                'placeholder': _('Ex : ville, quartier'),
             }),
-            'region': forms.Select(
-                attrs={'class': 'form-control'},
-                choices=[('', _("Toute l'Afrique"))] + list(REGION_CHOICES),
-            ),
+            'region': forms.Select(attrs={'class': 'form-control'}),
             'contact_phone': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': _('Numéro avec indicatif du pays (+…)'),
@@ -141,6 +135,7 @@ class AnnonceForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        apply_region_choices(self)
         # Devise absente de l'envoi (ancien client, API) : la valeur en place est gardée
         self.fields['currency'].required = False
         # Une annonce expirée garde son statut tant que le vendeur n'en choisit pas un autre :

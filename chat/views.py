@@ -36,6 +36,33 @@ _AUDIO_TYPES = {'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg',
                 'audio/wav', 'audio/aac', 'audio/x-m4a', 'audio/3gpp',
                 'audio/3gpp2', 'audio/amr'}
 
+def _list_preview(msg):
+	"""L'aperçu d'une conversation dans la liste : le dernier message, ou « Message supprimé »
+	(dans la langue de la personne) si son auteur l'a supprimé."""
+	if msg is None:
+		return ''
+	if msg.deleted_at:
+		from django.utils.translation import gettext
+		return gettext(msg.preview)
+	return (msg.preview or '')[:30]
+
+
+def _list_time(ts):
+	"""L'heure affichée à droite d'une conversation : l'heure si c'est aujourd'hui,
+	le jour de la semaine cette semaine, sinon la date courte."""
+	if not ts:
+		return ''
+	from django.utils import timezone
+	from django.utils.formats import date_format
+	local, now = timezone.localtime(ts), timezone.localtime()
+	days = (now.date() - local.date()).days
+	if days <= 0:
+		return local.strftime('%H:%M')
+	if days < 7:
+		return date_format(local, 'D')
+	return local.strftime('%d/%m/%y') if local.year != now.year else local.strftime('%d/%m')
+
+
 def private_chat_room_view(request, *args, **kwargs):
 	user = request.user
 
@@ -128,11 +155,12 @@ def private_chat_room_view(request, *args, **kwargs):
 		friend = room.user2 if room.user1_id == user.id else room.user1
 		last_msg_obj = last_msgs.get(room.pk)
 		m_and_f_raw.append({
-			'message': (last_msg_obj.preview or '')[:30] if last_msg_obj else '',
+			'message': _list_preview(last_msg_obj),
 			'friend':  friend,
 			'unread':  unread_by_room.get(room.pk, 0),
 			# Rooms sans message → en dernier, mais type cohérent (datetime) pour le tri
 			'_ts':     room.last_ts or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
+			'time':    _list_time(room.last_ts),
 		})
 
 	# Tri : conversation la plus récente en premier
@@ -142,10 +170,10 @@ def private_chat_room_view(request, *args, **kwargs):
 	opened = context.get("room")
 	if opened is not None and all(r.pk != opened.pk for r in rooms):
 		m_and_f_raw.insert(0, {
-			'message': '', 'unread': 0, '_ts': None,
+			'message': '', 'unread': 0, '_ts': None, 'time': '',
 			'friend': opened.user2 if opened.user1_id == user.id else opened.user1,
 		})
-	context['m_and_f'] = [{'message': e['message'], 'friend': e['friend'], 'unread': e['unread']}
+	context['m_and_f'] = [{'message': e['message'], 'friend': e['friend'], 'unread': e['unread'], 'time': e['time']}
 	                       for e in m_and_f_raw]
 
 	context['debug'] = DEBUG
@@ -608,7 +636,7 @@ def get_ice_servers(request):
             pass  # fall through to open relay
 
     # Fallback : plusieurs TURN publics communautaires (ordre de fiabilité décroissant)
-    # freestun.net = serveur européen, souvent plus accessible depuis l'Afrique
+    # freestun.net = serveur européen, souvent plus accessible sur les réseaux mobiles
     # openrelay.metered.ca = communauté US, souvent surchargé/bloqué
     servers.extend([
         {

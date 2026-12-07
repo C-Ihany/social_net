@@ -103,12 +103,11 @@ class Account(AbstractBaseUser):
 	region = models.CharField(
 		max_length=30, blank=True, default='',
 		verbose_name='Pays de résidence',
-		help_text='Où vit le membre : pays d\'Afrique, région, ou diaspora (pour le filtre "Près de chez moi")',
+		help_text='Pays où vit le membre (pour le filtre "Près de chez moi")',
 		db_index=True,
 	)
-	# Pays d'origine : distinct de `region` (où l'on vit). Un membre né au Sénégal
-	# qui vit en Europe a region='diaspora' et origin_country='sn' : il retrouve
-	# la communauté de son pays d'origine.
+	# Pays d'origine, facultatif : distinct de `region` (où l'on vit). Un membre qui
+	# vit dans un autre pays que le sien retrouve aussi la communauté de son pays d'origine.
 	origin_country = models.CharField(
 		max_length=2, blank=True, default='',
 		verbose_name="Pays d'origine", db_index=True,

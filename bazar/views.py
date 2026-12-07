@@ -117,12 +117,13 @@ def bazar_index(request):
         qs = qs.filter(location__icontains=location)
 
     if region:
-        qs = qs.filter(region=region)
+        from regions import filter_codes
+        qs = qs.filter(region__in=filter_codes(region))
 
-    # « Près de chez moi » : le pays où l'on vit (toutes les régions de Madagascar si c'est
-    # le pays choisi) ; pour la diaspora, le pays d'origine et les vendeurs de même origine.
-    from regions import currency_for_user, currency_symbol, nearby_label, nearby_q
-    near_q = nearby_q(request.user, 'region', 'seller') if request.user.is_authenticated else None
+    # « Près de chez moi » : le pays où l'on vit, et le pays d'origine s'il diffère
+    # (une annonce se trouve là où elle est : l'origine du vendeur ne compte pas).
+    from regions import country_of, currency_for_user, currency_symbol, nearby_label, nearby_q
+    near_q = nearby_q(request.user, 'region', None) if request.user.is_authenticated else None
     near = bool(request.GET.get('near')) and near_q is not None
     if near:
         qs = qs.filter(near_q)
@@ -177,7 +178,7 @@ def bazar_index(request):
     params.pop('type', None)
     qs_tabs = params.urlencode()
 
-    from regions import REGION_CHOICES
+    from regions import region_choices_for
 
     context = {
         'page_obj':        page_obj,
@@ -194,7 +195,8 @@ def bazar_index(request):
         'only_verified':   only_verified,
         'listing_type':    listing_type,
         'total':           paginator.count,
-        'region_choices':  REGION_CHOICES,
+        'region_choices':  region_choices_for(region),
+        'my_country':      country_of(getattr(request.user, 'region', '') or ''),
         'near':            near,
         'near_label':      nearby_label(request.user) if near_q is not None else '',
         'price_currency_symbol': currency_symbol(price_currency) if price_currency else '',

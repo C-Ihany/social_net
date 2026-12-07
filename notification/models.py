@@ -80,36 +80,44 @@ class PushSubscription(models.Model):
 
     @classmethod
     def _deliver(cls, user_id, payload):
-        from django.conf import settings as cfg
         from django.db import close_old_connections
+        close_old_connections()
+        try:
+            cls._deliver_web(user_id, payload)
+            DeviceToken.deliver(user_id, payload)
+        finally:
+            close_old_connections()
+
+    @classmethod
+    def _deliver_web(cls, user_id, payload):
+        from django.conf import settings as cfg
+        if not cfg.VAPID_PUBLIC_KEY or not cfg.VAPID_PRIVATE_KEY:
+            return
         try:
             from pywebpush import webpush
         except ImportError:
             return
         vapid_claims = {'sub': f"mailto:{cfg.VAPID_CLAIMS_EMAIL}"}
-        close_old_connections()
-        try:
-            for sub in cls.objects.filter(user_id=user_id):
-                try:
-                    webpush(
-                        subscription_info=sub.as_subscription_info(),
-                        data=payload,
-                        vapid_private_key=cfg.VAPID_PRIVATE_KEY,
-                        vapid_claims=vapid_claims,
-                        timeout=10,
-                    )
-                except Exception:
-                    # Abonnement expiré ou invalide → le supprimer
-                    sub.delete()
-        finally:
-            close_old_connections()
+        for sub in cls.objects.filter(user_id=user_id):
+            try:
+                webpush(
+                    subscription_info=sub.as_subscription_info(),
+                    data=payload,
+                    vapid_private_key=cfg.VAPID_PRIVATE_KEY,
+                    vapid_claims=vapid_claims,
+                    timeout=10,
+                )
+            except Exception:
+                # Abonnement expiré ou invalide → le supprimer
+                sub.delete()
 
     @classmethod
     def _send(cls, user, data):
         import json
         from django.conf import settings as cfg
-        if not cfg.VAPID_PUBLIC_KEY or not cfg.VAPID_PRIVATE_KEY:
-            return  # Push non configuré
+        from notification import apns
+        if not (cfg.VAPID_PUBLIC_KEY and cfg.VAPID_PRIVATE_KEY) and not apns.is_configured():
+            return  # Aucun canal push configuré (ni Web Push, ni application iPhone)
         user_id = getattr(user, 'pk', user)
         payload = json.dumps(data)
         if getattr(cfg, 'PUSH_ASYNC', True):
@@ -152,3 +160,61 @@ class PushSubscription(models.Model):
             'call_mode':   call_mode,
             'caller_name': caller_name,
         })
+
+
+# ─────────────────────────────────────────────────────────────
+# Appareils de l'application (iPhone : jeton APNs)
+# ─────────────────────────────────────────────────────────────
+class DeviceToken(models.Model):
+    """Jeton push d'un appareil où l'application est installée et connectée.
+
+    Créé par la page quand l'application obtient son jeton (static/js/vz-native.js),
+    supprimé à la déconnexion ou quand Apple signale qu'il n'est plus valable.
+    Les envois passent par PushSubscription._send : le même message part en
+    Web Push (navigateurs) et vers ces appareils."""
+    IOS = 'ios'
+    PLATFORM_CHOICES = [(IOS, 'iPhone')]
+
+    user     = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='device_tokens')
+    token    = models.CharField(max_length=200, unique=True)
+    platform = models.CharField(max_length=10, choices=PLATFORM_CHOICES, default=IOS)
+    sandbox  = models.BooleanField(default=False, help_text="Jeton d'une application lancée depuis Xcode (APNs bac à sable)")
+    created  = models.DateTimeField(auto_now_add=True)
+    updated  = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Appareil (application)'
+        verbose_name_plural = 'Appareils (application)'
+
+    def __str__(self):
+        return f"{self.user} — {self.platform} {self.token[:12]}…"
+
+    @classmethod
+    def deliver(cls, user_id, payload):
+        """Envoie aux iPhone de ce membre le message préparé pour le Web Push (JSON)."""
+        import json
+        from notification import apns
+        if not apns.is_configured():
+            return 0
+        devices = list(cls.objects.filter(user_id=user_id, platform=cls.IOS))
+        if not devices:
+            return 0
+        try:
+            data = json.loads(payload) if isinstance(payload, (str, bytes)) else dict(payload)
+            badge = cls.badge_for(user_id)
+            return apns.send(devices, data, badge=badge)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception('[APNs] échec de l\'envoi')
+            return 0
+
+    @staticmethod
+    def badge_for(user_id):
+        """Nombre affiché sur l'icône : notifications non lues + conversations non lues."""
+        try:
+            from django.contrib.auth import get_user_model
+            from notification.views import _badge_counts
+            counts = _badge_counts(get_user_model()(pk=user_id))
+            return int(counts.get('general', 0)) + int(counts.get('chat', 0))
+        except Exception:
+            return None

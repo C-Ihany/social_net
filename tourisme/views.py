@@ -14,7 +14,8 @@ from bazar.uploads import clean_image, clean_images
 from regions import CURRENCIES, CURRENCY_CHOICES, currency_for_user
 
 from .models import (
-    LIEU_CATEGORY_CHOICES, LIEU_CATEGORY_ICONS, REGION_CHOICES, REGION_CODES, REGION_LABELS,
+    LIEU_CATEGORY_CHOICES, LIEU_CATEGORY_ICONS, REGION_CODES, REGION_LABELS, REGION_SELECT,
+    region_filter_codes, region_select_for,
     GuideTouristique, LieuAvis, LieuImage, LieuTouristique, region_search_terms,
 )
 
@@ -73,7 +74,7 @@ def _lieu_form(post, lieu=None):
     if data['category'] not in CATEGORY_LABELS:
         return data, _('Choisissez une catégorie dans la liste.')
     if data['region'] and data['region'] not in REGION_CODES:
-        return data, _('Choisissez un pays ou une région dans la liste.')
+        return data, _('Choisissez un pays dans la liste.')
     return data, ''
 
 
@@ -110,7 +111,15 @@ def tourisme_home(request):
         .select_related('user')
         [:6]
     )
+    # Chiffres du bandeau : ce que la communauté a réellement publié
+    approved = LieuTouristique.objects.filter(is_approved=True)
+    stats = {
+        'lieux':  approved.count(),
+        'guides': GuideTouristique.objects.filter(is_active=True).count(),
+        'avis':   LieuAvis.objects.filter(lieu__is_approved=True).count(),
+    }
     return render(request, 'tourisme/home.html', {
+        'stats': stats,
         'lieux_vedette': lieux_vedette,
         'guides':        guides,
         'categories':    [(k, label, LIEU_CATEGORY_ICONS.get(k, 'place')) for k, label in LIEU_CATEGORY_CHOICES],
@@ -132,7 +141,7 @@ def lieux_list(request):
     if category:
         qs = qs.filter(category=category)
     if region:
-        qs = qs.filter(region=region)
+        qs = qs.filter(region__in=region_filter_codes(region))
 
     qs = qs.order_by('-views_count', '-created_at')
     paginator = Paginator(qs, 12)
@@ -149,7 +158,7 @@ def lieux_list(request):
         'categories': LIEU_CATEGORY_CHOICES,
         'cat_links':  [(k, label, cat_url(k), k == category) for k, label in LIEU_CATEGORY_CHOICES],
         'all_cats_url': cat_url(''),
-        'regions':    REGION_CHOICES,
+        'regions':    region_select_for(region),
         'q':          q,
         'sel_cat':    category,
         'sel_region': region,
@@ -294,7 +303,7 @@ def lieu_edit(request, slug):
         'form':       form,
         'images':     lieu.images.all(),
         'categories': LIEU_CATEGORY_CHOICES,
-        'regions':    REGION_CHOICES,
+        'regions':    region_select_for(lieu.region),
         'error':      error,
     })
 
@@ -315,7 +324,7 @@ def lieu_submit(request):
     return render(request, 'tourisme/lieu_submit.html', {
         'form':       form,
         'categories': LIEU_CATEGORY_CHOICES,
-        'regions':    REGION_CHOICES,
+        'regions':    REGION_SELECT,
         'error':      error,
     })
 
@@ -331,7 +340,7 @@ def lieu_autocomplete(request):
         Q(name__icontains=q) | Q(description__icontains=q)
     )
     if region:
-        qs = qs.filter(region=region)
+        qs = qs.filter(region__in=region_filter_codes(region))
     if cat:
         qs = qs.filter(category=cat)
     results = list(qs.values('id', 'name', 'region', 'category', 'slug')[:8])
@@ -399,7 +408,7 @@ def guides_list(request):
 
     return render(request, 'tourisme/guides_list.html', {
         'page_obj':      page_obj,
-        'regions':       REGION_CHOICES,
+        'regions':       region_select_for(region),
         'verified_only': verified_only,
         'sel_region':    region,
         'q':             q,
@@ -484,7 +493,7 @@ def guide_register(request):
     return render(request, 'tourisme/guide_register.html', {
         'guide':    guide,
         'is_new':   guide is None or guide.pk is None,
-        'regions':  REGION_CHOICES,
+        'regions':  REGION_SELECT,
         'error':    error,
         'currencies': CURRENCY_CHOICES,
         'sel_currency': guide.currency if guide else currency_for_user(request.user),

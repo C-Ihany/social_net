@@ -22,10 +22,18 @@ MSG_TYPE_REACTION = 11  # Toggle emoji reaction sur un message
 # Conversation secrète (chiffrement de bout en bout) activée ou coupée
 MSG_TYPE_SECRET = 12
 
+# Accusé de lecture : l'autre personne a lu la conversation jusqu'à `ts`
+MSG_TYPE_READ = 13
+
+# Message supprimé par son auteur (« supprimer pour tout le monde »)
+MSG_TYPE_DELETED = 14
+
 # Ce que le serveur montre à la place d'un message chiffré (il ne peut pas le lire)
 # (texte seul : l'icône est posée par l'interface, pas par un emoji dans la donnée)
 SECRET_PREVIEW      = 'Message chiffré'
 SECRET_FILE_PREVIEW = 'Fichier chiffré'
+# … et à la place d'un message supprimé par son auteur
+DELETED_PREVIEW     = 'Message supprimé'
 
 
 def file_preview(file_type, file_name=''):

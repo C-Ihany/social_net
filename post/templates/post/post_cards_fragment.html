@@ -223,6 +223,7 @@
                     </div>
                     <div class="pc-comment-footer">
                         <span class="pc-comment-time">{{ c.created_at|vz_since }}</span>
+                        {% include 'post/_comment_like.html' %}
                         <button class="pc-comment-reply-btn vz-tap"
                                 onclick="toggleReplyForm({{ c.id }}, {{ post.id }}, '{% url 'post:add-comment' post.id %}')" type="button">
                             {% trans "Reply" %}
@@ -251,6 +252,7 @@
                                 </div>
                                 <div class="pc-comment-footer">
                                     <span class="pc-comment-time">{{ reply.created_at|vz_since }}</span>
+                                    {% include 'post/_comment_like.html' with c=reply %}
                                     {% if request.user == reply.author or request.user == post.author %}
                                     <button class="pc-comment-del vz-tap"
                                             onclick="deleteComment({{ reply.id }}, '{% url 'post:delete-comment' reply.id %}')" type="button">

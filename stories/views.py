@@ -228,7 +228,21 @@ def _seen_story_ids(viewer, stories):
 
 def _with_view_counts(qs):
     """Annote le nombre de vues pour éviter un COUNT par story."""
-    return qs.annotate(n_views=Count('views'))
+    return qs.annotate(
+        n_views=Count('views', distinct=True),
+        n_reactions=Count('reactions', distinct=True),
+        n_replies=Count('replies', distinct=True),
+    )
+
+
+def _attach_my_reactions(viewer, stories):
+    """Pose sur chaque story `_my_reaction` (l'emoji du visiteur, ou '') en une requête."""
+    mine = {}
+    if viewer and viewer.is_authenticated and stories:
+        mine = dict(StoryReaction.objects.filter(user=viewer, story_id__in=[s.id for s in stories])
+                    .values_list('story_id', 'emoji'))
+    for s in stories:
+        s._my_reaction = mine.get(s.id, '')
 
 
 def _story_to_dict(story, viewer, seen_ids=None):
@@ -249,6 +263,16 @@ def _story_to_dict(story, viewer, seen_ids=None):
         avatar = story.user.profile_image.url
     except Exception:
         avatar = '/static/images/default_profile_image.png'
+
+    is_mine = bool(viewer and viewer.is_authenticated and story.user_id == viewer.id)
+    n_reactions = getattr(story, 'n_reactions', None)
+    n_replies = getattr(story, 'n_replies', None)
+    my_reaction = getattr(story, '_my_reaction', None)
+    if my_reaction is None:
+        my_reaction = ''
+        if viewer and viewer.is_authenticated:
+            my_reaction = (StoryReaction.objects.filter(story=story, user=viewer)
+                           .values_list('emoji', flat=True).first() or '')
 
     return {
         'id':          story.id,
@@ -277,7 +301,12 @@ def _story_to_dict(story, viewer, seen_ids=None):
         'time_left':   story.time_left_seconds,
         'view_count':  getattr(story, 'n_views', None) if getattr(story, 'n_views', None) is not None else story.view_count,
         'seen':        seen,
-        'is_mine':     (viewer and viewer.is_authenticated and story.user_id == viewer.id),
+        'is_mine':     is_mine,
+        # Rail d'actions de la visionneuse : « J'aime » visible de tous ; le nombre de
+        # réponses est privé (les réponses sont des messages adressés à l'auteur).
+        'reaction_count': n_reactions if n_reactions is not None else story.reactions.count(),
+        'reply_count':    (n_replies if n_replies is not None else story.replies.count()) if is_mine else None,
+        'my_reaction':    my_reaction,
     }
 
 
@@ -560,6 +589,7 @@ def get_feed_stories(request):
     ).select_related('user')).order_by('user', 'created_at')   # chronologique
     stories_list = _visible_stories(request.user, stories_qs)
     seen_ids = _seen_story_ids(viewer, stories_list)
+    _attach_my_reactions(viewer, stories_list)
 
     # Grouper par utilisateur
     grouped = {}
@@ -608,6 +638,7 @@ def get_my_stories(request):
     ).select_related('user').order_by('-created_at')
     stories_list = list(_with_view_counts(stories_qs))
     seen_ids = _seen_story_ids(request.user, stories_list)
+    _attach_my_reactions(request.user, stories_list)
     return JsonResponse({
         'stories': [_story_to_dict(s, request.user, seen_ids) for s in stories_list]
     })
@@ -619,12 +650,11 @@ def get_my_stories(request):
 def music_search(request):
     """GET /stories/music-search/ — catalogue de musique pour les stories.
 
-    Paramètres : q (recherche libre), tag (tendances | afro | amapiano | rumba | bongo | gasy | gospel |
-    love | hiphop | dance | chill | rnb | rock), limit (≤ 30).
+    Paramètres : q (recherche libre), tag (tendances | pop | hiphop | rnb | afro | latino | electro |
+    rock | reggae | kpop | gospel | love | chill…), limit (≤ 30).
 
     Source : l'API publique Deezer (sans clé) — extraits de 30 s avec
-    pochette, artiste et durée, dont une sélection d'artistes de l'océan Indien
-    (pastille « gasy »). À l'ouverture de la feuille on renvoie les tendances
+    pochette, artiste et durée. À l'ouverture de la feuille on renvoie les tendances
     sans rien saisir, comme Facebook. L'ancien catalogue Jamendo ne renvoyait
     plus aucun titre (clé de démonstration vide) ; il reste un repli si une
     vraie clé JAMENDO_CLIENT_ID est configurée.
@@ -648,17 +678,15 @@ def music_search(request):
         tracks = []
     if not tracks and query:
         tracks = _jamendo_tracks(query, limit)
-    cache.set(key, tracks, (6 * 3600 if tag == 'gasy' else 3600) if tracks else 120)
+    cache.set(key, tracks, 3600 if tracks else 120)
     return JsonResponse({'tracks': tracks, 'source': 'deezer'})
 
 
 # Pastilles de genre → classement éditorial Deezer (id de genre) ou playlist
 _MUSIC_GENRE_CHARTS = {'afro': 2, 'hiphop': 116, 'rnb': 165, 'dance': 113, 'rock': 152, 'pop': 132}
-_MUSIC_PLAYLISTS = {'gospel': 'afro gospel', 'love': 'love songs', 'chill': 'chill',
+_MUSIC_PLAYLISTS = {'gospel': 'gospel', 'love': 'love songs', 'chill': 'chill', 'latino': 'latino hits',
+                    'electro': 'electro hits', 'reggae': 'reggae classics', 'kpop': 'k-pop hits',
                     'amapiano': 'amapiano', 'rumba': 'rumba congolaise', 'bongo': 'bongo flava'}
-# Pastille « Océan Indien » (tag historique « gasy ») : artistes populaires, mélangés
-_GASY_ARTISTS = ('Jaojoby', 'Ambondrona', 'Bodo', 'Shyn', 'Denise', 'Mage 4', 'Njakatiana',
-                 'Big MJ', 'Black Nadia', 'Tence Mena', 'Rak Roots', 'Wawa', 'Lola', 'Mahaleo')
 
 
 def _deezer_get(path, params):
@@ -693,8 +721,6 @@ def _deezer_norm(items):
 def _deezer_tracks(query, tag, limit):
     if query:
         return _deezer_norm(_deezer_get('search', {'q': query, 'limit': limit, 'order': 'RANKING'}))[:limit]
-    if tag == 'gasy':
-        return _deezer_gasy(limit)
     if tag in _MUSIC_GENRE_CHARTS:
         r = http_requests.get(f'https://api.deezer.com/editorial/{_MUSIC_GENRE_CHARTS[tag]}/charts',
                               params={'limit': limit}, timeout=8, headers={'User-Agent': 'Vazimba/1.0'})
@@ -706,25 +732,6 @@ def _deezer_tracks(query, tag, limit):
             return _deezer_norm(_deezer_get(f"playlist/{pls[0]['id']}/tracks", {'limit': limit}))[:limit]
         return _deezer_norm(_deezer_get('search', {'q': _MUSIC_PLAYLISTS[tag], 'limit': limit}))[:limit]
     return _deezer_norm(_deezer_get('chart/0/tracks', {'limit': limit}))[:limit]
-
-
-def _deezer_gasy(limit):
-    """Artistes de l'océan Indien : une recherche par artiste, en parallèle, filtrée sur
-    le nom d'artiste (la recherche Deezer mélange des homonymes), mélangée."""
-    import random
-    from concurrent.futures import ThreadPoolExecutor
-    def one(name):
-        try:
-            items = _deezer_get('search', {'q': name, 'limit': 6, 'order': 'RANKING'})
-        except Exception:
-            return []
-        key = name.lower()
-        return [t for t in items if key in ((t.get('artist') or {}).get('name', '')).lower()][:4]
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        groups = list(ex.map(one, _GASY_ARTISTS))
-    items = [t for g in groups for t in g]
-    random.shuffle(items)
-    return _deezer_norm(items)[:limit]
 
 
 def _jamendo_tracks(query, limit):
@@ -766,6 +773,7 @@ def get_profile_stories(request, user_id):
     viewer = request.user if request.user.is_authenticated else None
     stories_list = list(_with_view_counts(stories_qs))
     seen_ids = _seen_story_ids(viewer, stories_list)
+    _attach_my_reactions(viewer, stories_list)
     return JsonResponse({
         'stories': [_story_to_dict(s, viewer, seen_ids) for s in stories_list]
     })

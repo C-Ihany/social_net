@@ -86,7 +86,7 @@
 
   let map = null, marker = null;
   if(window.L){
-    // Ni le client ni le restaurant n'ont de position : vue d'ensemble du continent
+    // Ni le client ni le restaurant n'ont de position : vue d'ensemble
     const hasPoint = (latEl.value && lngEl.value) || RESTO[0] !== null;
     const start = (latEl.value && lngEl.value) ? [parseFloat(latEl.value), parseFloat(lngEl.value)]
                 : (RESTO[0] !== null ? RESTO : [1.5, 17.5]);

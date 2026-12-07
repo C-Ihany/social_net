@@ -56,6 +56,42 @@ def push_unsubscribe(request):
         return JsonResponse({'error': 'invalid'}, status=400)
 
 
+_TOKEN_RE = __import__('re').compile(r'^[0-9a-fA-F]{32,200}$')
+
+
+@login_required(login_url='login')
+@require_POST
+def device_register(request):
+    """L'application (iPhone) déclare le jeton push de l'appareil pour le membre connecté."""
+    from .models import DeviceToken
+    try:
+        data = json.loads(request.body or b'{}')
+    except ValueError:
+        return JsonResponse({'error': 'invalid'}, status=400)
+    token = str(data.get('token') or '').strip()
+    platform = str(data.get('platform') or DeviceToken.IOS).lower()
+    if not _TOKEN_RE.match(token) or platform not in dict(DeviceToken.PLATFORM_CHOICES):
+        return JsonResponse({'error': 'invalid'}, status=400)
+    # Un appareil = un membre : le jeton suit le dernier compte connecté dessus
+    DeviceToken.objects.update_or_create(token=token.lower(), defaults={'user': request.user, 'platform': platform})
+    request.session['vz_device_token'] = token.lower()      # oublié à la déconnexion (voir logout_view)
+    return JsonResponse({'ok': True})
+
+
+@login_required(login_url='login')
+@require_POST
+def device_unregister(request):
+    """Le membre coupe les notifications sur cet appareil."""
+    from .models import DeviceToken
+    try:
+        token = str(json.loads(request.body or b'{}').get('token') or '').strip().lower()
+    except ValueError:
+        return JsonResponse({'error': 'invalid'}, status=400)
+    DeviceToken.objects.filter(token=token, user=request.user).delete()
+    request.session.pop('vz_device_token', None)
+    return JsonResponse({'ok': True})
+
+
 def _badge_counts(user):
     """Compteurs des badges cloche / messages pour `user`."""
     from notification.models import Notification

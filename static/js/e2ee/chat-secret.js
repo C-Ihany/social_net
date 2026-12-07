@@ -91,6 +91,12 @@
         var b = banner();
         if (!b) return;
         var action = b.querySelector('.vz-secret-action');
+        // (avec une action à faire, le texte du bandeau se fait court pour lui laisser la place)
+        var text = b.querySelector('.vz-secret-text');
+        if (text) text.textContent = label && onClick
+            ? t('s_banner_short', 'Conversation secrète')
+            : t('s_banner', 'Conversation secrète : les messages sont chiffrés de bout en bout, sur vos appareils.');
+        b.classList.toggle('has-action', !!label);
         if (!label) { action.hidden = true; return; }
         action.textContent = label;
         action.hidden = false;
@@ -376,10 +382,38 @@
         }
     }
 
+    // Ouvre la saisie (ou la création) du code secret : c'est l'action du bandeau
+    function askCode() {
+        var b = $('vz-secret-banner');
+        var action = b && b.querySelector('.vz-secret-action');
+        if (action && !action.hidden && !action.disabled) action.click();
+    }
+
+    // Un message que cet appareil ne peut pas encore déchiffrer : il lui manque les clés,
+    // que le code secret rend. On le dit clairement, et toucher la bulle ouvre la saisie du code
+    // (plus de « Télécharger » trompeur sous un fichier qu'on ne peut pas ouvrir).
     function unreadable(target, data, isFile, room) {
-        target.textContent = isFile ? t('s_file_unreadable', 'Fichier illisible sur cet appareil')
-                                    : t('s_unreadable', 'Message illisible sur cet appareil');
+        target.textContent = isFile ? t('s_file_unreadable', 'Fichier chiffré')
+                                    : t('s_unreadable', 'Message chiffré — touchez pour saisir votre code secret');
         target.classList.add('e2ee-unreadable');
+        var row = rowOf(data.msg_id);
+        if (row) row.classList.add('e2ee-locked');
+        if (isFile) {
+            var link = row && row.querySelector('.msg-file-doc');
+            if (link) {
+                var hint = link.querySelector('.file-dl'), dl = link.querySelector('.file-dl-icon');
+                var ic = link.querySelector('.file-icon .material-icons');
+                if (hint) hint.textContent = t('s_need_code', 'Touchez pour saisir votre code secret');
+                if (dl) dl.remove();
+                if (ic) ic.textContent = 'lock';
+                link.removeAttribute('download'); link.removeAttribute('target'); link.removeAttribute('aria-busy');
+                link.setAttribute('role', 'button');
+                link.onclick = function (e) { e.preventDefault(); askCode(); };
+            }
+        } else {
+            target.setAttribute('role', 'button');
+            target.onclick = askCode;
+        }
         failed.push({ data: data, isFile: isFile, room: room });
         if (enginePromise) enginePromise.then(checkRecovery).catch(function () {});
     }
@@ -485,10 +519,23 @@
             if (link) link.click();
         }).catch(function (err) {
             console.warn('[E2EE] fichier', data.msg_id, err && (err.code || err.message));
+            // Ici les clés sont bonnes : c'est le téléchargement qui a échoué. On peut réessayer.
             var nameEl = row && row.querySelector('.file-name');
             var link = row && row.querySelector('.msg-file-doc');
-            if (link) link.removeAttribute('aria-busy');
-            if (nameEl) nameEl.textContent = t('s_file_unreadable', 'Fichier illisible sur cet appareil');
+            if (nameEl) nameEl.textContent = t('s_dl_failed', 'Téléchargement impossible');
+            if (link) {
+                link.removeAttribute('aria-busy'); link.removeAttribute('download'); link.removeAttribute('target');
+                var hint = link.querySelector('.file-dl');
+                if (hint) hint.textContent = t('retry', 'Réessayer');
+                link.setAttribute('role', 'button');
+                link.onclick = function (e) {
+                    e.preventDefault();
+                    if (link.getAttribute('aria-busy') === 'true') return;
+                    link.setAttribute('aria-busy', 'true');
+                    if (hint) hint.textContent = t('s_decrypting', 'Déchiffrement…');
+                    download(data, row, content, mime, kind, name, false, openAfter);
+                };
+            }
         });
     }
 

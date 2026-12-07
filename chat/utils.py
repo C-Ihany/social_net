@@ -45,7 +45,29 @@ def calculate_timestamp(timestamp):
 
 
 class LazyRoomChatMessageEncoder(Serializer):
+    # Accusés de lecture : pour qui l'on encode (`viewer_id`) et jusqu'à quand l'autre personne
+    # a lu (`peer_read_at`). Les messages de `viewer_id` envoyés avant portent `read`.
+    viewer_id = None
+    peer_read_at = None
+
+    def _deleted_dump(self, obj):
+        """Message supprimé par son auteur : plus rien que sa place, son auteur et son heure."""
+        return {
+            'msg_type': MSG_TYPE_MESSAGE,
+            'msg_id': str(obj.id),
+            'user_id': str(obj.user.id),
+            'username': str(obj.user.username),
+            'message': '',
+            'deleted': True,
+            'encrypted': False,
+            'profile_image': str(obj.user.profile_image.url),
+            'natural_timestamp': calculate_timestamp(obj.timestamp),
+            'ts': int(obj.timestamp.timestamp() * 1000),
+        }
+
     def get_dump_object(self, obj):
+        if obj.deleted_at:
+            return self._deleted_dump(obj)
         dump_object = {}
         # Determine message type
         if obj.file:
@@ -67,17 +89,22 @@ class LazyRoomChatMessageEncoder(Serializer):
         dump_object['ts']                = int(obj.timestamp.timestamp() * 1000)
         if obj.encrypted and obj.file:
             dump_object['file_name'] = ''
+        if (self.peer_read_at is not None and self.viewer_id is not None
+                and obj.user_id == self.viewer_id and obj.timestamp <= self.peer_read_at):
+            dump_object['read'] = True
         # ── Citation (reply) ────────────────────────────────────────────────
         if obj.reply_to_id:
             try:
                 rt = obj.reply_to
-                if rt.encrypted:
+                if rt.encrypted or rt.deleted_at:
                     body = rt.preview
                 else:
                     body = rt.content[:100] if rt.content else f'[{rt.file_type or "fichier"}]'
                 dump_object['reply_to_id']       = str(rt.id)
                 dump_object['reply_to_username'] = str(rt.user.username)
                 dump_object['reply_to_content']  = body
+                if rt.deleted_at:
+                    dump_object['reply_to_deleted'] = True
             except Exception:
                 pass
         # ── Réactions emoji ──────────────────────────────────────────────────

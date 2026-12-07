@@ -101,11 +101,12 @@ body { background: var(--bg); }
         min-width: 0;
         justify-content: center;
     }
-    /* Cache les labels, garde uniquement l'icône */
-    .create-box-action span.btn-label { display: none; }
 }
-@media (max-width: 480px) {
-    .feed-wrapper { padding: 0 .25rem; }
+@media (max-width: 600px) {
+    /* Fil bord à bord : la marge passe sur les blocs qui ne sont pas des publications */
+    /* !important : la feuille de base impose ses marges mobiles avec !important */
+    .feed-wrapper { padding-left: 0 !important; padding-right: 0 !important; }
+    .feed-main > :not(#cb-post-list-anchor):not(.feed-tabs) { margin-left: .5rem; margin-right: .5rem; }
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -749,3 +750,81 @@ body { background: var(--bg); }
 }
 .cb-prev-play-wrap { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: flex; align-items: center; justify-content: center; }
 .cb-prev-file { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; height: 100%; min-height: 110px; padding: 1rem; }
+
+/* ── Raccourcis du fil (mobile) : Bazar, Resto, Groupes, Voyage, Tendances ──
+   Ils remplacent les onglets Bazar et Resto de l'ancienne barre du bas. */
+.feed-shortcuts { display: none; }
+@media (max-width: 767px) {
+    .feed-shortcuts {
+        display: flex; gap: .5rem; overflow-x: auto; padding: .6rem .5rem .1rem;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .feed-shortcuts::-webkit-scrollbar { display: none; }
+    .feed-shortcut {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem;
+        min-height: var(--tap, 44px); padding: 0 .95rem; border-radius: 999px;
+        background: var(--bg-card); border: 1px solid var(--border);
+        color: var(--text); font-size: .86rem; font-weight: 600; text-decoration: none;
+    }
+    .feed-shortcut:hover, .feed-shortcut:focus-visible { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+    .feed-shortcut .material-icons { font-size: 1.15rem; color: var(--accent); }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BOÎTE DE CRÉATION — refonte 2026-12
+   Fermée : avatar, pastille « Quoi de neuf ? », accès direct aux photos.
+   Ouverte : texte sans cadre (comme une page blanche), puis une seule barre :
+   pièces jointes à gauche, Annuler / Publier à droite.
+   ════════════════════════════════════════════════════════════════ */
+.create-box { border: 1px solid var(--border); box-shadow: none; border-radius: 16px; transition: border-color .15s, box-shadow .15s; }
+[data-theme="dark"] .create-box { box-shadow: none; }
+.create-box:focus-within, .create-box.is-open {
+    border-color: rgba(var(--accent-rgb), .45);
+    box-shadow: 0 6px 24px rgba(var(--accent-rgb), .08);
+}
+.create-box-top { padding: .7rem .8rem; gap: .65rem; }
+.create-box.is-open .create-box-top { align-items: flex-start; padding-bottom: .2rem; }
+.create-box-avatar { width: 40px; height: 40px; border: 0; }
+.create-box-trigger {
+    border: 0; border-radius: 999px; padding: .62rem 1rem; font-size: .93rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.create-box-trigger:hover { border: 0; }
+.cb-quick-photo {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(var(--accent-rgb), .1); color: var(--accent);
+}
+.cb-quick-photo .material-icons { font-size: 1.25rem; }
+.cb-quick-photo:hover, .cb-quick-photo:focus-visible { background: rgba(var(--accent-rgb), .18); }
+.create-box.is-open .cb-quick-photo { display: none; }
+
+#cb-body {
+    background: transparent; border: 0; border-radius: 0;
+    padding: .5rem .2rem .3rem; font-size: 1.02rem; line-height: 1.5;
+    min-height: 4.6rem;
+}
+#cb-body::placeholder { color: var(--text-muted); }
+#cb-body.is-invalid { box-shadow: inset 0 -2px 0 var(--danger); }
+#cb-preview-grid { margin: .3rem .8rem .5rem; border-radius: 12px; overflow: hidden; }
+#cb-file-count { display: block; flex: none; padding: 0 .9rem; }
+#cb-file-count:empty { display: none; }
+
+.cb-toolbar { display: none; }
+.create-box.is-open .cb-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    padding: .45rem .6rem .55rem .5rem; margin-top: .2rem; border-top: 1px solid var(--border);
+}
+.cb-toolbar .create-box-actions { display: flex; gap: .15rem; padding: 0; justify-content: flex-start; }
+.cb-toolbar .create-box-action {
+    flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%;
+    justify-content: center;
+}
+.cb-toolbar .create-box-action .material-icons { font-size: 1.3rem; }
+.cb-toolbar .create-box-action.post .material-icons { color: var(--text-muted); font-size: 1.15rem; }
+.cb-toolbar #cb-submit-bar { display: flex; padding: 0; gap: .35rem; flex-shrink: 0; }
+#cb-submit-btn { min-width: 5.6rem; justify-content: center; font-weight: 700; }
+#cb-submit-btn.is-empty { opacity: .45; }
+
+/* Le cadre de focus est porté par la boîte entière, pas par la zone de texte */
+#cb-body:focus, #cb-body:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }

@@ -96,7 +96,7 @@ class Annonce(models.Model):
         help_text=_('Laisser vide pour "Prix à discuter"'),
     )
     # Devise de TOUS les montants de l'annonce (prix, loyer, caution). Proposée d'après le
-    # pays du vendeur à la création ; les annonces d'avant l'ouverture à l'Afrique restent en MGA.
+    # pays du vendeur à la création ; les annonces créées avant ce champ restent en MGA.
     currency = models.CharField(
         max_length=3, choices=CURRENCY_CHOICES, default=DEFAULT_CURRENCY,
         verbose_name=_('Devise'),
@@ -161,12 +161,12 @@ class Annonce(models.Model):
     location    = models.CharField(
         max_length=120,
         verbose_name=_('Localisation'),
-        help_text=_('Ville / quartier (ex : Dakar, Plateau)'),
+        help_text=_('Ville / quartier'),
     )
     region      = models.CharField(
         max_length=30, blank=True, default='',
-        verbose_name=_('Région'),
-        help_text=_('Pays ou région (pour le filtre "Près de chez moi")'),
+        verbose_name=_('Pays'),
+        help_text=_('Pays (pour le filtre "Près de chez moi")'),
         db_index=True,
     )
 

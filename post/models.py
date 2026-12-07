@@ -211,6 +211,22 @@ class Comment(models.Model):
         return f"{self.author} → {self.post} : {self.body[:40]}"
 
 
+# ── CommentLike ───────────────────────────────────────────────────────────────
+class CommentLike(models.Model):
+    """« J'aime » posé sur un commentaire ou une réponse (un seul par membre)."""
+    comment    = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name='likes')
+    user       = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='comment_likes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['comment', 'user'], name='commentlike_unique_comment_user'),
+        ]
+
+    def __str__(self):
+        return f"{self.user} aime le commentaire {self.comment_id}"
+
+
 # ── Reaction ──────────────────────────────────────────────────────────────────
 class Reaction(models.Model):
     REACTION_CHOICES = [

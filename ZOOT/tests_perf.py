@@ -34,7 +34,8 @@ class QueryBudgetTests(TestCase):
                 StoryView.objects.create(story=s, viewer=self.me)
         big = self._count(reverse('stories:feed'))
         self.assertEqual(small, big)
-        self.assertLessEqual(big, 6)
+        # 7 : une requête fixe de plus depuis 2026-12 (« mes réactions », pour le cœur de la visionneuse)
+        self.assertLessEqual(big, 7)
         data = self.c.get(reverse('stories:feed')).json()
         groups = data['groups'] if isinstance(data, dict) and 'groups' in data else data
         total = sum(len(g['stories']) for g in groups)

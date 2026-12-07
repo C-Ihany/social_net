@@ -490,3 +490,102 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _flash);
     else _flash();
 })();
+
+/* ── Application installée : repères + « tirer pour rafraîchir » ─────────────
+   Dans l'application (Android / iOS) et dans la PWA installée, il n'y a pas de
+   bouton « recharger » : on tire la page vers le bas, comme partout ailleurs.
+   Dans un navigateur, le geste natif existe déjà : on ne le double pas. */
+(function () {
+    'use strict';
+    var root = document.documentElement, ua = navigator.userAgent || '';
+    var inApp = /VazimbaApp/i.test(ua);
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (inApp) root.classList.add('vz-app');
+    if (inApp && /iOS/i.test(ua)) root.classList.add('vz-app-ios');
+    if (inApp && /Android/i.test(ua)) root.classList.add('vz-app-android');
+    if (standalone) root.classList.add('vz-standalone');
+    window.vzInApp = inApp || standalone;
+    if (!window.vzInApp || !('ontouchstart' in window)) return;
+    root.classList.add('vz-ptr-on');
+
+    var THRESHOLD = 72, MAX = 120;
+    var startY = 0, pulling = false, dist = 0, busy = false, typed = false, el = null;
+
+    // Un texte en cours de saisie serait perdu par le rechargement
+    document.addEventListener('input', function (e) {
+        var t = e.target;
+        if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/search/i.test(t.type || '')))) typed = !!t.value;
+    }, true);
+
+    function blocked(target) {
+        if (busy || typed) return true;
+        if ((window.scrollY || root.scrollTop || 0) > 0) return true;
+        if (document.body.classList.contains('modal-open') || document.body.hasAttribute('data-vz-no-ptr')) return true;
+        if (document.querySelector('.vz-overlay.open, .vz-overlay.is-open, .create-sheet-overlay.open, .vz-lightbox.open, [data-vz-no-ptr], .zs-viewer.open, .leaflet-container')) return true;
+        // Départ dans une zone qui défile elle-même (carrousel, liste, conversation) ou dans un champ
+        for (var n = target; n && n !== document.body && n.nodeType === 1; n = n.parentNode) {
+            if (/^(INPUT|TEXTAREA|SELECT|CANVAS|VIDEO)$/.test(n.tagName) || n.isContentEditable) return true;
+            var cs = getComputedStyle(n);
+            if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0) return true;
+            if (cs.position === 'fixed') return true;
+        }
+        return false;
+    }
+
+    function indicator() {
+        if (el) return el;
+        el = document.createElement('div');
+        el.className = 'vz-ptr';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = '<span class="material-icons">refresh</span>';
+        document.body.appendChild(el);
+        return el;
+    }
+    function render() {
+        var i = indicator(), d = Math.min(dist, MAX);
+        i.style.transform = 'translate(-50%,' + (d - 48) + 'px)';
+        i.style.opacity = String(Math.min(1, d / THRESHOLD));
+        i.firstChild.style.transform = 'rotate(' + Math.round(d * 3) + 'deg)';
+        i.classList.toggle('is-ready', dist >= THRESHOLD);
+    }
+    function reset() {
+        if (!el) return;
+        el.classList.remove('is-ready');
+        el.style.transition = 'transform .2s, opacity .2s';
+        el.style.transform = 'translate(-50%,-48px)'; el.style.opacity = '0';
+        setTimeout(function () { if (el) el.style.transition = ''; }, 220);
+    }
+
+    document.addEventListener('touchstart', function (e) {
+        pulling = false; dist = 0;
+        if (e.touches.length !== 1 || blocked(e.target)) return;
+        startY = e.touches[0].clientY; pulling = true;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+        if (!pulling) return;
+        var dy = e.touches[0].clientY - startY;
+        if (dy <= 0 || (window.scrollY || 0) > 0) { if (dist) { dist = 0; reset(); } if (dy < -10) pulling = false; return; }
+        dist = dy * 0.5;                       // résistance
+        render();
+    }, { passive: true });
+    function end() {
+        if (!pulling) return;
+        pulling = false;
+        if (dist >= THRESHOLD) {
+            busy = true;
+            var i = indicator();
+            i.classList.add('is-loading');
+            i.style.transition = 'transform .15s'; i.style.transform = 'translate(-50%,' + (THRESHOLD - 48) + 'px)'; i.style.opacity = '1';
+            // Une page peut fournir son propre rafraîchissement (renvoie une promesse) ; sinon on recharge
+            var done = function () { busy = false; i.classList.remove('is-loading'); reset(); };
+            try {
+                var r = typeof window.vzOnPullRefresh === 'function' ? window.vzOnPullRefresh() : null;
+                if (r && typeof r.then === 'function') { r.then(done, done); return; }
+            } catch (err) {}
+            window.location.reload();
+        } else if (dist) { reset(); }
+        dist = 0;
+    }
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', function () { pulling = false; dist = 0; reset(); }, { passive: true });
+})();

@@ -1,0 +1,38 @@
+{
+  "appId": "com.vazimba.io",
+  "appName": "Vazimba",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.vazimba.io",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "www.vazimba.io",
+      "vazimba.io"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f4f6f8",
+    "appendUserAgent": "VazimbaApp/1.0 iOS",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#f4f6f8",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
+}

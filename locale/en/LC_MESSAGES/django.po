@@ -9,7 +9,7 @@ msgstr ""
 
 # ── Navigation ──
 msgid "Feed"
-msgstr "Feed"
+msgstr "Home"
 
 msgid "Explore"
 msgstr "Explore"
@@ -646,10 +646,6 @@ msgstr "Be the first to share something."
 msgid "Create the first post"
 msgstr "Create the first post"
 
-# ── Footer ──
-msgid "Social network · Africa"
-msgstr "Social network · Africa"
-
 msgid "News feed"
 msgstr "News feed"
 
@@ -661,9 +657,6 @@ msgstr "© 2025"
 
 msgid "All rights reserved."
 msgstr "All rights reserved."
-
-msgid "Built with ❤️ for the African community."
-msgstr "Built with ❤️ for the African community."
 
 msgid "See more"
 msgstr "See more"
@@ -857,9 +850,6 @@ msgstr "Sold"
 
 msgid "Vous n'avez aucune annonce"
 msgstr "You have no ads yet"
-
-msgid "Publiez votre première annonce et touchez des milliers de personnes à travers l'Afrique."
-msgstr "Post your first ad and reach thousands of people across Africa."
 
 msgid "Publier maintenant"
 msgstr "Post now"
@@ -1344,9 +1334,6 @@ msgstr "Copied!"
 msgid "Près de chez moi :"
 msgstr "Near me:"
 
-msgid "Toute l'Afrique"
-msgstr "All of Africa"
-
 msgid "Détecter mon pays automatiquement"
 msgstr "Detect my country automatically"
 
@@ -1471,10 +1458,6 @@ msgstr "My stories"
 msgid "Stories"
 msgstr "Stories"
 
-# post/tendances.html
-msgid "Tendances en Afrique"
-msgstr "Trending in Africa"
-
 msgid "Les hashtags les plus utilisés sur Vazimba — %(hours_label)s"
 msgstr "The most used hashtags on Vazimba — %(hours_label)s"
 
@@ -1495,7 +1478,6 @@ msgstr "Publish posts with hashtags to feed the trends."
 
 msgid "Essayez sur une période plus longue →"
 msgstr "Try a longer time period →"
-
 
 # -- Favoris Bazar
 
@@ -2750,9 +2732,6 @@ msgstr "Area"
 msgid "Disponibilités"
 msgstr "Availability"
 
-msgid "Langues"
-msgstr "Languages"
-
 msgid "ans d'expérience"
 msgstr "years of experience"
 
@@ -2970,7 +2949,6 @@ msgstr "Receipt confirmed by the customer"
 msgid "Commande %(n)s : réception confirmée par le client"
 msgstr "Order %(n)s: receipt confirmed by the customer"
 
-
 msgid "Request pending"
 msgstr "Request pending"
 
@@ -3093,9 +3071,6 @@ msgstr "Privacy"
 
 msgid "Vazimba sur Google Play"
 msgstr "Vazimba on Google Play"
-
-msgid "Le réseau social africain."
-msgstr "The African social network."
 
 msgid "Téléchargez l'application Android"
 msgstr "Download the Android app"
@@ -3486,9 +3461,6 @@ msgstr "JPG, PNG, WEBP — 8 photos maximum in total"
 msgid "L'hôte a mis fin à la diffusion."
 msgstr "The host ended the stream."
 
-msgid "Un continent vous attend — savanes, déserts, plages de corail, forêts et paysages à couper le souffle."
-msgstr "A continent awaits — savannahs, deserts, coral beaches, forests and breathtaking landscapes."
-
 msgid "LIVE"
 msgstr "LIVE"
 
@@ -3546,9 +3518,6 @@ msgstr "Share your screen to stream the match, or use your camera."
 msgid "Partager l'écran"
 msgstr "Share screen"
 
-msgid "Partagez un lieu que vous connaissez et aidez les voyageurs à découvrir l'Afrique."
-msgstr "Share a place you know and help travellers discover Africa."
-
 msgid "Partagez votre écran pour diffuser le match en direct à vos amis sur Vazimba."
 msgstr "Share your screen to stream the match live to your friends on Vazimba."
 
@@ -3599,9 +3568,6 @@ msgstr "Search for a place…"
 
 msgid "Regardez le match ensemble"
 msgstr "Watch the match together"
-
-msgid "Rejoignez notre réseau de guides touristiques et aidez les voyageurs à découvrir le continent."
-msgstr "Join our network of tour guides and help travellers discover the continent."
 
 msgid "Rejoindre"
 msgstr "Join"
@@ -3698,12 +3664,6 @@ msgstr "Your profile appears in the guide list as soon as it is saved. The “Ve
 
 msgid "Votre proposition sera vérifiée par un administrateur avant d'être publiée. Vous recevrez une notification dès qu'elle sera approuvée."
 msgstr "Your suggestion will be reviewed by an administrator before it is published. You will get a notification as soon as it is approved."
-
-msgid "Vous connaissez un coin d'Afrique ?"
-msgstr "Do you know a corner of Africa?"
-
-msgid "Vous guidez des voyageurs en Afrique ?"
-msgstr "Do you guide travellers in Africa?"
 
 msgid "Vérifiés"
 msgstr "Verified"
@@ -3824,9 +3784,6 @@ msgstr "Display"
 
 msgid "Début du clip (30 s max)"
 msgstr "Clip start (30 s max)"
-
-msgid "Découvrir l'Afrique"
-msgstr "Discover Africa"
 
 msgid "Effacer"
 msgstr "Clear"
@@ -4340,17 +4297,8 @@ msgstr "Country"
 msgid "Choose (or write +country code below)"
 msgstr "Choose (or write +country code below)"
 
-msgid "The Kabary is a traditional African oral art form — a structured speech that opens with a salutation, develops ideas with imagery and proverbs, and closes with a blessing. Share your thoughts in this timeless format."
-msgstr "The Kabary is a traditional African oral art form — a structured speech that opens with a salutation, develops ideas with imagery and proverbs, and closes with a blessing. Share your thoughts in this timeless format."
-
 msgid "A proverb to illuminate your message."
 msgstr "A proverb to illuminate your message."
-
-msgid "Afrique"
-msgstr "Africa"
-
-msgid "l'Afrique"
-msgstr "Africa"
 
 msgid "Format international, avec l'indicatif du pays (+…)."
 msgstr "International format, with the country code (+…)."
@@ -4360,9 +4308,6 @@ msgstr "E.g. neighbourhood, city"
 
 msgid "Autre mobile money"
 msgstr "Other mobile money"
-
-msgid "Océan Indien"
-msgstr "Indian Ocean"
 
 msgid "Non précisé"
 msgstr "Not specified"
@@ -4791,16 +4736,6 @@ msgid_plural "%(n)s pièces"
 msgstr[0] "%(n)s room"
 msgstr[1] "%(n)s rooms"
 
-msgid "%(n)s destination à découvrir en Afrique"
-msgid_plural "%(n)s destinations à découvrir en Afrique"
-msgstr[0] "%(n)s destination to discover in Africa"
-msgstr[1] "%(n)s destinations to discover in Africa"
-
-msgid "%(n)s guide disponible en Afrique"
-msgid_plural "%(n)s guides disponibles en Afrique"
-msgstr[0] "%(n)s guide available in Africa"
-msgstr[1] "%(n)s guides available in Africa"
-
 msgid "%(n)s résultat"
 msgid_plural "%(n)s résultats"
 msgstr[0] "%(n)s result"
@@ -4831,14 +4766,8 @@ msgid_plural "Jusqu'à %(n)s personnes"
 msgstr[0] "Up to %(n)s person"
 msgstr[1] "Up to %(n)s people"
 
-msgid "Lieux à visiter et guides locaux à travers l'Afrique, recommandés par la communauté."
-msgstr "Places to visit and local guides across Africa, recommended by the community."
-
 msgid "Pays"
 msgstr "Countries"
-
-msgid "Millions de km²"
-msgstr "Million km²"
 
 msgid "Se connecter"
 msgstr "Sign in"
@@ -6249,14 +6178,8 @@ msgstr "in three languages"
 msgid "Choisir…"
 msgstr "Choose…"
 
-msgid "Hors d'Afrique (diaspora)"
-msgstr "Outside Africa (diaspora)"
-
 msgid "Le même pays"
 msgstr "Same country"
-
-msgid "Vous vivez hors d'Afrique : indiquez votre pays d'origine."
-msgstr "You live outside Africa: please tell us your country of origin."
 
 msgid "Où vivez-vous ?"
 msgstr "Where do you live?"
@@ -6269,9 +6192,6 @@ msgstr "Country of origin"
 
 msgid "Pays de résidence"
 msgstr "Country of residence"
-
-msgid "Si vous vivez hors d'Afrique ou dans un autre pays que le vôtre, indiquez votre pays d'origine en Afrique : vous retrouverez sa communauté."
-msgstr "If you live outside Africa or in a country other than your own, tell us your country of origin in Africa: you will find its community."
 
 msgid "Devise"
 msgstr "Currency"
@@ -6287,3 +6207,134 @@ msgstr "Origin"
 
 msgid "Image indisponible"
 msgstr "Image unavailable"
+
+msgid "Message chiffré — touchez pour saisir votre code secret"
+msgstr "Encrypted message — tap to enter your secret code"
+
+msgid "Touchez pour saisir votre code secret"
+msgstr "Tap to enter your secret code"
+
+msgid "Téléchargement impossible"
+msgstr "Download failed"
+
+# ── Vazimba neutre, monde entier (2026-12) ──
+msgid "Découvrir le monde"
+msgstr "Discover the world"
+
+msgid "Les lieux pays par pays, les avis de ceux qui y sont allés, et des guides locaux à contacter."
+msgstr "Places country by country, reviews from people who have been there, and local guides to contact."
+
+msgid "Le réseau social ouvert à tous."
+msgstr "The social network open to everyone."
+
+msgid "Tendances du moment"
+msgstr "Trending now"
+
+msgid "Publiez votre première annonce et touchez des milliers de personnes."
+msgstr "Post your first listing and reach thousands of people."
+
+msgid "Lieux à visiter et guides locaux partout dans le monde, recommandés par la communauté."
+msgstr "Places to visit and local guides around the world, recommended by the community."
+
+msgid "Voyage"
+msgstr "Travel"
+
+msgid "le monde"
+msgstr "the world"
+
+msgid "Le monde vous attend — villes, plages, déserts, forêts, montagnes et paysages à couper le souffle."
+msgstr "The world is waiting — cities, beaches, deserts, forests, mountains and breathtaking landscapes."
+
+msgid "Vous connaissez bien votre région ?"
+msgstr "Do you know your area well?"
+
+msgid "Rejoignez notre réseau de guides touristiques et aidez les voyageurs à la découvrir."
+msgstr "Join our network of tour guides and help travellers discover it."
+
+msgid "Vous guidez des voyageurs ?"
+msgstr "Do you guide travellers?"
+
+msgid "Partagez un lieu que vous connaissez et aidez les voyageurs à le découvrir."
+msgstr "Share a place you know and help travellers discover it."
+
+msgid "Facultatif. Si vous vivez dans un autre pays que le vôtre, indiquez votre pays d'origine : vous retrouverez aussi sa communauté."
+msgstr "Optional. If you live in a country other than your own, tell us your country of origin: you will also find its community."
+
+msgid "Permet de filtrer le fil, les groupes et le Bazar par pays."
+msgstr "Lets you filter the feed, groups and Bazar by country."
+
+msgid "Choisissez un pays dans la liste."
+msgstr "Choose a country from the list."
+
+msgid "Choisissez votre pays dans la liste."
+msgstr "Choose your country from the list."
+
+msgid "Choisir mon pays"
+msgstr "Pick my country"
+
+msgid "Ex : ville, quartier"
+msgstr "E.g. city, neighbourhood"
+
+msgid "Pays (pour le filtre \"Près de chez moi\")"
+msgstr "Country (for the \"Near me\" filter)"
+
+msgid "%(n)s guide disponible"
+msgid_plural "%(n)s guides disponibles"
+msgstr[0] "%(n)s guide available"
+msgstr[1] "%(n)s guides available"
+
+msgid "%(n)s destination à découvrir"
+msgid_plural "%(n)s destinations à découvrir"
+msgstr[0] "%(n)s destination to discover"
+msgstr[1] "%(n)s destinations to discover"
+
+msgid "Les notifications sont bloquées. Autorisez-les dans Réglages > Notifications > Vazimba."
+msgstr "Notifications are blocked. Allow them in Settings > Notifications > Vazimba."
+
+msgid "Aimer ce commentaire"
+msgstr "Like this comment"
+
+msgid "Supprimer ce message ?"
+msgstr "Delete this message?"
+
+msgid "Il sera supprimé pour vous et pour votre contact."
+msgstr "It will be deleted for you and for your contact."
+
+msgid "Ce message ne peut pas être supprimé."
+msgstr "This message cannot be deleted."
+
+msgid "Message supprimé"
+msgstr "Message deleted"
+
+msgid "Envoyé"
+msgstr "Sent"
+
+msgid "Lu"
+msgstr "Read"
+
+msgid "Langues"
+msgstr "Languages"
+
+msgid "Rien à explorer pour l'instant"
+msgstr "Nothing to explore yet"
+
+msgid "Les photos et vidéos publiées par la communauté apparaîtront ici."
+msgstr "Photos and videos posted by the community will appear here."
+
+msgid "Publication de %(name)s"
+msgstr "Post by %(name)s"
+
+msgid "Copier le texte"
+msgstr "Copy text"
+
+msgid "Texte copié"
+msgstr "Text copied"
+
+msgid "Options du message"
+msgstr "Message options"
+
+msgid "Voir qui a vu cette story"
+msgstr "See who viewed this story"
+
+msgid "Éditeur complet"
+msgstr "Full editor"

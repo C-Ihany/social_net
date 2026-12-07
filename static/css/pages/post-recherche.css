@@ -56,3 +56,33 @@ a.vz-card:hover .rech-chevron { color: var(--accent); }
 .rech-ht-count { font-size: .73rem; opacity: .75; }
 .rech-section-title { margin-top: 0; }
 .rech-bar .vz-btn { flex-shrink: 0; }
+
+/* ── Explorer : grille de vignettes carrées, 3 colonnes sur téléphone ── */
+.rech-hashtag-grid--scroll {
+    display: flex; flex-wrap: nowrap; gap: .5rem; overflow-x: auto;
+    margin: -.75rem 0 1rem; padding-bottom: .25rem; scrollbar-width: none;
+}
+.rech-hashtag-grid--scroll::-webkit-scrollbar { display: none; }
+.rech-hashtag-grid--scroll .rech-ht-pill { flex: 0 0 auto; }
+.explore-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.explore-tile {
+    position: relative; display: block; aspect-ratio: 1; overflow: hidden;
+    background: var(--btn-bg); border-radius: 6px;
+}
+.explore-tile img, .explore-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.explore-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.explore-tile__badge {
+    position: absolute; top: 6px; right: 6px; font-size: 1.2rem;
+    color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none;
+}
+@media (max-width: 767px) {
+    .rech-page { padding: 0; margin-top: 74px; }
+    .rech-page > :not(.explore-grid) { margin-left: .75rem; margin-right: .75rem; }
+    .rech-bar { margin-bottom: 1.2rem; }
+    .rech-hashtag-grid--scroll { margin-top: -.4rem; }
+    .explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; grid-auto-flow: dense; }
+    .explore-tile { border-radius: 0; }
+    /* Une grande tuile toutes les dix, comme sur les pages « Explorer » */
+    .explore-tile:nth-child(10n + 3) { grid-column: span 2; grid-row: span 2; }
+}
+
