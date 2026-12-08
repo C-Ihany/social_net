@@ -6300,7 +6300,7 @@ msgid "Touchez pour saisir votre code secret"
 msgstr "Tsindrio hampidirana ny kaody miafinao"
 
 msgid "Téléchargement impossible"
-msgstr "Tsy afaka nalaina"
+msgstr "Tsy azo nalaina"
 
 # ── Vazimba neutre, monde entier (2026-12) ──
 msgid "Découvrir le monde"
@@ -6328,7 +6328,7 @@ msgid "le monde"
 msgstr "izao tontolo izao"
 
 msgid "Le monde vous attend — villes, plages, déserts, forêts, montagnes et paysages à couper le souffle."
-msgstr "Miandry anao izao tontolo izao — tanàna, torapasika, efitra, ala, tendrombohitra ary tontolo mahavariana."
+msgstr "Miandry anao izao tontolo izao — tanàna, torapasika, efitra, ala, tendrombohitra ary tazana mahatalanjona."
 
 msgid "Vous connaissez bien votre région ?"
 msgstr "Fantatrao tsara ve ny faritra misy anao?"
@@ -6374,7 +6374,7 @@ msgstr[0] "Toerana %(n)s azo tsidihina"
 msgstr[1] "Toerana %(n)s azo tsidihina"
 
 msgid "Les notifications sont bloquées. Autorisez-les dans Réglages > Notifications > Vazimba."
-msgstr "Voasakana ny fampandrenesana. Avelao ao amin'ny Réglages > Notifications > Vazimba."
+msgstr "Voasakana ny fampandrenesana. Omeo alalana ao amin'ny Réglages > Notifications > Vazimba."
 
 msgid "Aimer ce commentaire"
 msgstr "Tiako ity hevitra ity"
@@ -6401,7 +6401,7 @@ msgid "Langues"
 msgstr "Fiteny"
 
 msgid "Rien à explorer pour l'instant"
-msgstr "Mbola tsy misy hotetezina"
+msgstr "Mbola tsy misy hojerena"
 
 msgid "Les photos et vidéos publiées par la communauté apparaîtront ici."
 msgstr "Hiseho eto ny sary sy horonantsary avoakan'ny mpikambana."
@@ -6422,4 +6422,22 @@ msgid "Voir qui a vu cette story"
 msgstr "Jereo izay nahita ity story ity"
 
 msgid "Éditeur complet"
-msgstr "Tonian-dahatsoratra feno"
+msgstr "Fanoratana feno"
+
+msgid "Transférer"
+msgstr "Alefa amin'olon-kafa"
+
+msgid "Transférer à…"
+msgstr "Alefa any amin'i…"
+
+msgid "Message transféré"
+msgstr "Lasa ny hafatra"
+
+msgid "Le transfert a échoué."
+msgstr "Tsy lasa ny hafatra."
+
+msgid "Les messages d'une conversation secrète ne se transfèrent pas."
+msgstr "Tsy azo alefa amin'olon-kafa ny hafatra avy amin'ny resaka miafina."
+
+msgid "Aucune autre conversation pour le moment."
+msgstr "Mbola tsy misy resaka hafa."

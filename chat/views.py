@@ -410,6 +410,85 @@ def _broadcast_file(request, room, msg, file_name):
     })
 
 
+# ── Transférer un message vers une autre conversation ───────────────────────
+@login_required(login_url="login")
+@require_POST
+def forward_message(request):
+    """POST /chat/forward/  (msg_id, to = identifiant de la personne)
+    Recopie un message (texte et/ou fichier) dans la conversation avec `to`.
+    Les messages chiffrés et les conversations secrètes sont refusés : le serveur
+    ne sait ni les lire ni y écrire."""
+    import os
+    from django.core.files.base import ContentFile
+    from account.models import UserBlock
+    from chat.e2ee_check import ms
+    user = request.user
+    try:
+        msg_id = int(request.POST.get('msg_id', 0))
+        to_id  = int(request.POST.get('to', 0))
+    except (ValueError, TypeError):
+        return JsonResponse({'ok': False, 'error': 'Invalid params'}, status=400)
+
+    src = (RoomChatMessage.objects
+           .filter(Q(room__user1=user) | Q(room__user2=user), pk=msg_id, deleted_at__isnull=True)
+           .first())
+    if src is None:
+        return JsonResponse({'ok': False, 'error': 'Message not found'}, status=404)
+    if src.encrypted:
+        return JsonResponse({'ok': False, 'code': 'SECRET'}, status=409)
+
+    try:
+        other = Account.objects.get(pk=to_id)
+    except Account.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'User not found'}, status=404)
+    if other == user or not other.visible_to(user) or UserBlock.is_blocked_between(user, other):
+        return JsonResponse({'ok': False, 'error': 'User not found'}, status=404)
+
+    room = find_or_create_private_chat(user, other)
+    if room.encrypted:
+        return JsonResponse({'ok': False, 'code': 'SECRET_ROOM'}, status=409)
+    if not room.is_active:
+        room.is_active = True
+        room.save(update_fields=['is_active'])
+
+    if src.file:
+        file_name = os.path.basename(src.file.name)
+        try:
+            with src.file.open('rb') as fh:
+                data = fh.read()
+        except Exception:
+            logger.exception('forward_message : lecture du fichier')
+            return JsonResponse({'ok': False, 'error': 'File unavailable'}, status=410)
+        msg = RoomChatMessage(user=user, room=room, content=src.content, file_type=src.file_type)
+        msg.file.save(file_name, ContentFile(data), save=True)
+        resp = _broadcast_file(request, room, msg, file_name)
+        return JsonResponse({'ok': True, 'chatroom_id': room.id, 'msg_id': msg.id}) if resp.status_code == 200 else resp
+
+    msg = RoomChatMessage.objects.create(user=user, room=room, content=src.content)
+    try:
+        layer = get_channel_layer()
+        if not room.connected_users.filter(pk=other.pk).exists():
+            unread, _ = UnreadChatRoomMessages.objects.get_or_create(room=room, user=other)
+            unread.count += 1
+            unread.most_recent_message = src.content[:500]
+            unread.save(update_fields=['count', 'most_recent_message'])
+            async_to_sync(layer.group_send)(f"user_{other.id}", {
+                "type": "chat.unread_notif", "msg_type": MSG_TYPE_UNREAD_NOTIF,
+                "from_user_id": user.id, "count": unread.count, "from_username": user.username,
+                "from_image": user.profile_image.url if user.profile_image else "",
+                "preview": src.content[:60],
+            })
+        async_to_sync(layer.group_send)(room.group_name, {
+            "type": "chat.message",
+            "profile_image": user.profile_image.url if user.profile_image else "",
+            "username": user.username, "user_id": user.id,
+            "message": src.content, "msg_id": msg.id, "encrypted": False, "ts": ms(msg.timestamp),
+        })
+    except Exception:
+        logger.exception('forward_message : diffusion')
+    return JsonResponse({'ok': True, 'chatroom_id': room.id, 'msg_id': msg.id})
+
+
 # ── Conversation secrète : activer / couper ─────────────────────────────────
 @login_required(login_url="login")
 @require_POST

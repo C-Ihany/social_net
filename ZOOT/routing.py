@@ -33,17 +33,18 @@ from chat.consumers import ChatConsumer
 #  n'importe qui, même sans compte, en lire l'historique — l'app public_chat reste en place)
 from notification.consumers import NotificationConsumer
 from video.consumers import LiveConsumer
+from ZOOT.middleware import TimezoneScopeMiddleware
 
 application = ProtocolTypeRouter({
 
 	'http': get_asgi_application(),
 	'websocket': AllowedHostsOriginValidator(
 		AuthMiddlewareStack(
-			URLRouter([
+			TimezoneScopeMiddleware(URLRouter([
 					path('', NotificationConsumer.as_asgi()),
 					path('chat/<room_id>/', ChatConsumer.as_asgi()),
 					path('live/<room_id>/', LiveConsumer.as_asgi()),
-			])
+			]))
 		)
 	),
 })

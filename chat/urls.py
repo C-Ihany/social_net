@@ -10,6 +10,7 @@ from chat.views import (
 	get_ice_servers,
 	chat_file,
 	set_secret,
+	forward_message,
 )
 
 app_name = 'chat'
@@ -19,6 +20,7 @@ urlpatterns = [
 	path('create_or_return_private_chat', create_or_return_private_chat, name='create-or-return-private-chat'),
 	path('upload_file/',               ratelimit('30/m')(upload_chat_file), name='upload-chat-file'),
 	path('story-reply/',               ratelimit('30/m')(send_story_reply), name='story_reply'),
+	path('forward/',                   ratelimit('30/m')(forward_message), name='forward'),
 	path('call-reject-push/',          call_reject_push,               name='call-reject-push'),
 	path('ice-servers/',               get_ice_servers,                name='ice-servers'),
 	# Un fichier du chat privé : seulement pour les deux personnes de la conversation.

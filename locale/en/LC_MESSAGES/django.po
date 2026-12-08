@@ -6338,3 +6338,21 @@ msgstr "See who viewed this story"
 
 msgid "Éditeur complet"
 msgstr "Full editor"
+
+msgid "Transférer"
+msgstr "Forward"
+
+msgid "Transférer à…"
+msgstr "Forward to…"
+
+msgid "Message transféré"
+msgstr "Message forwarded"
+
+msgid "Le transfert a échoué."
+msgstr "Forwarding failed."
+
+msgid "Les messages d'une conversation secrète ne se transfèrent pas."
+msgstr "Messages from a secret conversation cannot be forwarded."
+
+msgid "Aucune autre conversation pour le moment."
+msgstr "No other conversation yet."

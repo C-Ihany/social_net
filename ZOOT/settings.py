@@ -132,6 +132,8 @@ MIDDLEWARE = [
     # Placé APRÈS LocaleMiddleware → écrase la détection Accept-Language (ex: browser anglais).
     # Pose aussi le cookie zoot_language=fr dès la 1ère visite.
     'ZOOT.middleware.DefaultFrenchMiddleware',
+    # Heures affichées dans le fuseau du navigateur (cookie vz_tz)
+    'ZOOT.middleware.UserTimezoneMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',

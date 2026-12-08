@@ -909,7 +909,7 @@ function _zvRenderRail(story){
   document.getElementById('zsv-like-icon').textContent = liked ? 'favorite' : 'favorite_border';
   document.getElementById('zsv-like-count').textContent = story.reaction_count > 0 ? story.reaction_count : '';
   document.getElementById('zsv-comment-count').textContent = (mine && story.reply_count > 0) ? story.reply_count : '';
-  document.getElementById('zsv-save-item').style.display = (mine && story.media_url) ? '' : 'none';
+  document.getElementById('zsv-save-item').style.display = story.media_url ? '' : 'none';
   document.getElementById('zsv-del-item').style.display = mine ? '' : 'none';
   document.getElementById('zsv-report-item').style.display = (mine || !window.openReportModal) ? 'none' : '';
   document.querySelectorAll('.zsv-emobtn').forEach(function(b){
@@ -941,7 +941,7 @@ window.zvShareCurrent = function(){
 };
 /* Enregistrer le média de MA story sur l'appareil */
 window.zvSaveCurrent = function(){
-  var story = _zvCurrent(); if(!story || !story.is_mine || !story.media_url) return;
+  var story = _zvCurrent(); if(!story || !story.media_url) return;
   var a = document.createElement('a');
   a.href = story.media_url; a.download = 'vazimba-story-' + story.id; a.target = '_blank'; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();

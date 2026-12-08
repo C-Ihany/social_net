@@ -94,3 +94,29 @@ class LanguageChoiceTests(TestCase):
     def test_malagasy_cookie_is_respected(self):
         c = Client(); c.cookies['zoot_language'] = 'mg'
         self.assertIn('lang="mg"', c.get('/login/').content.decode())
+
+
+class UserTimezoneTests(TestCase):
+    """Les heures suivent le fuseau du navigateur (cookie vz_tz), sinon celui du site."""
+
+    def test_cookie_connu_inconnu_ou_malveillant(self):
+        from ZOOT.middleware import tz_from_cookie
+        self.assertEqual(str(tz_from_cookie('Europe/Paris')), 'Europe/Paris')
+        self.assertEqual(str(tz_from_cookie('Europe%2FParis')), 'Europe/Paris')
+        self.assertEqual(str(tz_from_cookie('America/Argentina/Buenos_Aires')), 'America/Argentina/Buenos_Aires')
+        for bad in ('', None, 'Lune/Mer', '../../etc/passwd', 'x' * 80, 'Europe/Paris; DROP'):
+            self.assertIsNone(tz_from_cookie(bad))
+
+    def test_le_fuseau_du_cookie_est_actif_pendant_la_requete_seulement(self):
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+        from django.utils import timezone
+        from ZOOT.middleware import UserTimezoneMiddleware
+        seen = []
+        mw = UserTimezoneMiddleware(lambda r: seen.append(timezone.get_current_timezone_name()) or HttpResponse())
+        req = RequestFactory().get('/')
+        req.COOKIES['vz_tz'] = 'America/Montreal'
+        mw(req)
+        mw(RequestFactory().get('/'))
+        self.assertEqual(seen, ['America/Montreal', 'Indian/Antananarivo'])
+        self.assertEqual(timezone.get_current_timezone_name(), 'Indian/Antananarivo')

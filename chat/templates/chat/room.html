@@ -620,6 +620,12 @@ function uploadAndSendFile(f){
 {% trans "Déchiffrement…" as ct_s_decrypting %}
 {% trans "Toucher pour télécharger et déchiffrer" as ct_s_tap_decrypt %}
 {% trans "Image indisponible" as ct_img_unavailable %}
+{% trans "Transférer" as ct_fwd %}
+{% trans "Transférer à…" as ct_fwd_title %}
+{% trans "Message transféré" as ct_fwd_done %}
+{% trans "Le transfert a échoué." as ct_fwd_failed %}
+{% trans "Les messages d'une conversation secrète ne se transfèrent pas." as ct_fwd_secret %}
+{% trans "Aucune autre conversation pour le moment." as ct_fwd_none %}
 {% trans "Supprimer" as ct_del %}
 {% trans "Supprimer ce message ?" as ct_del_title %}
 {% trans "Il sera supprimé pour vous et pour votre contact." as ct_del_text %}
@@ -670,6 +676,12 @@ window._CT = {
   reply:          "{{ ct_reply|escapejs }}",
   copy:           "{{ ct_copy|escapejs }}",
   copied:         "{{ ct_copied|escapejs }}",
+  fwd:            "{{ ct_fwd|escapejs }}",
+  fwd_title:      "{{ ct_fwd_title|escapejs }}",
+  fwd_done:       "{{ ct_fwd_done|escapejs }}",
+  fwd_failed:     "{{ ct_fwd_failed|escapejs }}",
+  fwd_secret:     "{{ ct_fwd_secret|escapejs }}",
+  fwd_none:       "{{ ct_fwd_none|escapejs }}",
   more:           "{{ ct_more|escapejs }}",
   file:           "{{ ct_file|escapejs }}",
   voice:          "{{ ct_voice|escapejs }}",
@@ -1671,11 +1683,39 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         if(replyBtn) items.push({ icon: 'reply', label: _ct('reply', 'Répondre'), onClick: function(){ replyBtn.click(); } });
         if(text)     items.push({ icon: 'content_copy', label: _ct('copy', 'Copier le texte'),
                                   onClick: function(){ vzCopy(text, _ct('copied', 'Texte copié')); } });
+        var msgId = row.getAttribute('data-msg-id');
+        if(msgId)    items.push({ icon: 'forward', label: _ct('fwd', 'Transférer'),
+                                  onClick: function(){ setTimeout(function(){ openForwardPicker(msgId, anchor || row); }, 200); } });
         if(delBtn)   items.push('sep', { icon: 'delete_outline', label: _ct('del', 'Supprimer'), danger: true,
                                   onClick: function(){ delBtn.click(); } });
         if(items[0] === 'sep') items.shift();
         if(!items.length) return;
         vzMenu(anchor || row.querySelector('.msg-more-btn') || row, items);
+    }
+    /* Transférer : on choisit une de ses conversations, le serveur recopie le message. */
+    function openForwardPicker(msgId, anchor){
+        var items = [];
+        document.querySelectorAll('#friends-list-container .friend-container[data-friend-id]').forEach(function(f){
+            var name = f.querySelector('.friend-name');
+            var id = f.getAttribute('data-friend-id');
+            if(!name || !id) return;
+            items.push({ icon: 'person', label: name.textContent.trim(), onClick: function(){ forwardMessage(msgId, id); } });
+        });
+        if(!items.length){ vzToast(_ct('fwd_none', 'Aucune autre conversation pour le moment.')); return; }
+        vzMenu(anchor, items.slice(0, 40), { title: _ct('fwd_title', 'Transférer à…') });
+    }
+    function forwardMessage(msgId, friendId){
+        var fd = new FormData();
+        fd.append('msg_id', msgId); fd.append('to', friendId);
+        fetch("{% url 'chat:forward' %}", { method: 'POST', body: fd, credentials: 'same-origin',
+                                           headers: { 'X-CSRFToken': window.VZ_CSRF } })
+            .then(function(r){ return r.json().catch(function(){ return {}; }); })
+            .then(function(d){
+                if(d.ok) vzToast(_ct('fwd_done', 'Message transféré'));
+                else if(d.code === 'SECRET' || d.code === 'SECRET_ROOM') vzAlert(_ct('fwd_secret', "Les messages d'une conversation secrète ne se transfèrent pas."));
+                else vzAlert(_ct('fwd_failed', 'Le transfert a échoué.'));
+            })
+            .catch(function(){ vzAlert(_ct('fwd_failed', 'Le transfert a échoué.')); });
     }
     function _addMoreBtn(row){
         if(!row.classList || !row.classList.contains('message-container')) return;

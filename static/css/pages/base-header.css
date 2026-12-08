@@ -983,3 +983,8 @@ button.zoot-mobile-link { width: 100%; background: none; border: 0; text-align: 
 #push-notif-btn.is-on .material-icons { color: var(--accent); }
 #push-notif-btn.is-blocked .material-icons { color: var(--danger); }
 #push-notif-btn[hidden] { display: none; }
+
+/* Connecté sur mobile : l'onglet « Explorer » de la barre du bas fait déjà la recherche. */
+@media (max-width: 767px) {
+    body.has-bnav .zoot-mobile-search-btn { display: none !important; }
+}

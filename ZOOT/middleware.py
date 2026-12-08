@@ -50,3 +50,69 @@ class DefaultFrenchMiddleware:
             )
 
         return response
+
+
+# ── Fuseau horaire de la personne ────────────────────────────────────────────
+# Le navigateur dépose son fuseau (« Europe/Paris ») dans le cookie `vz_tz` : les heures
+# affichées par le serveur (messages, dates) sont alors celles de l'endroit où l'on se
+# trouve, pas celles du serveur. Sans cookie, ou avec une valeur inconnue : TIME_ZONE.
+TZ_COOKIE = 'vz_tz'
+
+
+def tz_from_cookie(value):
+    """Le fuseau nommé par le cookie, ou None s'il est absent ou inconnu."""
+    import re
+    import zoneinfo
+    from urllib.parse import unquote
+    value = unquote(value or '')   # (un ancien cookie a pu être écrit encodé : Europe%2FParis)
+    if not value or len(value) > 64 or not re.fullmatch(r'[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+){0,2}', value):
+        return None
+    try:
+        return zoneinfo.ZoneInfo(value)
+    except Exception:
+        return None
+
+
+class UserTimezoneMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.utils import timezone
+        tz = tz_from_cookie(request.COOKIES.get(TZ_COOKIE))
+        if tz is not None:
+            timezone.activate(tz)
+        else:
+            timezone.deactivate()
+        try:
+            return self.get_response(request)
+        finally:
+            timezone.deactivate()
+
+
+class TimezoneScopeMiddleware:
+    """Même chose pour les WebSockets (heure des messages du chat) : le fuseau est activé
+    pour toute la durée de la connexion, propre à chaque personne connectée."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        from http.cookies import SimpleCookie
+        from django.utils import timezone
+        value = ''
+        for name, raw in scope.get('headers', []):
+            if name == b'cookie':
+                try:
+                    jar = SimpleCookie()
+                    jar.load(raw.decode('latin-1'))
+                    if TZ_COOKIE in jar:
+                        value = jar[TZ_COOKIE].value
+                except Exception:
+                    value = ''
+        tz = tz_from_cookie(value)
+        if tz is not None:
+            timezone.activate(tz)
+        else:
+            timezone.deactivate()
+        return await self.inner(scope, receive, send)

@@ -134,6 +134,31 @@ class StoryReplyTests(Base):
         self.assertFalse(RoomChatMessage.objects.exists())
 
 
+class ForwardTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.c = mk('cat')
+        self.room = PrivateChatRoom.objects.create(user1=self.a, user2=self.b, is_active=True)
+        self.msg = RoomChatMessage.objects.create(user=self.b, room=self.room, content='à faire suivre')
+
+    def test_le_texte_est_recopie_dans_l_autre_conversation(self):
+        r = self.client_of(self.a).post('/chat/forward/', {'msg_id': self.msg.pk, 'to': self.c.pk})
+        self.assertEqual(r.status_code, 200)
+        copy = RoomChatMessage.objects.get(pk=r.json()['msg_id'])
+        self.assertEqual((copy.user, copy.content), (self.a, 'à faire suivre'))
+        self.assertEqual({copy.room.user1, copy.room.user2}, {self.a, self.c})
+
+    def test_on_ne_transfere_pas_le_message_d_une_conversation_des_autres(self):
+        r = self.client_of(self.c).post('/chat/forward/', {'msg_id': self.msg.pk, 'to': self.a.pk})
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(RoomChatMessage.objects.count(), 1)
+
+    def test_rien_vers_une_conversation_secrete(self):
+        PrivateChatRoom.objects.create(user1=self.a, user2=self.c, is_active=True, encrypted=True)
+        r = self.client_of(self.a).post('/chat/forward/', {'msg_id': self.msg.pk, 'to': self.c.pk})
+        self.assertEqual((r.status_code, r.json()['code']), (409, 'SECRET_ROOM'))
+
+
 class PageTests(Base):
     def test_page_et_scripts_dans_les_trois_langues(self):
         """La page se rend, et aucun texte traduit ne casse ses scripts en ligne."""

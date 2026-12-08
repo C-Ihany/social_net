@@ -91,6 +91,13 @@
         hide: "{% url 'post:hide' %}", repost: "{% url 'post:repost' %}"
     };
     {% if request.user.is_authenticated %}window.VZ_CSRF = "{{ csrf_token }}";{% endif %}
+    /* Fuseau horaire de l'appareil → cookie lu par le serveur pour afficher les heures locales */
+    try {
+        var vzTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (vzTz && /^[\w+\-\/]+$/.test(vzTz) && ('; ' + document.cookie + ';').indexOf('; vz_tz=' + vzTz + ';') === -1) {
+            document.cookie = 'vz_tz=' + vzTz + ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+        }
+    } catch (e) {}
     </script>
     <script src="{% static 'js/vz-core.js' %}"></script>
     <script src="{% static 'js/vz-post-card.js' %}" defer></script>

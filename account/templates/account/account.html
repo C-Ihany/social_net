@@ -799,6 +799,12 @@ document.getElementById('profile-tabs').addEventListener('keydown', function(e) 
     try {
         var saved = sessionStorage.getItem('profile_tab_{{ id }}');
         if (saved) { var b = document.querySelector('[data-tab="' + saved + '"]'); if (b) b.click(); }
+        /* Sur téléphone, le profil s'ouvre sur la grille de photos quand il y en a
+           (ce choix automatique n'est pas mémorisé : seul un vrai choix l'est). */
+        else if (window.matchMedia('(max-width: 600px)').matches && document.querySelector('#tab-photos .photo-thumb')) {
+            document.getElementById('tabbtn-photos').click();
+            sessionStorage.removeItem('profile_tab_{{ id }}');
+        }
     } catch(e){}
 })();
 
