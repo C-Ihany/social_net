@@ -14,7 +14,7 @@
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#f4f6f8",
-    "appendUserAgent": "VazimbaApp/1.0 iOS",
+    "appendUserAgent": "VazimbaApp/1.1 iOS",
     "allowsLinkPreview": false,
     "scrollEnabled": true,
     "preferredContentMode": "mobile"

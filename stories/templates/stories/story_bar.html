@@ -921,6 +921,7 @@ function _zvCurrent(){ return (_sv.groups[_sv.curG]||{stories:[]}).stories[_sv.c
 /* Cœur du rail : pose ou retire un « J'adore ». Une autre réaction déjà posée est retirée. */
 window.zvLike = function(){
   var story = _zvCurrent(); if(!story) return;
+  if(window.vzHaptic) vzHaptic('light');
   zvReact(story.my_reaction || '❤️');
 };
 /* Bulle du rail : sur ma story, la liste des réponses ; sinon, le champ pour écrire à l'auteur */
@@ -942,9 +943,7 @@ window.zvShareCurrent = function(){
 /* Enregistrer le média de MA story sur l'appareil */
 window.zvSaveCurrent = function(){
   var story = _zvCurrent(); if(!story || !story.media_url) return;
-  var a = document.createElement('a');
-  a.href = story.media_url; a.download = 'vazimba-story-' + story.id; a.target = '_blank'; a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove();
+  vzSaveMedia(story.media_url, 'vazimba-story-' + story.id);
 };
 
 window.zvReact = function(emoji){

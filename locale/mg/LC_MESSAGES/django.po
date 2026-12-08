@@ -6441,3 +6441,6 @@ msgstr "Tsy azo alefa amin'olon-kafa ny hafatra avy amin'ny resaka miafina."
 
 msgid "Aucune autre conversation pour le moment."
 msgstr "Mbola tsy misy resaka hafa."
+
+msgid "Enregistrement en cours…"
+msgstr "Eo am-pitahirizana…"

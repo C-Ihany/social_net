@@ -6356,3 +6356,6 @@ msgstr "Messages from a secret conversation cannot be forwarded."
 
 msgid "Aucune autre conversation pour le moment."
 msgstr "No other conversation yet."
+
+msgid "Enregistrement en cours…"
+msgstr "Saving…"

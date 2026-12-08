@@ -17,12 +17,7 @@
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
     "backgroundColor": "#f4f6f8",
-    "overrideUserAgent": "VazimbaApp/1.1 Android"
-  },
-  "ios": {
-    "contentInset": "automatic",
-    "backgroundColor": "#f4f6f8",
-    "overrideUserAgent": "VazimbaApp/1.1 iOS"
+    "appendUserAgent": "VazimbaApp/1.5 Android"
   },
   "plugins": {
     "SplashScreen": {

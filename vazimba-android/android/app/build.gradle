@@ -17,8 +17,8 @@ android {
         applicationId "com.vazimba.io"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5        // ← incrémenter à chaque upload Play Store
-        versionName "1.4"    // ← version affichée aux utilisateurs
+        versionCode 6        // ← incrémenter à chaque upload Play Store
+        versionName "1.5"    // ← version affichée aux utilisateurs
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'

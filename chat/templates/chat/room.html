@@ -1761,7 +1761,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             sx = e.touches[0].clientX; sy = e.touches[0].clientY;
             timer = setTimeout(function(){
                 timer = null; pressed = true;
-                if(navigator.vibrate){ try { navigator.vibrate(12); } catch(err){} }
+                vzHaptic('medium');
                 openMessageMenu(row);
             }, 480);
         }, { passive: true });

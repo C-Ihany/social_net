@@ -59,8 +59,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https"
-                    android:host="socialnet-production-06b9.up.railway.app" />
+                <data android:scheme="https" />
+                <data android:host="www.vazimba.io" />
+                <data android:host="vazimba.io" />
             </intent-filter>
 
         </activity>

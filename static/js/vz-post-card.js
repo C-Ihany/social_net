@@ -349,6 +349,7 @@
     if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
         var tapItem = null, tapTimer = null;
         var heartBurst = function (item) {
+            if (window.vzHaptic) window.vzHaptic('light');
             var h = document.createElement('span');
             h.className = 'material-icons pc-heart-burst';
             h.setAttribute('aria-hidden', 'true');

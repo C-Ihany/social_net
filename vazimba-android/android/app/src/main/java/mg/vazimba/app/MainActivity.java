@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         /* Enregistrer le plugin audio AVANT super.onCreate() */
         registerPlugin(VzbAudioPlugin.class);
+        registerPlugin(VzbFilesPlugin.class);
         super.onCreate(savedInstanceState);
 
         /* Lecture des fichiers choisis (galerie / caméra) par la page :
@@ -23,17 +24,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /**
-     * Intercepte le bouton Retour Android.
-     * - Si le WebView a un historique → revenir en arrière (navigation normale)
-     * - Sinon → comportement par défaut = fermer l'activité (quitter l'app)
-     */
-    @Override
-    public void onBackPressed() {
-        if (this.bridge != null && this.bridge.getWebView().canGoBack()) {
-            this.bridge.getWebView().goBack();
-        } else {
-            super.onBackPressed();
-        }
-    }
+    /* Bouton Retour : géré par le module App de Capacitor. La page (templates/base.html,
+       écouteur « backButton ») ferme d'abord le calque ouvert, puis revient en arrière,
+       puis propose de quitter ; sans écouteur, Capacitor revient simplement en arrière. */
 }

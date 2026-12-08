@@ -65,13 +65,13 @@
          de façon synchrone : les scripts des pages s'appuient dessus. -->
     <script>
     {% trans "Annuler" as vzc_cancel %}{% trans "Confirmer" as vzc_confirm %}{% trans "Fermer" as vzc_close %}{% trans "Êtes-vous sûr ?" as vzc_title %}
-    {% trans "à l'instant" as vzc_now %}{% trans "Lien copié" as vzc_copied %}{% trans "Copier le lien" as vzc_copy %}{% trans "Partager" as vzc_share %}
+    {% trans "à l'instant" as vzc_now %}{% trans "Lien copié" as vzc_copied %}{% trans "Copier le lien" as vzc_copy %}{% trans "Partager" as vzc_share %}{% trans "Enregistrement en cours…" as vzc_saving %}
     window.VZ_I18N = {
         postDeleted: "{% trans 'Post supprimé'|escapejs %}",
         cancel: "{{ vzc_cancel|escapejs }}", confirm: "{{ vzc_confirm|escapejs }}",
         close: "{{ vzc_close|escapejs }}", confirmTitle: "{{ vzc_title|escapejs }}",
         justNow: "{{ vzc_now|escapejs }}", copied: "{{ vzc_copied|escapejs }}",
-        copyLink: "{{ vzc_copy|escapejs }}", share: "{{ vzc_share|escapejs }}",
+        copyLink: "{{ vzc_copy|escapejs }}", share: "{{ vzc_share|escapejs }}", saving: "{{ vzc_saving|escapejs }}",
         lang: "{{ HTML_LANG|default:'fr'|escapejs }}",
         postSave: "{% trans 'Sauvegarder'|escapejs %}", postUnsave: "{% trans 'Retirer des sauvegardes'|escapejs %}",
         postSaved: "{% trans 'Post sauvegardé'|escapejs %}", postUnsaved: "{% trans 'Retiré des sauvegardes'|escapejs %}",

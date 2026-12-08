@@ -303,6 +303,27 @@
     setInterval(_refreshTimes, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) _refreshTimes(); });
 
+    /* ── Application installée : modules natifs (Capacitor) ─────────── */
+    function _plugin(name) {
+        var cap = window.Capacitor;
+        if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+        if (typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable(name)) return null;
+        return (cap.Plugins && cap.Plugins[name]) || null;
+    }
+    /* Petit retour tactile : 'light' (appui), 'medium' (menu, appui long), 'success'.
+       Dans l'application : moteur haptique du téléphone ; ailleurs : vibration si elle existe. */
+    window.vzHaptic = function (kind) {
+        try {
+            var h = _plugin('Haptics');
+            if (h) {
+                if (kind === 'success') h.notification({ type: 'SUCCESS' });
+                else h.impact({ style: kind === 'medium' ? 'MEDIUM' : 'LIGHT' });
+                return;
+            }
+            if (navigator.vibrate) navigator.vibrate(kind === 'medium' ? 14 : 8);
+        } catch (e) {}
+    };
+
     /* ── Presse-papiers et partage ───────────────────────────────────── */
     window.vzCopy = function (text, msg) {
         function ok() { window.vzToast(msg || t('copied', 'Lien copié'), 'success'); return true; }
@@ -326,6 +347,16 @@
         data = data || {};
         var url = data.url || location.href;
         try { url = new URL(url, location.href).href; } catch (e) {}
+        /* Application Android : la WebView n'a pas navigator.share → feuille de partage du système */
+        var nativeShare = _plugin('Share');
+        if (!navigator.share && nativeShare) {
+            return nativeShare.share({ title: data.title || document.title, text: data.text || '', url: url })
+                .then(function () { return true; })
+                .catch(function (err) {
+                    if (err && /cancel/i.test(String(err.message || err))) return false;
+                    return window.vzCopy(url);
+                });
+        }
         if (navigator.share) {
             return navigator.share({ title: data.title || document.title, text: data.text || '', url: url })
                 .then(function () { return true; })
@@ -336,6 +367,39 @@
         }
         if (window.ZootShare && window.ZootShare.open) { window.ZootShare.open(url, data.title || ''); return Promise.resolve(true); }
         return window.vzCopy(url);
+    };
+
+    /* ── Enregistrer une photo ou une vidéo sur l'appareil ──────────────
+       Navigateur : téléchargement classique. Application Android : gestionnaire de
+       téléchargements du téléphone (module VzbFiles). Application iPhone : feuille
+       du système (« Enregistrer l'image »), à défaut partage du lien. */
+    window.vzSaveMedia = function (url, name) {
+        try { url = new URL(url, location.href).href; } catch (e) {}
+        name = name || 'vazimba';
+        var files = _plugin('VzbFiles');
+        if (files) {
+            return files.download({ url: url, name: name })
+                .then(function () { window.vzToast(t('saving', 'Enregistrement en cours…'), 'success'); return true; })
+                .catch(function () { return window.vzShare({ url: url }); });
+        }
+        if (window.vzInApp && /VazimbaApp/i.test(navigator.userAgent || '') && navigator.share && window.File) {
+            return fetch(url, { mode: 'cors' })
+                .then(function (r) { if (!r.ok) throw new Error('http'); return r.blob(); })
+                .then(function (blob) {
+                    var ext = (blob.type.split('/')[1] || 'jpg').split(';')[0].replace('jpeg', 'jpg').replace('quicktime', 'mov');
+                    var file = new File([blob], name + '.' + ext, { type: blob.type });
+                    if (!navigator.canShare || !navigator.canShare({ files: [file] })) throw new Error('files');
+                    return navigator.share({ files: [file] }).then(function () { return true; });
+                })
+                .catch(function (err) {
+                    if (err && err.name === 'AbortError') return false;
+                    return window.vzShare({ url: url });
+                });
+        }
+        var a = document.createElement('a');
+        a.href = url; a.download = name; a.target = '_blank'; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        return Promise.resolve(true);
     };
 
     /* ── Menu d'actions contextuel ───────────────────────────────────── */
@@ -573,6 +637,7 @@
         pulling = false;
         if (dist >= THRESHOLD) {
             busy = true;
+            window.vzHaptic('light');
             var i = indicator();
             i.classList.add('is-loading');
             i.style.transition = 'transform .15s'; i.style.transform = 'translate(-50%,' + (THRESHOLD - 48) + 'px)'; i.style.opacity = '1';
