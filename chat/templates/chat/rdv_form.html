@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Rendez-vous" %} — Vazimba{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/chat-rdv.css' %}">
+<div class="rdv-wrap">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <a class="vz-back" href="{% if meetup %}{{ meetup.get_absolute_url }}{% else %}{% url 'chat:private-chat-room' %}?user_id={{ friend.id }}{% endif %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Retour" %}</a>
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">event</span>{% if meetup %}{% trans "Modifier le rendez-vous" %}{% else %}{% trans "Proposer un rendez-vous" %}{% endif %}</h1>
+            <p class="vz-page-sub">{% blocktrans with name=friend.username %}Avec {{ name }}{% endblocktrans %}</p>
+        </div>
+    </div>
+
+    <form method="post" id="rdv-form" class="vz-card rdv-card" novalidate>
+        {% csrf_token %}
+        {% if meetup %}<input type="hidden" name="id" value="{{ meetup.pk }}">{% else %}<input type="hidden" name="user_id" value="{{ friend.id }}">{% endif %}
+        <input type="hidden" name="lat" id="rdv-lat" value="{% if meetup %}{{ meetup.lat|stringformat:'f' }}{% endif %}">
+        <input type="hidden" name="lng" id="rdv-lng" value="{% if meetup %}{{ meetup.lng|stringformat:'f' }}{% endif %}">
+        <input type="hidden" name="when" id="rdv-when" value="{% if meetup %}{{ meetup.when|date:'c' }}{% endif %}">
+
+        <p class="rdv-error" id="rdv-error" role="alert"{% if not error %} hidden{% endif %}>{{ error }}</p>
+
+        <div class="vz-field">
+            <label for="rdv-place">{% trans "Lieu du rendez-vous" %}</label>
+            <input type="text" id="rdv-place" name="place" maxlength="120" required value="{{ meetup.place|default:'' }}" placeholder="{% trans 'Ex : Café de la Gare, entrée principale' %}">
+        </div>
+
+        <div id="rdv-map" class="rdv-map" data-vz-no-ptr></div>
+        <div class="rdv-map-tools">
+            <p class="rdv-hint">{% trans "Touchez la carte pour placer le lieu exact." %}</p>
+            <button type="button" class="vz-btn vz-btn--secondary vz-btn--sm" id="rdv-locate">
+                <span class="material-icons" aria-hidden="true">my_location</span>{% trans "Ma position" %}
+            </button>
+        </div>
+
+        <div class="rdv-row2">
+            <div class="vz-field">
+                <label for="rdv-date">{% trans "Date" %}</label>
+                <input type="date" id="rdv-date" required>
+            </div>
+            <div class="vz-field">
+                <label for="rdv-time">{% trans "Heure" %}</label>
+                <input type="time" id="rdv-time" required>
+            </div>
+        </div>
+        <p class="rdv-hint">{% trans "L'heure est celle de votre téléphone ; chacun la verra dans son propre fuseau horaire." %}</p>
+
+        <div class="rdv-actions">
+            <button type="submit" class="vz-btn vz-btn--primary">
+                <span class="material-icons" aria-hidden="true">send</span>{% if meetup %}{% trans "Envoyer la modification" %}{% else %}{% trans "Proposer" %}{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% trans "Donnez un nom au lieu du rendez-vous." as t_place %}
+{% trans "Touchez la carte pour placer le lieu du rendez-vous." as t_point %}
+{% trans "Choisissez une date et une heure à venir." as t_when %}
+{% trans "Position indisponible. Vérifiez l'autorisation de localisation." as t_geo %}
+<script>
+(function(){
+    var T = { place: "{{ t_place|escapejs }}", point: "{{ t_point|escapejs }}", when: "{{ t_when|escapejs }}", geo: "{{ t_geo|escapejs }}" };
+    var latEl = document.getElementById('rdv-lat'), lngEl = document.getElementById('rdv-lng');
+    var whenEl = document.getElementById('rdv-when'), dateEl = document.getElementById('rdv-date'), timeEl = document.getElementById('rdv-time');
+    var errEl = document.getElementById('rdv-error');
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function localDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+    /* Date et heure : valeurs locales du téléphone, envoyées au serveur en temps universel */
+    var now = new Date();
+    dateEl.min = localDate(now);
+    var start = whenEl.value ? new Date(whenEl.value) : new Date(now.getTime() + 3600000);
+    if (!whenEl.value) start.setMinutes(Math.ceil(start.getMinutes() / 15) * 15, 0, 0);
+    dateEl.value = localDate(start); timeEl.value = pad(start.getHours()) + ':' + pad(start.getMinutes());
+
+    var map = null, marker = null;
+    function setPoint(ll, zoom){
+        if (!map) return;
+        if (marker) marker.setLatLng(ll);
+        else marker = L.marker(ll, { draggable: true }).addTo(map).on('dragend', function(e){ setPoint(e.target.getLatLng()); });
+        latEl.value = ll.lat.toFixed(6); lngEl.value = ll.lng.toFixed(6);
+        if (zoom) map.setView(ll, zoom);
+    }
+    function locate(silent){
+        if (!navigator.geolocation) { if (!silent) vzToast(T.geo, 'error'); return; }
+        navigator.geolocation.getCurrentPosition(function(p){
+            var ll = L.latLng(p.coords.latitude, p.coords.longitude);
+            if (silent) map.setView(ll, 15); else setPoint(ll, 16);
+        }, function(){ if (!silent) vzToast(T.geo, 'error'); }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+    if (window.L) {
+        var has = latEl.value && lngEl.value;
+        map = L.map('rdv-map').setView(has ? [parseFloat(latEl.value), parseFloat(lngEl.value)] : [20, 10], has ? 16 : 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+        map.on('click', function(e){ setPoint(e.latlng); });
+        if (has) setPoint(L.latLng(parseFloat(latEl.value), parseFloat(lngEl.value)));
+        else locate(true);          // centre la carte près de soi, sans placer le lieu
+    }
+    document.getElementById('rdv-locate').addEventListener('click', function(){ locate(false); });
+
+    document.getElementById('rdv-form').addEventListener('submit', function(e){
+        var msg = '';
+        var when = (dateEl.value && timeEl.value) ? new Date(dateEl.value + 'T' + timeEl.value) : null;
+        if (!document.getElementById('rdv-place').value.trim()) msg = T.place;
+        else if (!latEl.value || !lngEl.value) msg = T.point;
+        else if (!when || isNaN(when.getTime()) || when.getTime() < Date.now() - 60000) msg = T.when;
+        if (msg) { e.preventDefault(); errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: 'center' }); return; }
+        whenEl.value = when.toISOString();
+    });
+})();
+</script>
+{% endblock %}

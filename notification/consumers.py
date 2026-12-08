@@ -1,4 +1,5 @@
 from django.conf import settings
+from notification.utils import extra_general_cts
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.core.paginator import Paginator
 from django.core.serializers import serialize
@@ -473,7 +474,7 @@ def get_general_notifications(user, page_number):
 		friend_list_ct = ContentType.objects.get_for_model(FriendList)
 		post_ct = ContentType.objects.get_for_model(PostModel)
 		live_ct = ContentType.objects.get_for_model(LiveRoom)
-		notifications = Notification.objects.filter(target=user, content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct]).order_by('-timestamp')
+		notifications = Notification.objects.filter(target=user, content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct, *extra_general_cts()]).order_by('-timestamp')
 		p = Paginator(notifications, DEFAULT_NOTIFICATION_PAGE_SIZE)
 
 		payload = {}
@@ -567,7 +568,7 @@ def refresh_general_notifications(user, oldest_timestamp, newest_timestamp):
 		friend_list_ct = ContentType.objects.get_for_model(FriendList)
 		post_ct = ContentType.objects.get_for_model(PostModel)
 		live_ct = ContentType.objects.get_for_model(LiveRoom)
-		notifications = Notification.objects.filter(target=user, content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct], timestamp__gte=oldest_ts, timestamp__lte=newest_ts).order_by('-timestamp')
+		notifications = Notification.objects.filter(target=user, content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct, *extra_general_cts()], timestamp__gte=oldest_ts, timestamp__lte=newest_ts).order_by('-timestamp')
 
 		s = LazyNotificationEncoder()
 		payload['notifications'] = s.serialize(notifications)
@@ -594,7 +595,7 @@ def get_new_general_notifications(user, newest_timestamp):
 		friend_list_ct = ContentType.objects.get_for_model(FriendList)
 		post_ct = ContentType.objects.get_for_model(PostModel)
 		live_ct = ContentType.objects.get_for_model(LiveRoom)
-		notifications = Notification.objects.filter(target=user, content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct], timestamp__gt=timestamp, read=False).order_by('-timestamp')
+		notifications = Notification.objects.filter(target=user, content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct, *extra_general_cts()], timestamp__gt=timestamp, read=False).order_by('-timestamp')
 		s = LazyNotificationEncoder()
 		payload['notifications'] = s.serialize(notifications)
 	else:
@@ -617,7 +618,7 @@ def get_unread_general_notification_count(user):
 		# Un seul COUNT SQL au lieu d'une boucle Python sur tous les objets
 		unread_count = Notification.objects.filter(
 			target=user,
-			content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct],
+			content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct, *extra_general_cts()],
 			read=False,
 		).count()
 		payload['count'] = unread_count

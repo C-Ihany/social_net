@@ -6359,3 +6359,178 @@ msgstr "No other conversation yet."
 
 msgid "Enregistrement en cours…"
 msgstr "Saving…"
+
+# ── Rendez-vous (chat) ──
+msgid "Mes rendez-vous"
+msgstr "My meetups"
+
+msgid "À confirmer"
+msgstr "To confirm"
+
+msgid "Accepté"
+msgstr "Accepted"
+
+msgid "Aucun rendez-vous à venir"
+msgstr "No upcoming meetup"
+
+msgid "Ouvrez une conversation, puis le menu ⋯ : « Proposer un rendez-vous »."
+msgstr "Open a conversation, then the ⋯ menu: “Suggest a meetup”."
+
+msgid "Passés"
+msgstr "Past"
+
+msgid "Rendez-vous"
+msgstr "Meetup"
+
+msgid "Modifier le rendez-vous"
+msgstr "Edit the meetup"
+
+msgid "Proposer un rendez-vous"
+msgstr "Suggest a meetup"
+
+msgid "Lieu du rendez-vous"
+msgstr "Meeting place"
+
+msgid "Touchez la carte pour placer le lieu exact."
+msgstr "Tap the map to set the exact place."
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Heure"
+msgstr "Time"
+
+msgid "L'heure est celle de votre téléphone ; chacun la verra dans son propre fuseau horaire."
+msgstr "The time is your phone's time; each of you will see it in your own time zone."
+
+msgid "Envoyer la modification"
+msgstr "Send the change"
+
+msgid "Proposer"
+msgstr "Suggest"
+
+msgid "Donnez un nom au lieu du rendez-vous."
+msgstr "Give the meeting place a name."
+
+msgid "Touchez la carte pour placer le lieu du rendez-vous."
+msgstr "Tap the map to set the meeting place."
+
+msgid "Choisissez une date et une heure à venir."
+msgstr "Choose a date and time in the future."
+
+msgid "Position indisponible. Vérifiez l'autorisation de localisation."
+msgstr "Location unavailable. Check the location permission."
+
+msgid "Ex : Café de la Gare, entrée principale"
+msgstr "E.g. Station Café, main entrance"
+
+msgid "Avec %(name)s"
+msgstr "With %(name)s"
+
+msgid "Conversation"
+msgstr "Conversation"
+
+msgid "Annulé"
+msgstr "Cancelled"
+
+msgid "Proposer autre chose"
+msgstr "Suggest something else"
+
+msgid "Modifier le lieu ou l'heure"
+msgstr "Change the place or time"
+
+msgid "Annuler le rendez-vous"
+msgstr "Cancel the meetup"
+
+msgid "J'y vais : partager ma position"
+msgstr "On my way: share my location"
+
+msgid "Moi"
+msgstr "Me"
+
+msgid "Accepter ce rendez-vous ?"
+msgstr "Accept this meetup?"
+
+msgid "Refuser ce rendez-vous ?"
+msgstr "Decline this meetup?"
+
+msgid "Annuler ce rendez-vous ?"
+msgstr "Cancel this meetup?"
+
+msgid "Arrêter le partage"
+msgstr "Stop sharing"
+
+msgid "Le partage de position s'ouvre 3 heures avant le rendez-vous."
+msgstr "Location sharing opens 3 hours before the meetup."
+
+msgid "Gardez cette page ouverte pendant le trajet : votre position n'est envoyée que lorsqu'elle est à l'écran. Distances à vol d'oiseau."
+msgstr "Keep this page open on the way: your location is only sent while it is on screen. Distances are straight-line."
+
+msgid "Votre position n'est visible que par cette personne, seulement pendant le trajet."
+msgstr "Your location is visible to this person only, and only during the trip."
+
+msgid "arrivé"
+msgstr "arrived"
+
+msgid "position non partagée"
+msgstr "location not shared"
+
+msgid "en route"
+msgstr "on the way"
+
+msgid "il y a %s min"
+msgstr "%s min ago"
+
+msgid "%(name)s attend votre réponse"
+msgstr "%(name)s is waiting for your answer"
+
+msgid "En attente de la réponse de %(name)s"
+msgstr "Waiting for %(name)s to answer"
+
+msgid "Vazimba — Rendez-vous"
+msgstr "Vazimba — Meetup"
+
+msgid "Voir le rendez-vous"
+msgstr "View the meetup"
+
+msgid "%(name)s vous propose un rendez-vous : %(place)s."
+msgstr "%(name)s suggests a meetup: %(place)s."
+
+msgid "Rendez-vous proposé : %(place)s."
+msgstr "Meetup suggested: %(place)s."
+
+msgid "%(name)s a modifié le rendez-vous : %(place)s."
+msgstr "%(name)s changed the meetup: %(place)s."
+
+msgid "Rendez-vous modifié : %(place)s."
+msgstr "Meetup changed: %(place)s."
+
+msgid "%(name)s a accepté le rendez-vous : %(place)s."
+msgstr "%(name)s accepted the meetup: %(place)s."
+
+msgid "%(name)s a refusé le rendez-vous : %(place)s."
+msgstr "%(name)s declined the meetup: %(place)s."
+
+msgid "Rendez-vous accepté : %(place)s."
+msgstr "Meetup accepted: %(place)s."
+
+msgid "Rendez-vous refusé : %(place)s."
+msgstr "Meetup declined: %(place)s."
+
+msgid "%(name)s a annulé le rendez-vous : %(place)s."
+msgstr "%(name)s cancelled the meetup: %(place)s."
+
+msgid "Rendez-vous annulé : %(place)s."
+msgstr "Meetup cancelled: %(place)s."
+
+msgid "%(name)s est en route vers %(place)s."
+msgstr "%(name)s is on the way to %(place)s."
+
+msgid "%(name)s est à moins de 1 km de %(place)s."
+msgstr "%(name)s is less than 1 km from %(place)s."
+
+msgid "%(name)s est à moins de 200 m de %(place)s."
+msgstr "%(name)s is less than 200 m from %(place)s."
+
+msgid "%(name)s est arrivé au rendez-vous : %(place)s."
+msgstr "%(name)s has arrived at the meetup: %(place)s."

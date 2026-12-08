@@ -334,3 +334,80 @@ def peer_read_at(room, user):
 	"""Jusqu'à quand l'AUTRE personne de la conversation a lu (None : jamais)."""
 	return (UnreadChatRoomMessages.objects.filter(room=room).exclude(user_id=user.id)
 		.values_list('last_read_at', flat=True).first())
+
+
+# ── Rendez-vous entre deux personnes d'une conversation ──────────────────────
+class Meetup(models.Model):
+	"""Un lieu et une heure convenus dans une conversation privée. L'un propose, l'autre
+	accepte (ou propose autre chose). Une fois accepté, chacun peut partager sa position
+	le temps du trajet : l'autre voit la distance qui reste et reçoit les étapes."""
+	PROPOSED, ACCEPTED, DECLINED, CANCELLED = 'proposed', 'accepted', 'declined', 'cancelled'
+	STATUS_CHOICES = [(PROPOSED, 'Proposé'), (ACCEPTED, 'Accepté'), (DECLINED, 'Refusé'), (CANCELLED, 'Annulé')]
+	# Le partage de position n'est possible qu'autour de l'heure convenue.
+	WINDOW_BEFORE = timezone.timedelta(hours=3)
+	WINDOW_AFTER = timezone.timedelta(hours=3)
+
+	room        = models.ForeignKey(PrivateChatRoom, on_delete=models.CASCADE, related_name='meetups')
+	creator     = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='meetups_created')
+	# La dernière personne à avoir proposé (ou modifié) : c'est à l'autre d'accepter.
+	proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='meetups_proposed')
+	place       = models.CharField(max_length=120)
+	lat         = models.FloatField()
+	lng         = models.FloatField()
+	when        = models.DateTimeField(db_index=True)
+	status      = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PROPOSED)
+	created_at  = models.DateTimeField(auto_now_add=True)
+	updated_at  = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ['when']
+
+	def __str__(self):
+		return f'{self.place} — {self.when:%Y-%m-%d %H:%M} ({self.status})'
+
+	def get_absolute_url(self):
+		return reverse('chat:rdv-detail', args=[self.pk])
+
+	@property
+	def get_cname(self):
+		return 'Meetup'      # (type de notification : voir notification/utils.py)
+
+	def has_member(self, user):
+		return user.pk in (self.room.user1_id, self.room.user2_id)
+
+	def other(self, user):
+		return self.room.user2 if self.room.user1_id == user.pk else self.room.user1
+
+	@property
+	def is_live(self):
+		"""Accepté, et dans la fenêtre où les positions peuvent être partagées."""
+		now = timezone.now()
+		return self.status == self.ACCEPTED and self.when - self.WINDOW_BEFORE <= now <= self.when + self.WINDOW_AFTER
+
+	@property
+	def is_past(self):
+		return timezone.now() > self.when + self.WINDOW_AFTER
+
+
+class MeetupPosition(models.Model):
+	"""Où en est une des deux personnes sur le chemin du rendez-vous. La position n'est
+	gardée que pendant le partage : elle est effacée à l'arrêt, à l'arrivée et à la fin."""
+	NONE, STARTED, NEAR, CLOSE, ARRIVED = 0, 1, 2, 3, 4
+	NEAR_M, CLOSE_M, ARRIVED_M = 1000, 200, 50
+
+	meetup     = models.ForeignKey(Meetup, on_delete=models.CASCADE, related_name='positions')
+	user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+	lat        = models.FloatField(null=True, blank=True)
+	lng        = models.FloatField(null=True, blank=True)
+	distance_m = models.PositiveIntegerField(null=True, blank=True)
+	sharing    = models.BooleanField(default=False)
+	milestone  = models.PositiveSmallIntegerField(default=NONE)
+	arrived_at = models.DateTimeField(null=True, blank=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		constraints = [models.UniqueConstraint(fields=['meetup', 'user'], name='meetup_position_unique')]
+
+	def clear(self):
+		self.lat = self.lng = None
+		self.sharing = False

@@ -1,4 +1,5 @@
 import json
+from notification.utils import extra_general_cts
 from django.conf import settings
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
@@ -107,7 +108,7 @@ def _badge_counts(user):
     live_ct = ContentType.objects.get_for_model(LiveRoom)
     # FIX: inclure post_ct (likes + commentaires + reposts) et live_ct dans le compteur badge
     general_count = Notification.objects.filter(
-        target=user, content_type__in=[fr_ct, fl_ct, post_ct, live_ct], read=False,
+        target=user, content_type__in=[fr_ct, fl_ct, post_ct, live_ct, *extra_general_cts()], read=False,
     ).count()
 
     chat_count = Notification.objects.filter(
@@ -144,7 +145,7 @@ def notification_journal(request):
 
     notifications = (
         Notification.objects
-        .filter(target=request.user, content_type__in=[fr_ct, fl_ct, post_ct, live_ct])
+        .filter(target=request.user, content_type__in=[fr_ct, fl_ct, post_ct, live_ct, *extra_general_cts()])
         .select_related('from_user', 'content_type')
         # (l'icône de la carte se déduit du type de contenu : plus de requête
         #  par notification pour charger l'objet lié)

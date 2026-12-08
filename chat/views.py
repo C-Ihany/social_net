@@ -410,6 +410,38 @@ def _broadcast_file(request, room, msg, file_name):
     })
 
 
+def post_text(user, room, text):
+    """Écrit un message texte (en clair) de `user` dans `room` et l'annonce aux deux
+    personnes : bulle en direct si la conversation est ouverte, compteur de non-lus sinon."""
+    from chat.e2ee_check import ms
+    other = room.user2 if room.user1_id == user.id else room.user1
+    msg = RoomChatMessage.objects.create(user=user, room=room, content=text)
+    if not room.is_active:
+        room.is_active = True
+        room.save(update_fields=['is_active'])
+    try:
+        layer = get_channel_layer()
+        image = user.profile_image.url if user.profile_image else ""
+        if not room.connected_users.filter(pk=other.pk).exists():
+            unread, _ = UnreadChatRoomMessages.objects.get_or_create(room=room, user=other)
+            unread.count += 1
+            unread.most_recent_message = text[:500]
+            unread.save(update_fields=['count', 'most_recent_message'])
+            async_to_sync(layer.group_send)(f"user_{other.id}", {
+                "type": "chat.unread_notif", "msg_type": MSG_TYPE_UNREAD_NOTIF,
+                "from_user_id": user.id, "count": unread.count, "from_username": user.username,
+                "from_image": image, "preview": text[:60],
+            })
+        async_to_sync(layer.group_send)(room.group_name, {
+            "type": "chat.message", "profile_image": image,
+            "username": user.username, "user_id": user.id,
+            "message": text, "msg_id": msg.id, "encrypted": False, "ts": ms(msg.timestamp),
+        })
+    except Exception:
+        logger.exception('post_text : diffusion')
+    return msg
+
+
 # ── Transférer un message vers une autre conversation ───────────────────────
 @login_required(login_url="login")
 @require_POST
@@ -464,28 +496,7 @@ def forward_message(request):
         resp = _broadcast_file(request, room, msg, file_name)
         return JsonResponse({'ok': True, 'chatroom_id': room.id, 'msg_id': msg.id}) if resp.status_code == 200 else resp
 
-    msg = RoomChatMessage.objects.create(user=user, room=room, content=src.content)
-    try:
-        layer = get_channel_layer()
-        if not room.connected_users.filter(pk=other.pk).exists():
-            unread, _ = UnreadChatRoomMessages.objects.get_or_create(room=room, user=other)
-            unread.count += 1
-            unread.most_recent_message = src.content[:500]
-            unread.save(update_fields=['count', 'most_recent_message'])
-            async_to_sync(layer.group_send)(f"user_{other.id}", {
-                "type": "chat.unread_notif", "msg_type": MSG_TYPE_UNREAD_NOTIF,
-                "from_user_id": user.id, "count": unread.count, "from_username": user.username,
-                "from_image": user.profile_image.url if user.profile_image else "",
-                "preview": src.content[:60],
-            })
-        async_to_sync(layer.group_send)(room.group_name, {
-            "type": "chat.message",
-            "profile_image": user.profile_image.url if user.profile_image else "",
-            "username": user.username, "user_id": user.id,
-            "message": src.content, "msg_id": msg.id, "encrypted": False, "ts": ms(msg.timestamp),
-        })
-    except Exception:
-        logger.exception('forward_message : diffusion')
+    msg = post_text(user, room, src.content)
     return JsonResponse({'ok': True, 'chatroom_id': room.id, 'msg_id': msg.id})
 
 

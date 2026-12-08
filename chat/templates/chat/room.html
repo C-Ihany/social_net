@@ -567,6 +567,8 @@ function uploadAndSendFile(f){
 {% trans "Caméra indisponible — votre vidéo ne sera pas envoyée." as ct_cam_not_sent %}
 {% trans "Pas de réponse." as ct_no_answer %}
 {% trans "Voir le profil" as ct_menu_profile %}
+{% trans "Proposer un rendez-vous" as ct_menu_rdv %}
+{% trans "Mes rendez-vous" as ct_menu_rdvs %}
 {% trans "Activer la conversation secrète" as ct_menu_secret_on %}
 {% trans "Couper la conversation secrète" as ct_menu_secret_off %}
 {% trans "Message chiffré" as ct_enc_msg %}
@@ -702,6 +704,8 @@ window._CT = {
   cam_not_sent:   "{{ ct_cam_not_sent|escapejs }}",
   no_answer:      "{{ ct_no_answer|escapejs }}",
   menu_profile:   "{{ ct_menu_profile|escapejs }}",
+  menu_rdv:       "{{ ct_menu_rdv|escapejs }}",
+  menu_rdvs:      "{{ ct_menu_rdvs|escapejs }}",
   menu_secret_on: "{{ ct_menu_secret_on|escapejs }}",
   menu_secret_off:"{{ ct_menu_secret_off|escapejs }}",
   enc_msg:        "{{ ct_enc_msg|escapejs }}",
@@ -863,6 +867,9 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             vzMenu(moreBtn, [
                 { icon: 'person', label: _ct('menu_profile', 'Voir le profil'),
                   onClick: function(){ if(currentFriendId) selectUser(currentFriendId); } },
+                { icon: 'event', label: _ct('menu_rdv', 'Proposer un rendez-vous'),
+                  onClick: function(){ if(currentFriendId) location.href = "{% url 'chat:rdv-form' %}?user_id=" + encodeURIComponent(currentFriendId); } },
+                { icon: 'event_note', label: _ct('menu_rdvs', 'Mes rendez-vous'), href: "{% url 'chat:rdv-list' %}" },
                 window.VZSecret ? {
                     icon: secretOn ? 'lock_open' : 'lock', danger: secretOn,
                     label: secretOn ? _ct('menu_secret_off', 'Couper la conversation secrète')

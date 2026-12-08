@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ meetup.place }} — {% trans "Rendez-vous" %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/chat-rdv.css' %}">
+<div class="rdv-wrap">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <a class="vz-back" href="{{ chat_url }}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Conversation" %}</a>
+        </div>
+        <div class="vz-page-head__actions">
+            <a class="vz-btn vz-btn--ghost vz-btn--sm" href="{% url 'chat:rdv-list' %}"><span class="material-icons" aria-hidden="true">event</span>{% trans "Mes rendez-vous" %}</a>
+        </div>
+    </div>
+
+    <div class="vz-card rdv-card">
+        <div class="rdv-head">
+            <span class="material-icons" aria-hidden="true">place</span>
+            <div>
+                <h1 class="rdv-place">{{ meetup.place }}</h1>
+                <p class="rdv-when">{{ meetup.when|date:"l j F Y" }} · {{ meetup.when|time:"H:i" }}</p>
+                <p class="rdv-with">{% blocktrans with name=friend.username %}Avec {{ name }}{% endblocktrans %}</p>
+            </div>
+        </div>
+        {% if meetup.status == 'accepted' %}
+            <span class="rdv-status rdv-status--accepted"><span class="material-icons" aria-hidden="true">check_circle</span>{% if meetup.is_past %}{% trans "Terminé" %}{% else %}{% trans "Accepté" %}{% endif %}</span>
+        {% elif meetup.status == 'declined' %}
+            <span class="rdv-status rdv-status--declined"><span class="material-icons" aria-hidden="true">cancel</span>{% trans "Refusé" %}</span>
+        {% elif meetup.status == 'cancelled' %}
+            <span class="rdv-status rdv-status--cancelled"><span class="material-icons" aria-hidden="true">event_busy</span>{% trans "Annulé" %}</span>
+        {% elif awaiting_me %}
+            <span class="rdv-status"><span class="material-icons" aria-hidden="true">help_outline</span>{% blocktrans with name=friend.username %}{{ name }} attend votre réponse{% endblocktrans %}</span>
+        {% else %}
+            <span class="rdv-status"><span class="material-icons" aria-hidden="true">hourglass_empty</span>{% blocktrans with name=friend.username %}En attente de la réponse de {{ name }}{% endblocktrans %}</span>
+        {% endif %}
+
+        {% if open %}
+        <div class="rdv-actions">
+            {% if awaiting_me %}
+            <button type="button" class="vz-btn vz-btn--primary" data-rdv-action="accept"><span class="material-icons" aria-hidden="true">check</span>{% trans "Accepter" %}</button>
+            <a class="vz-btn vz-btn--secondary" href="{% url 'chat:rdv-form' %}?id={{ meetup.pk }}"><span class="material-icons" aria-hidden="true">schedule</span>{% trans "Proposer autre chose" %}</a>
+            <button type="button" class="vz-btn vz-btn--danger-soft" data-rdv-action="decline"><span class="material-icons" aria-hidden="true">close</span>{% trans "Refuser" %}</button>
+            {% else %}
+            <a class="vz-btn vz-btn--secondary" href="{% url 'chat:rdv-form' %}?id={{ meetup.pk }}"><span class="material-icons" aria-hidden="true">edit</span>{% trans "Modifier le lieu ou l'heure" %}</a>
+            <button type="button" class="vz-btn vz-btn--danger-soft" data-rdv-action="cancel"><span class="material-icons" aria-hidden="true">event_busy</span>{% trans "Annuler le rendez-vous" %}</button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="rdv-map" class="rdv-map rdv-map--tall" data-vz-no-ptr></div>
+
+    <div class="vz-card rdv-card">
+        <div class="rdv-actions">
+            <a class="vz-btn vz-btn--secondary" id="rdv-route" href="https://www.google.com/maps/dir/?api=1&destination={{ meetup.lat|stringformat:'f' }},{{ meetup.lng|stringformat:'f' }}" target="_blank" rel="noopener">
+                <span class="material-icons" aria-hidden="true">directions</span>{% trans "Itinéraire" %}
+            </a>
+            {% if meetup.status == 'accepted' and not meetup.is_past %}
+            <button type="button" class="vz-btn vz-btn--primary" id="rdv-share" hidden>
+                <span class="material-icons" aria-hidden="true">near_me</span><span id="rdv-share-label">{% trans "J'y vais : partager ma position" %}</span>
+            </button>
+            {% endif %}
+        </div>
+
+        {% if meetup.status == 'accepted' and not meetup.is_past %}
+        <div class="rdv-live" id="rdv-live" hidden>
+            <div class="rdv-side">
+                <div class="rdv-side-name"><span class="rdv-dot" aria-hidden="true"></span>{% trans "Moi" %}</div>
+                <div class="rdv-side-dist" id="rdv-me-dist">—</div>
+                <div class="rdv-side-sub" id="rdv-me-sub"></div>
+            </div>
+            <div class="rdv-side">
+                <div class="rdv-side-name"><span class="rdv-dot rdv-dot--other" aria-hidden="true"></span>{{ friend.username }}</div>
+                <div class="rdv-side-dist" id="rdv-other-dist">—</div>
+                <div class="rdv-side-sub" id="rdv-other-sub"></div>
+            </div>
+        </div>
+        <p class="rdv-note" id="rdv-note"></p>
+        {% endif %}
+    </div>
+</div>
+
+{% trans "Accepter ce rendez-vous ?" as t_q_accept %}{% trans "Refuser ce rendez-vous ?" as t_q_decline %}{% trans "Annuler ce rendez-vous ?" as t_q_cancel %}
+{% trans "Une erreur est survenue. Réessayez." as t_error %}
+{% trans "J'y vais : partager ma position" as t_share %}{% trans "Arrêter le partage" as t_stop %}
+{% trans "Position indisponible. Vérifiez l'autorisation de localisation." as t_geo %}
+{% trans "Le partage de position s'ouvre 3 heures avant le rendez-vous." as t_soon %}
+{% trans "Gardez cette page ouverte pendant le trajet : votre position n'est envoyée que lorsqu'elle est à l'écran. Distances à vol d'oiseau." as t_keep %}
+{% trans "Votre position n'est visible que par cette personne, seulement pendant le trajet." as t_private %}
+{% trans "arrivé" as t_arrived %}{% trans "position non partagée" as t_off %}{% trans "en route" as t_moving %}{% trans "il y a %s min" as t_ago %}
+{% trans "Lieu du rendez-vous" as t_place %}{% trans "Moi" as t_me %}
+<script>
+(function(){
+    var T = { accept: "{{ t_q_accept|escapejs }}", decline: "{{ t_q_decline|escapejs }}", cancel: "{{ t_q_cancel|escapejs }}",
+              error: "{{ t_error|escapejs }}", share: "{{ t_share|escapejs }}", stop: "{{ t_stop|escapejs }}", geo: "{{ t_geo|escapejs }}",
+              soon: "{{ t_soon|escapejs }}", keep: "{{ t_keep|escapejs }}", priv: "{{ t_private|escapejs }}",
+              arrived: "{{ t_arrived|escapejs }}", off: "{{ t_off|escapejs }}", moving: "{{ t_moving|escapejs }}", ago: "{{ t_ago|escapejs }}",
+              place: "{{ t_place|escapejs }}", me: "{{ t_me|escapejs }}", other: "{{ friend.username|escapejs }}" };
+    var PLACE = [{{ meetup.lat|stringformat:'f' }}, {{ meetup.lng|stringformat:'f' }}];
+    var URLS = { respond: "{% url 'chat:rdv-respond' meetup.pk %}", position: "{% url 'chat:rdv-position' meetup.pk %}", state: "{% url 'chat:rdv-state' meetup.pk %}" };
+    var CSRF = "{{ csrf_token }}";
+
+    function post(url, data){
+        var fd = new FormData();
+        Object.keys(data).forEach(function(k){ fd.append(k, data[k]); });
+        return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-CSRFToken': CSRF } })
+            .then(function(r){ return r.json().catch(function(){ return { ok: false }; }); });
+    }
+
+    /* ── Réponse : accepter, refuser, annuler ── */
+    document.querySelectorAll('[data-rdv-action]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var action = btn.getAttribute('data-rdv-action');
+            vzConfirm({ title: T[action], danger: action !== 'accept' }).then(function(yes){
+                if (!yes) return;
+                post(URLS.respond, { action: action }).then(function(d){
+                    if (d.ok) location.reload(); else vzAlert(T.error);
+                }).catch(function(){ vzAlert(T.error); });
+            });
+        });
+    });
+
+    /* ── Itinéraire : Plans sur iPhone / iPad, Google Maps ailleurs ── */
+    var route = document.getElementById('rdv-route');
+    if (/iPhone|iPad|iPod|iOS/i.test(navigator.userAgent || '')) route.href = 'https://maps.apple.com/?daddr=' + PLACE[0] + ',' + PLACE[1] + '&dirflg=d';
+
+    /* ── Carte ── */
+    var map = null, meMark = null, otherMark = null, fitted = false;
+    function token(name, fallback){ return (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fallback; }
+    function dot(color){ return { radius: 9, color: token('--bg-card', 'white'), weight: 3, fillColor: color, fillOpacity: 1 }; }
+    if (window.L) {
+        map = L.map('rdv-map').setView(PLACE, 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+        L.marker(PLACE).addTo(map).bindTooltip(T.place);
+    }
+    function place(mark, side, color, label){
+        if (!map) return mark;
+        if (side && side.lat != null) {
+            var ll = [side.lat, side.lng];
+            if (mark) mark.setLatLng(ll); else mark = L.circleMarker(ll, dot(color)).addTo(map).bindTooltip(label);
+        } else if (mark) { map.removeLayer(mark); mark = null; }
+        return mark;
+    }
+
+    /* ── Trajet partagé ── */
+    var shareBtn = document.getElementById('rdv-share');
+    if (!shareBtn) return;
+    var live = document.getElementById('rdv-live'), note = document.getElementById('rdv-note');
+    var sharing = false, watchId = null, lastSent = 0, wake = null, arrivedSaid = false;
+
+    function fmt(m){ return m == null ? '—' : (m < 1000 ? m + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',') + ' km'); }
+    function paintSide(prefix, side){
+        var dist = document.getElementById('rdv-' + prefix + '-dist'), sub = document.getElementById('rdv-' + prefix + '-sub');
+        if (side.arrived) { dist.textContent = T.arrived; sub.textContent = ''; return; }
+        dist.textContent = fmt(side.sharing ? side.distance : null);
+        if (!side.sharing) sub.textContent = T.off;
+        else sub.textContent = side.age > 90 ? T.ago.replace('%s', Math.round(side.age / 60)) : T.moving;
+    }
+    function paint(s){
+        if (!s || !s.ok) return;
+        if (s.status !== 'accepted') { location.reload(); return; }
+        shareBtn.hidden = !s.live || s.me.arrived;
+        live.hidden = !s.live;
+        note.textContent = !s.live ? T.soon : (sharing ? T.keep : T.priv);
+        if (!s.live) return;
+        paintSide('me', s.me); paintSide('other', s.other);
+        meMark = place(meMark, s.me, token('--accent', 'teal'), T.me);
+        otherMark = place(otherMark, s.other, token('--danger', 'crimson'), T.other);
+        if (map && !fitted && (meMark || otherMark)) {
+            var pts = [PLACE]; if (meMark) pts.push(meMark.getLatLng()); if (otherMark) pts.push(otherMark.getLatLng());
+            map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 16 }); fitted = true;
+        }
+        if (s.me.arrived && sharing) stop(true);
+        if (s.me.arrived && !arrivedSaid) { arrivedSaid = true; if (window.vzHaptic) vzHaptic('success'); }
+    }
+    function setSharing(on){
+        sharing = on;
+        document.getElementById('rdv-share-label').textContent = on ? T.stop : T.share;
+        shareBtn.classList.toggle('vz-btn--primary', !on); shareBtn.classList.toggle('vz-btn--secondary', on);
+        shareBtn.querySelector('.material-icons').textContent = on ? 'location_off' : 'near_me';
+    }
+    function keepAwake(on){
+        try {
+            if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){});
+            else if (!on && wake) { wake.release(); wake = null; }
+        } catch (e) {}
+    }
+    function send(p){
+        var now = Date.now();
+        if (now - lastSent < 5000) return;          // au plus une position toutes les 5 s
+        lastSent = now;
+        post(URLS.position, { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }).then(paint).catch(function(){});
+    }
+    function start(){
+        if (!navigator.geolocation) { vzAlert(T.geo); return; }
+        setSharing(true); keepAwake(true); fitted = false;
+        watchId = navigator.geolocation.watchPosition(send, function(err){
+            if (err && err.code === 1) { stop(false); vzAlert(T.geo); }
+        }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    }
+    function stop(arrived){
+        if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+        setSharing(false); keepAwake(false);
+        if (!arrived) post(URLS.position, { stop: 1 }).then(paint).catch(function(){});
+    }
+    shareBtn.addEventListener('click', function(){ if (sharing) stop(false); else start(); });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden && sharing) keepAwake(true); });
+
+    function poll(){ fetch(URLS.state, { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(paint).catch(function(){}); }
+    poll();
+    setInterval(function(){ if (!document.hidden) poll(); }, 5000);
+})();
+</script>
+{% endblock %}

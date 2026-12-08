@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Mes rendez-vous" %} — Vazimba{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/chat-rdv.css' %}">
+<div class="rdv-wrap">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <a class="vz-back" href="{% url 'chat:private-chat-room' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Messages" %}</a>
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">event</span>{% trans "Mes rendez-vous" %}</h1>
+        </div>
+    </div>
+
+    {% for m in meetups %}
+    <a class="vz-card rdv-item" href="{{ m.get_absolute_url }}">
+        <span class="material-icons" aria-hidden="true">place</span>
+        <span class="rdv-item-main">
+            <span class="rdv-item-title">{{ m.place }}</span>
+            <span class="rdv-item-sub">{{ m.when|date:"D j M" }} · {{ m.when|time:"H:i" }} · {{ m.friend.username }}</span>
+        </span>
+        {% if m.awaiting_me %}<span class="rdv-status">{% trans "À confirmer" %}</span>
+        {% elif m.status == 'proposed' %}<span class="rdv-status">{% trans "En attente" %}</span>
+        {% else %}<span class="rdv-status rdv-status--accepted">{% trans "Accepté" %}</span>{% endif %}
+    </a>
+    {% empty %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">event_available</span>
+        <div class="vz-empty-title">{% trans "Aucun rendez-vous à venir" %}</div>
+        <p>{% trans "Ouvrez une conversation, puis le menu ⋯ : « Proposer un rendez-vous »." %}</p>
+    </div>
+    {% endfor %}
+
+    {% if past %}
+    <h2 class="rdv-section">{% trans "Passés" %}</h2>
+    {% for m in past %}
+    <a class="vz-card rdv-item rdv-item--past" href="{{ m.get_absolute_url }}">
+        <span class="material-icons" aria-hidden="true">history</span>
+        <span class="rdv-item-main">
+            <span class="rdv-item-title">{{ m.place }}</span>
+            <span class="rdv-item-sub">{{ m.when|date:"j M Y" }} · {{ m.when|time:"H:i" }} · {{ m.friend.username }}</span>
+        </span>
+    </a>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

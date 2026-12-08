@@ -6444,3 +6444,178 @@ msgstr "Mbola tsy misy resaka hafa."
 
 msgid "Enregistrement en cours…"
 msgstr "Eo am-pitahirizana…"
+
+# ── Rendez-vous (chat) ──
+msgid "Mes rendez-vous"
+msgstr "Ny fotoako"
+
+msgid "À confirmer"
+msgstr "Mila fanamafisana"
+
+msgid "Accepté"
+msgstr "Nekena"
+
+msgid "Aucun rendez-vous à venir"
+msgstr "Tsy misy fotoana ho avy"
+
+msgid "Ouvrez une conversation, puis le menu ⋯ : « Proposer un rendez-vous »."
+msgstr "Sokafy ny resaka iray, avy eo ny menio ⋯ : « Hanolotra fotoana »."
+
+msgid "Passés"
+msgstr "Efa lasa"
+
+msgid "Rendez-vous"
+msgstr "Fotoana"
+
+msgid "Modifier le rendez-vous"
+msgstr "Hanova ny fotoana"
+
+msgid "Proposer un rendez-vous"
+msgstr "Hanolotra fotoana"
+
+msgid "Lieu du rendez-vous"
+msgstr "Toerana ihaonana"
+
+msgid "Touchez la carte pour placer le lieu exact."
+msgstr "Tsindrio ny sarintany hametrahana ny toerana marina."
+
+msgid "Date"
+msgstr "Daty"
+
+msgid "Heure"
+msgstr "Ora"
+
+msgid "L'heure est celle de votre téléphone ; chacun la verra dans son propre fuseau horaire."
+msgstr "Ny oran'ny findainao no ampiasaina ; samy hahita azy amin'ny ora any aminy ny tsirairay."
+
+msgid "Envoyer la modification"
+msgstr "Alefa ny fanovana"
+
+msgid "Proposer"
+msgstr "Atolotra"
+
+msgid "Donnez un nom au lieu du rendez-vous."
+msgstr "Omeo anarana ny toerana ihaonana."
+
+msgid "Touchez la carte pour placer le lieu du rendez-vous."
+msgstr "Tsindrio ny sarintany hametrahana ny toerana ihaonana."
+
+msgid "Choisissez une date et une heure à venir."
+msgstr "Misafidiana daty sy ora mbola ho avy."
+
+msgid "Position indisponible. Vérifiez l'autorisation de localisation."
+msgstr "Tsy hita ny toerana misy anao. Hamarino ny alalana momba ny toerana."
+
+msgid "Ex : Café de la Gare, entrée principale"
+msgstr "Oh : Café de la Gare, vavahady lehibe"
+
+msgid "Avec %(name)s"
+msgstr "Miaraka amin'i %(name)s"
+
+msgid "Conversation"
+msgstr "Resaka"
+
+msgid "Annulé"
+msgstr "Nofoanana"
+
+msgid "Proposer autre chose"
+msgstr "Hanolotra zavatra hafa"
+
+msgid "Modifier le lieu ou l'heure"
+msgstr "Hanova ny toerana na ny ora"
+
+msgid "Annuler le rendez-vous"
+msgstr "Hanafoana ny fotoana"
+
+msgid "J'y vais : partager ma position"
+msgstr "Handeha aho : zaraina ny toerana misy ahy"
+
+msgid "Moi"
+msgstr "Izaho"
+
+msgid "Accepter ce rendez-vous ?"
+msgstr "Hanaiky ity fotoana ity ve?"
+
+msgid "Refuser ce rendez-vous ?"
+msgstr "Handà ity fotoana ity ve?"
+
+msgid "Annuler ce rendez-vous ?"
+msgstr "Hanafoana ity fotoana ity ve?"
+
+msgid "Arrêter le partage"
+msgstr "Atsahatra ny fizarana"
+
+msgid "Le partage de position s'ouvre 3 heures avant le rendez-vous."
+msgstr "Misokatra 3 ora alohan'ny fotoana ny fizarana toerana."
+
+msgid "Gardez cette page ouverte pendant le trajet : votre position n'est envoyée que lorsqu'elle est à l'écran. Distances à vol d'oiseau."
+msgstr "Avelao hisokatra ity pejy ity mandritra ny dia : rehefa eo amin'ny efijery ihany no alefa ny toerana misy anao. Elanelana mahitsy ireo."
+
+msgid "Votre position n'est visible que par cette personne, seulement pendant le trajet."
+msgstr "Io olona io ihany no mahita ny toerana misy anao, ary mandritra ny dia ihany."
+
+msgid "arrivé"
+msgstr "tonga"
+
+msgid "position non partagée"
+msgstr "tsy zaraina ny toerana"
+
+msgid "en route"
+msgstr "eny an-dalana"
+
+msgid "il y a %s min"
+msgstr "%s min lasa"
+
+msgid "%(name)s attend votre réponse"
+msgstr "Miandry ny valinteninao i %(name)s"
+
+msgid "En attente de la réponse de %(name)s"
+msgstr "Miandry ny valintenin'i %(name)s"
+
+msgid "Vazimba — Rendez-vous"
+msgstr "Vazimba — Fotoana"
+
+msgid "Voir le rendez-vous"
+msgstr "Jereo ny fotoana"
+
+msgid "%(name)s vous propose un rendez-vous : %(place)s."
+msgstr "Manolotra fotoana aminao i %(name)s : %(place)s."
+
+msgid "Rendez-vous proposé : %(place)s."
+msgstr "Fotoana natolotra : %(place)s."
+
+msgid "%(name)s a modifié le rendez-vous : %(place)s."
+msgstr "Nanova ny fotoana i %(name)s : %(place)s."
+
+msgid "Rendez-vous modifié : %(place)s."
+msgstr "Fotoana novaina : %(place)s."
+
+msgid "%(name)s a accepté le rendez-vous : %(place)s."
+msgstr "Nanaiky ny fotoana i %(name)s : %(place)s."
+
+msgid "%(name)s a refusé le rendez-vous : %(place)s."
+msgstr "Nandà ny fotoana i %(name)s : %(place)s."
+
+msgid "Rendez-vous accepté : %(place)s."
+msgstr "Fotoana nekena : %(place)s."
+
+msgid "Rendez-vous refusé : %(place)s."
+msgstr "Fotoana nolavina : %(place)s."
+
+msgid "%(name)s a annulé le rendez-vous : %(place)s."
+msgstr "Nanafoana ny fotoana i %(name)s : %(place)s."
+
+msgid "Rendez-vous annulé : %(place)s."
+msgstr "Fotoana nofoanana : %(place)s."
+
+msgid "%(name)s est en route vers %(place)s."
+msgstr "Eny an-dalana ho any %(place)s i %(name)s."
+
+msgid "%(name)s est à moins de 1 km de %(place)s."
+msgstr "Latsaky ny 1 km miala an'i %(place)s i %(name)s."
+
+msgid "%(name)s est à moins de 200 m de %(place)s."
+msgstr "Latsaky ny 200 m miala an'i %(place)s i %(name)s."
+
+msgid "%(name)s est arrivé au rendez-vous : %(place)s."
+msgstr "Tonga eo amin'ny toerana ihaonana i %(name)s : %(place)s."
