@@ -73,6 +73,7 @@ window.dsPlayVideo = function(overlay) {
     var vid  = wrap ? wrap.querySelector('video') : null;
     if (!vid) return;
     if (!vid.src && vid.dataset.src) { vid.src = vid.dataset.src; vid.load(); }
+    vid.preload = 'auto';
     vid.setAttribute('playsinline', '');
     vid.setAttribute('webkit-playsinline', '');
     vid.muted = false;   /* clic utilisateur = son activé */
@@ -93,12 +94,15 @@ window.dsPlayVideo = function(overlay) {
 
     function _preloadMeta(vid) {
         if (vid.src || !vid.dataset.src) return;
+        vid.muted = true;
         vid.preload = 'metadata';
-        vid.src = vid.dataset.src;   /* navigateur charge métadonnées → affiche 1ère frame */
+        /* « #t=0.001 » : sans cela, iPhone garde un rectangle noir au lieu de la 1re image */
+        vid.src = vid.dataset.src + (vid.dataset.src.indexOf('#') === -1 ? '#t=0.001' : '');
     }
 
     function _play(wrap, vid) {
         _preloadMeta(vid);
+        vid.preload = 'auto';
         /* playsinline indispensable sur Android/iOS pour éviter le plein écran natif */
         vid.setAttribute('playsinline', '');
         vid.setAttribute('webkit-playsinline', '');
@@ -142,6 +146,12 @@ window.dsPlayVideo = function(overlay) {
     window.vzInitVideoAutoplay = function() {
         document.querySelectorAll('.ds-vid-wrap:not([data-ap-init])').forEach(_initWrap);
     };
+    var _initQueued = false;
+    function _queueInit() {
+        if (_initQueued) return;
+        _initQueued = true;
+        requestAnimationFrame(function() { _initQueued = false; window.vzInitVideoAutoplay(); });
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
         /* Observer pré-chargement : charge métadonnées 200 px avant le viewport */
@@ -152,7 +162,7 @@ window.dsPlayVideo = function(overlay) {
                 if (vid && !window.__VZB_DATA_SAVER) _preloadMeta(vid);
                 _ioMeta.unobserve(e.target); /* une seule passe suffit */
             });
-        }, { rootMargin: '200px' });
+        }, { rootMargin: '800px 0px' });
 
         /* Observer lecture mobile : joue quand > 50 % visible */
         if (_touch && !window.__VZB_DATA_SAVER) {
@@ -173,11 +183,9 @@ window.dsPlayVideo = function(overlay) {
         window.vzInitVideoAutoplay();
 
         /* MutationObserver : initialiser les nouvelles vidéos (infinite scroll) */
-        var feed = document.querySelector('.feed-main');
-        if (feed) {
-            new MutationObserver(window.vzInitVideoAutoplay)
-                .observe(feed, { childList: true });
-        }
+        /* (les cartes arrivent dans un conteneur imbriqué, et pas seulement sur le fil :
+           profils, groupes, recherche — d'où l'écoute de tout le document) */
+        new MutationObserver(_queueInit).observe(document.body, { childList: true, subtree: true });
     });
 })();
 

@@ -25,7 +25,10 @@ class ServiceWorkerTests(TestCase):
         html = html[:html.index('\n}\n')]
         self.assertIn('_isNoCachePath(', html)
         self.assertRegex(html, r'response\.ok && !noCache && !_isNoStore\(response\)')
-        self.assertIn('if (noCache) return cache.match(OFFLINE_URL)', html)
+        self.assertIn("(noCache ? null : request)", html)
+        self.assertIn('if (!wanted) return cache.match(OFFLINE_URL)', html)
+        # hors connexion, l'accueil « / » (adresse de départ des apps) ouvre le dernier fil consulté
+        self.assertIn("pathname === '/') ? FEED_URL", html)
 
     def test_refuser_un_appel_depuis_la_notification(self):
         # (POST sans jeton CSRF : la vue l'accepte, mais seulement d'une personne de la conversation)

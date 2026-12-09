@@ -8,11 +8,12 @@
 /* ── Version ─────────────────────────────────────────────────────────────────
    Incrémenter SW_VERSION pour forcer la mise à jour chez tous les clients.
    ─────────────────────────────────────────────────────────────────────────── */
-const SW_VERSION  = 'vazimba-v34';
+const SW_VERSION  = 'vazimba-v35';
 const STATIC_CACHE = SW_VERSION + '-static';
 const PAGES_CACHE  = SW_VERSION + '-pages';
 const IMG_CACHE    = SW_VERSION + '-images';
 const OFFLINE_URL  = '/offline/';
+const FEED_URL     = '/feed/';
 
 /* ── Ressources précachées au démarrage (App Shell) ─────────────────────────
    Note: les logos sont exclus du precache — ils sont servis à la demande via
@@ -113,6 +114,15 @@ self.addEventListener('fetch', function(event) {
     if (url.protocol === 'ws:' || url.protocol === 'wss:') return;
     if (req.url.startsWith('chrome-extension://')) return;
 
+    /* Vidéo et son : jamais par le cache (lecture par morceaux, fichiers lourds) */
+    if (req.headers.has('range') || req.destination === 'video' || req.destination === 'audio') return;
+
+    /* Suite du fil (défilement infini) : réseau d'abord, dernière copie hors connexion */
+    if (url.hostname === self.location.hostname && FEED_MORE.indexOf(url.pathname) !== -1) {
+        event.respondWith(networkFirstData(req));
+        return;
+    }
+
     /* Ignorer les réponses JSON API (WebSockets, AJAX) */
     var acceptHeader = req.headers.get('Accept') || '';
     if (acceptHeader.includes('application/json') && !acceptHeader.includes('text/html')) return;
@@ -123,9 +133,17 @@ self.addEventListener('fetch', function(event) {
         return;
     }
 
-    /* ── CDN externes (fonts, icons) : Cache-First ─────────────────────── */
+    /* ── Hôtes externes ──────────────────────────────────────────────────
+       Images (photos des publications, avatars : stockage R2) → cache d'images,
+       borné. Le reste (polices, icônes, bibliothèques) → cache statique.
+       Ces réponses sont souvent « opaques » (pas d'en-tête CORS) : on les garde
+       quand même, sinon rien de tout cela ne s'affiche hors connexion. ───── */
     if (url.hostname !== self.location.hostname) {
-        event.respondWith(cacheFirst(req, STATIC_CACHE, false));
+        if (req.destination === 'image') {
+            event.respondWith(cacheFirst(req, IMG_CACHE, MAX_IMAGES));
+        } else if (req.destination === 'style' || req.destination === 'script' || req.destination === 'font') {
+            event.respondWith(cacheFirst(req, STATIC_CACHE, false));
+        }
         return;
     }
 
@@ -153,9 +171,10 @@ function cacheFirst(request, cacheName, limit) {
         return cache.match(request).then(function(cached) {
             if (cached) return cached;
             return fetch(request).then(function(response) {
-                if (response && response.ok) {
-                    cache.put(request, response.clone());
-                    if (limit) trimCache(cacheName, limit);
+                if (response && (response.ok || response.type === 'opaque') && response.status !== 206) {
+                    cache.put(request, response.clone()).then(function() {
+                        if (limit) trimCache(cacheName, limit);
+                    }).catch(function() {});
                 }
                 return response;
             }).catch(function() {
@@ -179,11 +198,39 @@ function networkFirstHTML(request) {
         return response;
     }).catch(function() {
         return caches.open(PAGES_CACHE).then(function(cache) {
-            if (noCache) return cache.match(OFFLINE_URL);
-            return cache.match(request).then(function(cached) {
-                if (cached) return cached;
-                return cache.match(OFFLINE_URL);
+            /* L'accueil « / » renvoie au fil quand on est connecté : hors connexion,
+               on ouvre donc le dernier fil consulté (c'est l'adresse de départ des apps). */
+            var wanted = (new URL(request.url).pathname === '/') ? FEED_URL : (noCache ? null : request);
+            if (!wanted) return cache.match(OFFLINE_URL);
+            return cache.match(wanted).then(function(cached) {
+                return cached || cache.match(wanted, { ignoreSearch: true });
+            }).then(function(cached) {
+                /* (après une connexion, le fil est à /feed/index/) */
+                return cached || (wanted === FEED_URL ? cache.match(FEED_URL + 'index/') : null);
+            }).then(function(cached) {
+                return cached || cache.match(OFFLINE_URL);
             });
+        });
+    });
+}
+
+/* ── Données du défilement infini : réseau d'abord, dernière copie en secours ── */
+var FEED_MORE = ['/feed/feed/more/'];
+function networkFirstData(request) {
+    return fetch(request).then(function(response) {
+        if (response && response.ok && !_isNoStore(response)) {
+            var clone = response.clone();
+            caches.open(PAGES_CACHE).then(function(cache) {
+                cache.put(request, clone);
+                trimCache(PAGES_CACHE, MAX_PAGES);
+            });
+        }
+        return response;
+    }).catch(function() {
+        return caches.open(PAGES_CACHE).then(function(cache) {
+            return cache.match(request);
+        }).then(function(cached) {
+            return cached || new Response('{"html":"","has_next":false}', { headers: { 'Content-Type': 'application/json' } });
         });
     });
 }

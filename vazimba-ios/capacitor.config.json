@@ -17,7 +17,8 @@
     "appendUserAgent": "VazimbaApp/1.1 iOS",
     "allowsLinkPreview": false,
     "scrollEnabled": true,
-    "preferredContentMode": "mobile"
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": true
   },
   "plugins": {
     "SplashScreen": {

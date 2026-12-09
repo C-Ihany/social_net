@@ -81,5 +81,11 @@
 	<string>Vazimba enregistre dans vos photos les images que vous choisissez de garder.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Vazimba utilise votre position pour indiquer une adresse de livraison ou situer un lieu sur la carte, quand vous le demandez.</string>
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>www.vazimba.io</string>
+		<string>vazimba.io</string>
+		<string>localhost</string>
+	</array>
 </dict>
 </plist>
