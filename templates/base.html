@@ -584,6 +584,17 @@ if ('serviceWorker' in navigator) {
                 }
             });
 
+            // Hors-connexion : faire garder cette page et les onglets du bas
+            navigator.serviceWorker.ready.then(function(r) {
+                if (!r.active || !navigator.onLine || !document.body.classList.contains('has-bnav')) return;
+                var urls = [location.href];
+                document.querySelectorAll('#zoot-bottom-nav a[href]').forEach(function(a) {
+                    var h = a.getAttribute('href');
+                    if (h && h.charAt(0) === '/') urls.push(h);
+                });
+                r.active.postMessage({ type: 'WARM', urls: urls });
+            });
+
             // Nouveau SW disponible → proposer la mise à jour
             reg.addEventListener('updatefound', function() {
                 var newWorker = reg.installing;

@@ -8,10 +8,12 @@
 /* ── Version ─────────────────────────────────────────────────────────────────
    Incrémenter SW_VERSION pour forcer la mise à jour chez tous les clients.
    ─────────────────────────────────────────────────────────────────────────── */
-const SW_VERSION  = 'vazimba-v35';
+const SW_VERSION  = 'vazimba-v36';
 const STATIC_CACHE = SW_VERSION + '-static';
-const PAGES_CACHE  = SW_VERSION + '-pages';
-const IMG_CACHE    = SW_VERSION + '-images';
+/* Pages et images consultées : noms stables, pour qu'une mise à jour du site
+   ne vide pas ce qui a été gardé pour le hors-connexion (vidé à la déconnexion). */
+const PAGES_CACHE  = 'vazimba-pages-1';
+const IMG_CACHE    = 'vazimba-images-1';
 const OFFLINE_URL  = '/offline/';
 const FEED_URL     = '/feed/';
 
@@ -463,11 +465,41 @@ self.addEventListener('message', function(event) {
     if (event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
     }
+    /* La page signale les adresses à garder pour le hors-connexion : elle-même
+       (la toute première visite échappe au service worker) et les onglets du bas. */
+    if (event.data.type === 'WARM' && Array.isArray(event.data.urls)) {
+        event.waitUntil(warmPages(event.data.urls.slice(0, 8)));
+    }
     /* Déconnexion : vider pages et images en cache (téléphone partagé) */
     if (event.data.type === 'CLEAR_CACHE') {
         event.waitUntil(Promise.all([
             caches.delete(PAGES_CACHE),
             caches.delete(IMG_CACHE),
-        ]));
+        ]).then(function() {
+            /* la page « hors ligne » doit rester disponible */
+            return caches.open(PAGES_CACHE).then(function(c) { return c.add(OFFLINE_URL); });
+        }).catch(function() {}));
     }
 });
+
+/* ── Garder d'avance quelques pages pour le hors-connexion ───────────────── */
+function warmPages(urls) {
+    return caches.open(PAGES_CACHE).then(function(cache) {
+        return Promise.all(urls.map(function(u) {
+            var url;
+            try { url = new URL(u, self.location.origin); } catch (e) { return null; }
+            if (url.origin !== self.location.origin || _isNoCachePath(url)) return null;
+            url.hash = '';
+            return cache.match(url.href).then(function(hit) {
+                if (hit) return null;
+                return fetch(url.href, { credentials: 'include', headers: { 'Accept': 'text/html' } })
+                .then(function(response) {
+                    /* (une réponse issue d'une redirection ne peut pas servir à une navigation) */
+                    if (response && response.ok && !response.redirected && !_isNoStore(response)) {
+                        return cache.put(url.href, response).then(function() { trimCache(PAGES_CACHE, MAX_PAGES); });
+                    }
+                }).catch(function() {});
+            });
+        }));
+    });
+}
