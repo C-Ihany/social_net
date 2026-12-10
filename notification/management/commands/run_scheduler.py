@@ -10,6 +10,7 @@ Railway : ajouter ce worker comme service séparé dans le dashboard
 
 Tâches planifiées :
     - send_daily_digest  : tous les jours à 08h00 (heure serveur = UTC)
+    - backup_db          : tous les jours à 01h30 UTC, si un seau privé est configuré
 """
 
 import logging
@@ -30,6 +31,21 @@ def _run_daily_digest():
         logger.exception("[scheduler] Erreur lors du digest : %s", exc)
 
 
+def _run_backup():
+    """Sauvegarde quotidienne de la base. Un échec est journalisé en erreur : les
+    adresses de ADMIN_EMAILS reçoivent un e-mail (logger 'vazimba.backup')."""
+    backup_log = logging.getLogger('vazimba.backup')
+    try:
+        from django.core.management import call_command
+        from personal.management.commands.backup_db import backup_bucket
+        if not backup_bucket():
+            backup_log.warning("[scheduler] Pas de seau privé (R2_BACKUP_BUCKET_NAME) : sauvegarde non faite.")
+            return
+        call_command("backup_db")
+    except Exception as exc:
+        backup_log.exception("[scheduler] La sauvegarde de la base a échoué : %s", exc)
+
+
 class Command(BaseCommand):
     help = "Démarre le scheduler APScheduler (tâches périodiques)."
 
@@ -48,8 +64,17 @@ class Command(BaseCommand):
             replace_existing=True,
         )
 
+        # ── Sauvegarde de la base à 01h30 UTC ────────────────────────────────
+        scheduler.add_job(
+            _run_backup,
+            trigger=CronTrigger(hour=1, minute=30),
+            id="backup_db",
+            name="Sauvegarde de la base",
+            replace_existing=True,
+        )
+
         self.stdout.write(self.style.SUCCESS(
-            "Scheduler démarré — digest à 08h00 UTC chaque jour."
+            "Scheduler démarré — sauvegarde à 01h30 UTC, digest à 08h00 UTC chaque jour."
         ))
         logger.info("[scheduler] Démarré.")
 

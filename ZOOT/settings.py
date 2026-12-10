@@ -302,6 +302,9 @@ R2_BUCKET_NAME       = config('R2_BUCKET_NAME', default='vazimba-media')
 # Seau R2 SANS accès public pour les fichiers du chat privé (voir ZOOT/storage.py). Tant
 # qu'il n'est pas défini, ces fichiers restent dans le seau public (comportement d'avant).
 R2_PRIVATE_BUCKET_NAME = config('R2_PRIVATE_BUCKET_NAME', default=None)
+# Seau R2 SANS accès public pour les sauvegardes de la base (personal/management/commands/
+# backup_db.py). Sans lui, aucune sauvegarde n'est téléversée : jamais dans le seau public.
+R2_BACKUP_BUCKET_NAME = config('R2_BACKUP_BUCKET_NAME', default=None)
 # Support both R2_PUBLIC_URL and CLOUDFLARE_R2_PUBLIC_URL
 _r2_pub_raw = config('R2_PUBLIC_URL', default=None) or config('CLOUDFLARE_R2_PUBLIC_URL', default=None)
 # Strip https:// prefix if present (we add it ourselves)
@@ -517,11 +520,36 @@ if not DEBUG:
 # Les messages des codes de connexion (account.otp : « [OTP] … ») vont dans le journal de Railway,
 # y compris les simples informations (pourquoi aucun code n'est parti). Le reste de Django garde
 # son réglage habituel (disable_existing_loggers=False).
+#
+# Erreurs du site (500) : écrites dans le journal ET envoyées par e-mail aux adresses de
+# ADMIN_EMAILS (variable Railway, séparées par des virgules), au plus une fois par heure pour
+# une même erreur (ZOOT/logging_handlers.py). À défaut, l'adresse du compte administrateur
+# (ADMIN_EMAIL, déjà utilisée par ensure_admin). Sans aucune des deux, aucun e-mail ne part.
+ADMINS = [('Vazimba', _e) for _e in
+          (config('ADMIN_EMAILS', default='', cast=Csv()) or config('ADMIN_EMAIL', default='', cast=Csv()))
+          if _e]
+SERVER_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@vazimba.io')
+EMAIL_SUBJECT_PREFIX = '[Vazimba] '
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'filters': {'require_debug_false': {'()': 'django.utils.log.RequireDebugFalse'},
+                'require_debug_true': {'()': 'django.utils.log.RequireDebugTrue'}},
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+        'django_console': {'class': 'logging.StreamHandler', 'level': 'INFO',
+                           'filters': ['require_debug_true']},
+        'console_errors': {'class': 'logging.StreamHandler', 'level': 'ERROR',
+                           'filters': ['require_debug_false']},
+        'mail_admins': {'class': 'ZOOT.logging_handlers.ThrottledAdminEmailHandler', 'level': 'ERROR',
+                        'filters': ['require_debug_false']},
+    },
     'loggers': {
         'account': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+        # Remplace le réglage d'origine de Django (qui écrit aux ADMINS sans aucun frein).
+        'django': {'handlers': ['django_console', 'console_errors', 'mail_admins'], 'level': 'INFO'},
+        # Requêtes pour un autre nom de domaine (robots) : sans intérêt, jamais d'e-mail.
+        'django.security.DisallowedHost': {'handlers': [], 'propagate': False},
+        'vazimba.backup': {'handlers': ['console', 'mail_admins'], 'level': 'INFO', 'propagate': False},
     },
 }
