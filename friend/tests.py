@@ -36,3 +36,43 @@ class FriendRequestRulesTests(TestCase):
     def test_la_liste_d_amis_d_un_non_ami_renvoie_au_profil(self):
         response = self.client.get(f'/friend/list/{self.bob.pk}')
         self.assertRedirects(response, f'/account/{self.bob.pk}/', fetch_redirect_response=False)
+
+
+class FriendRequestRealtimeOrderTests(TestCase):
+    """Une demande acceptée ou refusée ne doit jamais partir en temps réel avec l'état
+    « en attente » : la carte s'afficherait « acceptée » avec ses boutons Refuser / Accepter."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        self.a = User.objects.create_user(email='ordre-a@test.mg', username='ordre_a', password='x12345678')
+        self.b = User.objects.create_user(email='ordre-b@test.mg', username='ordre_b', password='x12345678')
+
+    def _pushed(self, action):
+        from unittest import mock
+        from friend.models import FriendRequest
+        from notification.utils import LazyNotificationEncoder
+        fr = FriendRequest.objects.create(sender=self.a, receiver=self.b)
+        seen = []
+
+        def fake_push(notif):
+            data = LazyNotificationEncoder().serialize([notif])[0]
+            if data.get('notification_type') == 'FriendRequest':
+                seen.append((notif.target_id, data['is_active'], notif.verb))
+
+        # En production (hors transaction), on_commit s'exécute tout de suite : chaque
+        # notification part au moment même où elle est enregistrée. Ici aussi.
+        with mock.patch('notification.signals.push_notification', fake_push), \
+                mock.patch('notification.signals.transaction.on_commit', lambda fn: fn()):
+            getattr(fr, action)()
+        return seen
+
+    def test_acceptee_jamais_poussee_en_attente(self):
+        seen = self._pushed('accept')
+        self.assertTrue(any(t == self.b.id and 'You accepted' in v for t, _a, v in seen))
+        self.assertEqual({a for _t, a, _v in seen}, {'False'})
+
+    def test_refusee_jamais_poussee_en_attente(self):
+        seen = self._pushed('decline')
+        self.assertTrue(seen)
+        self.assertEqual({a for _t, a, _v in seen}, {'False'})

@@ -45,7 +45,9 @@
 			clearNoGeneralNotificationsCard()
 			notifications.forEach(notification => {
 				try {
-					appendBottomGeneralNotification(notification)
+					// Par le cache : une notification déjà affichée (arrivée en temps réel avant
+					// cette page) est mise à jour au lieu d'être ajoutée une seconde fois.
+					submitGeneralNotificationToCache(notification)
 				} catch(e) {
 					console.error('[NOTIF] appendBottom crash', notification, e)
 				}
@@ -873,6 +875,27 @@
 	function generalRedirect(url){
 		window.location.href = url
 	}
+
+	/*
+		Ouverture de la cloche : tout ce qui s'y trouve est « vu », la pastille retombe à
+		zéro. Les cartes non lues gardent leur surbrillance jusqu'au clic.
+	*/
+	(function(){
+		var bell = document.getElementById('id_notification_dropdown_toggle')
+		if(!bell) return
+		bell.addEventListener('click', function(){
+			var countEl = document.getElementById('id_general_notifications_count')
+			if(!countEl || countEl.style.display === 'none' || !(parseInt(countEl.innerHTML || '0', 10) > 0)) return
+			setUnreadGeneralNotificationsCount(0)
+			var sent = window.notificationSocketSend && window.notificationSocketSend({ "command": "mark_notifications_seen" })
+			if(!sent){
+				try {
+					var fd = new FormData(); fd.append('csrfmiddlewaretoken', (window.VZ_CSRF || '{{ csrf_token }}'))
+					fetch("{% url 'notification:mark-seen' %}", { method: 'POST', body: fd, credentials: 'same-origin', keepalive: true })
+				} catch(e) {}
+			}
+		})
+	})();
 
 	/*
 		Clic sur une carte : la notification est marquée lue (WebSocket, sinon

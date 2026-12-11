@@ -154,6 +154,11 @@ class FriendRequest(models.Model):
 		"""
 		if not self.is_active:
 			return None
+		# La demande est marquée « traitée » AVANT toute notification : chaque notification
+		# enregistrée part aussitôt en temps réel (notification/signals.py) avec l'état de la
+		# demande ; envoyée trop tôt, elle s'affichait « acceptée » avec encore les boutons.
+		self.is_active = False
+		self.save(update_fields=['is_active'])
 		receiver_friend_list, _created = FriendList.objects.get_or_create(user=self.receiver)
 		if receiver_friend_list:
 			content_type = ContentType.objects.get_for_model(self)
@@ -183,9 +188,6 @@ class FriendRequest(models.Model):
 				)
 
 				sender_friend_list.add_friend(self.receiver)
-				# sender_friend_list.save()
-				self.is_active = False
-				self.save()
 			return receiver_notification # we will need this later to update the realtime notifications
 
 

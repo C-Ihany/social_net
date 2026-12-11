@@ -24,6 +24,11 @@ class Notification(models.Model):
 	# Some notifications can be marked as "read". (I used "read" instead of "active". I think its more appropriate)
 	read 						= models.BooleanField(default=False, db_index=True)
 
+	# « Vue » : la personne a ouvert la cloche depuis l'arrivée de la notification. La pastille
+	# de la cloche compte les notifications ni lues ni vues ; la carte, elle, reste en
+	# surbrillance jusqu'au clic (read). Remise à False quand la notification est réarmée.
+	seen 						= models.BooleanField(default=False)
+
 	# A generic type that can refer to a FriendRequest, Unread Message, or any other type of "Notification"
 	# See article: https://simpleisbetterthancomplex.com/tutorial/2016/10/13/how-to-use-generic-relations.html
 	content_type 				= models.ForeignKey(ContentType, on_delete=models.CASCADE)
@@ -38,6 +43,16 @@ class Notification(models.Model):
 
 	def __str__(self):
 		return self.verb
+
+	def save(self, *args, **kwargs):
+		# Une notification enregistrée non lue est nouvelle ou réarmée (nouveau like, demande
+		# annulée…) : elle doit de nouveau compter dans la pastille.
+		if not self.read and self.seen:
+			self.seen = False
+			fields = kwargs.get('update_fields')
+			if fields is not None and 'seen' not in fields:
+				kwargs['update_fields'] = list(fields) + ['seen']
+		super().save(*args, **kwargs)
 
 	def get_content_object_type(self):
 		return str(self.content_object.get_cname)

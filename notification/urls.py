@@ -11,5 +11,6 @@ urlpatterns = [
     path('push/device/remove/', views.device_unregister, name='device-unregister'),
     path('counts/',           views.unread_counts,         name='unread-counts'),
     path('read/<int:pk>/',    views.mark_read,             name='mark-read'),
+    path('seen/',             views.mark_seen,             name='mark-seen'),
     path('journal/',          views.notification_journal,  name='journal'),
 ]

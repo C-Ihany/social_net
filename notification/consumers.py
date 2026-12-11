@@ -175,6 +175,11 @@ class NotificationConsumer(AsyncJsonWebsocketConsumer):
 				await mark_notifications_read(self.scope["user"])
 				# Immediately confirm to the client so the badge resets without waiting for the next poll
 				await self.send_unread_general_notification_count(0)
+			elif command == "mark_notifications_seen":
+				# La cloche vient d'être ouverte : la pastille retombe à zéro, les cartes
+				# restent en surbrillance jusqu'au clic.
+				await mark_notifications_seen(self.scope["user"])
+				await self.send_counts()
 			elif command == "mark_notification_read":
 				# Une seule notification (clic sur une carte) : on renvoie le nouveau compteur.
 				await mark_notification_read(self.scope["user"], content.get("notification_id"))
@@ -619,7 +624,7 @@ def get_unread_general_notification_count(user):
 		unread_count = Notification.objects.filter(
 			target=user,
 			content_type__in=[friend_request_ct, friend_list_ct, post_ct, live_ct, *extra_general_cts()],
-			read=False,
+			read=False, seen=False,
 		).count()
 		payload['count'] = unread_count
 		return json.dumps(payload)
@@ -627,6 +632,15 @@ def get_unread_general_notification_count(user):
 		raise ClientError("AUTH_ERROR", "User must be authenticated to get notifications.")
 	return None
 
+
+
+@database_sync_to_async
+def mark_notifications_seen(user):
+	"""La cloche a été ouverte : plus rien à signaler dans la pastille."""
+	if user.is_authenticated:
+		from notification.utils import mark_general_seen
+		mark_general_seen(user)
+	return
 
 
 @database_sync_to_async

@@ -144,3 +144,13 @@ def extra_general_cts():
 	from django.contrib.contenttypes.models import ContentType
 	from chat.models import Meetup
 	return [ContentType.objects.get_for_model(Meetup)]
+
+
+def mark_general_seen(user):
+	"""Marque « vues » les notifications de la cloche (pas celles des messages) : la pastille
+	retombe à zéro sans que les cartes perdent leur surbrillance « non lu »."""
+	from chat.models import UnreadChatRoomMessages
+	from django.contrib.contenttypes.models import ContentType
+	from notification.models import Notification
+	chat_ct = ContentType.objects.get_for_model(UnreadChatRoomMessages)
+	return Notification.objects.filter(target=user, seen=False).exclude(content_type=chat_ct).update(seen=True)

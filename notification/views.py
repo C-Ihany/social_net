@@ -108,7 +108,8 @@ def _badge_counts(user):
     live_ct = ContentType.objects.get_for_model(LiveRoom)
     # FIX: inclure post_ct (likes + commentaires + reposts) et live_ct dans le compteur badge
     general_count = Notification.objects.filter(
-        target=user, content_type__in=[fr_ct, fl_ct, post_ct, live_ct, *extra_general_cts()], read=False,
+        target=user, content_type__in=[fr_ct, fl_ct, post_ct, live_ct, *extra_general_cts()],
+        read=False, seen=False,
     ).count()
 
     chat_count = Notification.objects.filter(
@@ -163,6 +164,15 @@ def notification_journal(request):
     return render(request, 'notification/journal.html', {
         'notifications': items,
     })
+
+
+@login_required(login_url='login')
+@require_POST
+def mark_seen(request):
+    """La cloche a été ouverte (repli HTTP du WebSocket) : la pastille retombe à zéro."""
+    from notification.utils import mark_general_seen
+    mark_general_seen(request.user)
+    return JsonResponse(_badge_counts(request.user))
 
 
 @login_required(login_url='login')
