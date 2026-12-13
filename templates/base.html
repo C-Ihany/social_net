@@ -779,7 +779,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <h3 class="vz-dialog-title" id="report-modal-title">{% trans "Signaler un contenu" %}</h3>
             <button type="button" class="vz-btn vz-btn--icon vz-btn--sm vz-btn--muted report-close" onclick="closeReportModal()" aria-label="{% trans 'Fermer' %}"><span class="material-icons">close</span></button>
         </div>
-        <p class="vz-dialog-text">{% trans "Sélectionnez la raison du signalement. Notre équipe examinera ce contenu." %}</p>
+        <p class="vz-dialog-text">{% trans "Sélectionnez la raison du signalement. Notre équipe l’examine dans les 24 heures : le contenu contraire aux règles est supprimé et son auteur exclu." %}</p>
         <input type="hidden" id="report-ct" value="">
         <input type="hidden" id="report-oid" value="">
         <div id="report-reasons-wrap"></div>
@@ -787,6 +787,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <label for="report-comment">{% trans "Précision (facultatif)" %}</label>
             <textarea id="report-comment" rows="2"></textarea>
         </div>
+        <p class="vz-dialog-text report-contact">{% trans "Un problème urgent ? Écrivez-nous :" %} <a href="mailto:contact@vazimba.io">contact@vazimba.io</a></p>
         <div id="report-feedback" role="status"></div>
         <div class="vz-dialog-actions">
             <button type="button" class="vz-btn vz-btn--secondary" onclick="closeReportModal()">{% trans "Annuler" %}</button>
@@ -880,7 +881,12 @@ document.addEventListener('DOMContentLoaded', function() {
             done();
             if (data.ok) {
                 closeReportModal();
-                vzToast('{% trans "Signalement envoyé. Merci !"|escapejs %}', 'success');
+                /* Une publication signalée quitte aussitôt le fil de la personne qui la signale. */
+                if (data.hidden) {
+                    var card = document.getElementById('post-' + oid);
+                    if (card) { card.classList.add('pc-hiding'); setTimeout(function(){ card.style.display = 'none'; }, 220); }
+                }
+                vzToast(data.hidden ? '{% trans "Signalement envoyé. Vous ne verrez plus cette publication."|escapejs %}' : '{% trans "Signalement envoyé. Merci !"|escapejs %}', 'success');
             } else {
                 fb.classList.add('is-error');
                 fb.textContent = data.error || '{% trans "Erreur lors de l’envoi."|escapejs %}';

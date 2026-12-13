@@ -6534,3 +6534,21 @@ msgstr "%(name)s is less than 200 m from %(place)s."
 
 msgid "%(name)s est arrivé au rendez-vous : %(place)s."
 msgstr "%(name)s has arrived at the meetup: %(place)s."
+
+msgid "Ce texte contient des termes interdits par les règles de Vazimba (injure, haine ou contenu sexuel). Modifiez-le pour continuer."
+msgstr "This text contains terms banned by Vazimba's rules (insults, hate or sexual content). Edit it to continue."
+
+msgid "Sélectionnez la raison du signalement. Notre équipe l’examine dans les 24 heures : le contenu contraire aux règles est supprimé et son auteur exclu."
+msgstr "Select the reason for the report. Our team reviews it within 24 hours: content that breaks the rules is removed and its author expelled."
+
+msgid "Un problème urgent ? Écrivez-nous :"
+msgstr "Something urgent? Write to us:"
+
+msgid "Signalement envoyé. Vous ne verrez plus cette publication."
+msgstr "Report sent. You will no longer see this post."
+
+msgid "Règles et signalement"
+msgstr "Rules and reporting"
+
+msgid "Nous contacter"
+msgstr "Contact us"

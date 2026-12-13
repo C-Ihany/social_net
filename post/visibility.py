@@ -31,6 +31,12 @@ def visible_posts(qs, viewer, author=None):
     now = timezone.now()
     qs = qs.filter(Q(status='published') | Q(status='scheduled', scheduled_at__lte=now))
 
+    # Publications retirées d'office : signalées par plusieurs membres et pas
+    # encore examinées par un modérateur (voir post/moderation.py).
+    from .models import Post
+    from .moderation import hidden_reported_ids
+    qs = qs.exclude(id__in=hidden_reported_ids(Post))
+
     from group.models import Group, GroupMembership
 
     public_or_none = Q(group__isnull=True) | ~Q(group__privacy=Group.PRIVATE)

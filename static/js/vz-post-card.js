@@ -216,7 +216,14 @@
         Object.keys(data || {}).forEach(function (k) { fd.append(k, data[k]); });
         fd.append('csrfmiddlewaretoken', csrf());
         return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+            .then(function (r) {
+                if (r.ok) return r.json();
+                /* Refus motivé (terme interdit, par exemple) : on montre la raison donnée par le serveur. */
+                return r.json().catch(function () { return {}; }).then(function (d) {
+                    if (d && d.error && window.vzToast) window.vzToast(d.error, { type: 'error', duration: 7000 });
+                    throw new Error('HTTP ' + r.status);
+                });
+            });
     }
     function esc(str) {
         return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

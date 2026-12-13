@@ -306,6 +306,12 @@
                     <span class="material-icons" id="push-notif-icon" aria-hidden="true">notifications_none</span>
                     <span id="push-notif-label">{% trans "Activer les notifications" %}</span>
                 </button>
+                <a class="dropdown-item" href="{% url 'legal:cgu' %}#moderation">
+                    <span class="material-icons" aria-hidden="true">shield</span> {% trans "Règles et signalement" %}
+                </a>
+                <a class="dropdown-item" href="mailto:contact@vazimba.io">
+                    <span class="material-icons" aria-hidden="true">mail_outline</span> {% trans "Nous contacter" %}
+                </a>
                 {# Déconnexion en POST (un lien GET se déclenchait depuis n'importe quel site tiers) #}
                 <form method="post" action="{% url 'logout' %}" data-vz-logout>
                     {% csrf_token %}
@@ -414,6 +420,12 @@
     <div class="zoot-mobile-sep"></div>
     <a href="{% url 'account:view' user_id=request.user.id %}" class="zoot-mobile-link">
         <span class="material-icons">person_outline</span> {% trans "My profile" %}
+    </a>
+    <a href="{% url 'legal:cgu' %}#moderation" class="zoot-mobile-link">
+        <span class="material-icons" aria-hidden="true">shield</span> {% trans "Règles et signalement" %}
+    </a>
+    <a href="mailto:contact@vazimba.io" class="zoot-mobile-link">
+        <span class="material-icons" aria-hidden="true">mail_outline</span> {% trans "Nous contacter" %}
     </a>
     <form method="post" action="{% url 'logout' %}" data-vz-logout>
         {% csrf_token %}

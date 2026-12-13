@@ -1,6 +1,23 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Post, Comment
+from .moderation import find_blocked
+
+BLOCKED_MESSAGE = _(
+    'Ce texte contient des termes interdits par les règles de Vazimba '
+    '(injure, haine ou contenu sexuel). Modifiez-le pour continuer.'
+)
+
+
+class ModeratedTextMixin:
+    """Refuse à l'écriture les termes interdits (voir post/moderation.py)."""
+    moderated_fields = ('body',)
+
+    def clean(self):
+        cleaned = super().clean()
+        if find_blocked(*(cleaned.get(f) for f in self.moderated_fields)):
+            raise forms.ValidationError(BLOCKED_MESSAGE, code='blocked')
+        return cleaned
 
 ACCEPTED_IMAGES = (
     'image/jpeg,image/jpg,image/png,image/gif,image/webp,'
@@ -15,7 +32,8 @@ ACCEPTED_VIDEOS = (
 )
 
 
-class PostForm(forms.ModelForm):
+class PostForm(ModeratedTextMixin, forms.ModelForm):
+    moderated_fields = ('title', 'body')
     class Meta:
         model = Post
         fields = ('title', 'body', 'header_image', 'video', 'file')
@@ -28,7 +46,7 @@ class PostForm(forms.ModelForm):
         }
 
 
-class CommentForm(forms.ModelForm):
+class CommentForm(ModeratedTextMixin, forms.ModelForm):
     class Meta:
         model = Comment
         fields = ('body',)
@@ -42,7 +60,8 @@ class CommentForm(forms.ModelForm):
         }
 
 
-class EditForm(forms.ModelForm):
+class EditForm(ModeratedTextMixin, forms.ModelForm):
+    moderated_fields = ('title', 'body')
     class Meta:
         model = Post
         fields = ('title', 'body', 'header_image', 'video', 'file')

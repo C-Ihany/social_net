@@ -1015,7 +1015,8 @@ def add_comment(request, post_id):
             "liked":      False,
         })
 
-    return JsonResponse({"error": "Commentaire invalide."}, status=400)
+    blocked = form.non_field_errors()
+    return JsonResponse({"error": str(blocked[0]) if blocked else "Commentaire invalide."}, status=400)
 
 
 @login_required(login_url="login")
@@ -1357,9 +1358,11 @@ def post_detail(request, post_id):
     if not post.is_locked:
         from account.models import UserBlock
         from .comments_utils import with_like_info
+        from .moderation import hidden_reported_ids
         hidden = UserBlock.hidden_user_ids(request.user)
         all_comments = [
-            c for c in with_like_info(Comment.objects.filter(post=post), request.user)
+            c for c in with_like_info(
+                Comment.objects.filter(post=post).exclude(id__in=hidden_reported_ids(Comment)), request.user)
             .select_related('author').order_by('created_at', 'id')
             if c.author_id not in hidden
         ]
@@ -1421,17 +1424,39 @@ def report_content(request):
     except ContentType.DoesNotExist:
         return JsonResponse({'error': 'Contenu introuvable.'}, status=404)
 
+    if reason not in dict(Report.REASON_CHOICES):
+        reason = Report.REASON_OTHER
     try:
-        Report.objects.get_or_create(
-            reporter=request.user,
-            content_type=ct,
-            object_id=int(object_id),
-            defaults={'reason': reason, 'comment': comment},
-        )
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
+        object_id = int(object_id)
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'Paramètres manquants.'}, status=400)
+    if not ct.model_class().objects.filter(pk=object_id).exists():
+        return JsonResponse({'error': 'Contenu introuvable.'}, status=404)
 
-    return JsonResponse({'ok': True})
+    report, created = Report.objects.get_or_create(
+        reporter=request.user,
+        content_type=ct,
+        object_id=object_id,
+        defaults={'reason': reason, 'comment': comment[:2000]},
+    )
+    if created:
+        # Chaque signalement part aussitôt chez les administrateurs :
+        # ils s'engagent à le traiter dans les 24 heures.
+        from .moderation import notify_admins
+        notify_admins(report)
+
+    # Le membre qui signale une publication ne la revoit plus, sans attendre
+    # la décision de la modération.
+    hidden = False
+    if ct_name == 'post':
+        from .models import PostHide
+        if not Post.objects.filter(pk=object_id, author=request.user).exists():
+            PostHide.objects.get_or_create(user=request.user, post_id=object_id)
+            from .foryou import invalidate_rank
+            invalidate_rank(request.user)
+            hidden = True
+
+    return JsonResponse({'ok': True, 'hidden': hidden})
 
 
 # ── Recherche globale ─────────────────────────────────────────────────────────

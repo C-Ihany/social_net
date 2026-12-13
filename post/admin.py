@@ -20,7 +20,29 @@ class ReportAdmin(admin.ModelAdmin):
     search_fields  = ('reporter__username',)
     readonly_fields = ('reporter', 'content_type', 'object_id', 'reason', 'comment', 'created_at')
     date_hierarchy = 'created_at'
-    actions        = ['mark_reviewed', 'mark_dismissed']
+    actions        = ['takedown_and_suspend', 'takedown_only', 'mark_reviewed', 'mark_dismissed']
+
+    def _takedown(self, request, queryset, suspend):
+        from django.utils import timezone
+        from post.moderation import takedown
+        removed = suspended = 0
+        for report in queryset:
+            r, s = takedown(report, suspend_author=suspend)
+            removed += r
+            suspended += s
+            # Les autres signalements du même contenu sont clos du même coup.
+            Report.objects.filter(
+                content_type=report.content_type, object_id=report.object_id,
+            ).update(status=Report.STATUS_REVIEWED, reviewed_at=timezone.now())
+        self.message_user(request, f'{removed} contenu(s) retiré(s), {suspended} compte(s) suspendu(s).')
+
+    def takedown_and_suspend(self, request, queryset):
+        self._takedown(request, queryset, suspend=True)
+    takedown_and_suspend.short_description = 'Retirer le contenu ET suspendre son auteur'
+
+    def takedown_only(self, request, queryset):
+        self._takedown(request, queryset, suspend=False)
+    takedown_only.short_description = 'Retirer le contenu (sans suspendre)'
 
     def mark_reviewed(self, request, queryset):
         from django.utils import timezone

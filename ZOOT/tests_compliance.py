@@ -84,10 +84,11 @@ class ReportAndPrivacyTests(TestCase):
         p = Post.objects.create(author=self.other, title='t', body='b')
         cmt = Comment.objects.create(post=p, author=self.other, body='mechant')
         r = self.c.post(reverse('post:report-content'), {'ct': 'comment', 'object_id': cmt.pk, 'reason': 'hate'})
-        self.assertEqual(r.json(), {'ok': True})
+        self.assertEqual(r.json(), {'ok': True, 'hidden': False})
         self.assertEqual(Report.objects.filter(content_type=ContentType.objects.get_for_model(Comment), object_id=cmt.pk).count(), 1)
+        # Type reconnu, mais aucun restaurant n° 1 : on ne garde pas de signalement sans objet.
         r = self.c.post(reverse('post:report-content'), {'ct': 'restaurant', 'object_id': 1, 'reason': 'spam'})
-        self.assertEqual(r.json(), {'ok': True})
+        self.assertEqual(r.status_code, 404)
         r = self.c.post(reverse('post:report-content'), {'ct': 'nimporte', 'object_id': 1})
         self.assertEqual(r.status_code, 400)
 

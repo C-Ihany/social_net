@@ -42,7 +42,8 @@ def load_comments_grouped(post_ids, cap=150, viewer=None):
     post_ids = list(post_ids)
     if not post_ids:
         return {}, {}
-    base = Comment.objects.filter(post_id__in=post_ids)
+    from .moderation import hidden_reported_ids
+    base = Comment.objects.filter(post_id__in=post_ids).exclude(id__in=hidden_reported_ids(Comment))
     if viewer is not None:
         from account.models import UserBlock
         hidden = UserBlock.hidden_user_ids(viewer)
