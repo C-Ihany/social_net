@@ -26,7 +26,7 @@
         <div class="vf-loading" id="vf-loading" style="display:none;">{% trans "Chargement…" %}</div>
     </div>
     <div class="vf-top">
-        <button class="vf-back" type="button" onclick="history.length > 1 ? history.back() : location.assign('{% url 'post:post-view' %}')" aria-label="{% trans 'Retour' %}">
+        <button class="vf-back" type="button" id="vf-back" data-home="{% url 'post:post-view' %}" aria-label="{% trans 'Retour' %}">
             <span class="material-icons">arrow_back</span>
         </button>
         <h1>{% trans "Vidéos" %} <small>{% trans "Pour toi" %}</small></h1>
@@ -374,6 +374,16 @@
         try { localStorage.setItem('vf-sound', on ? '1' : '0'); } catch (e) {}
     }
     soundBtn.onclick = function () { setSound(!soundOn); };
+
+    /* Retour : on coupe d'abord les vidéos en cours de téléchargement. Dans l'app iPhone,
+       quitter la page pendant qu'elles chargent faisait apparaître l'écran « Pas de connexion ». */
+    var backBtn = document.getElementById('vf-back');
+    backBtn.onclick = function () {
+        slides.forEach(function (s) { io.unobserve(s); detachSrc(s); });
+        setTimeout(function () {
+            if (history.length > 1) history.back(); else location.assign(backBtn.dataset.home);
+        }, 60);
+    };
 
     /* ── Lecture de la diapositive visible, économie de données ─────── */
     function attachSrc(slide) {

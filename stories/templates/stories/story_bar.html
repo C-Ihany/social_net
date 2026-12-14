@@ -777,7 +777,9 @@ function _zvRenderBars(count){
 
 function _zvStartProgress(){
   cancelAnimationFrame(_sv.raf);
-  _sv.paused = false; _sv.elapsed = 0; _sv.startTime = performance.now();
+  /* Doigt déjà posé quand la story (ou sa vidéo) finit de charger : elle reste en pause */
+  _sv.paused = !!_sv.holding; _sv.elapsed = 0; _sv.startTime = performance.now();
+  if(_sv.paused) _zvPause();
   var bars = document.querySelectorAll('.zsv-bar');
   if(bars[_sv.curS]) bars[_sv.curS].className='zsv-bar';
 
@@ -797,6 +799,9 @@ function _zvPause(){
   _sv.paused = true;
   var v = document.getElementById('zsv-vid');
   if(v && v.classList.contains('active') && !v.paused) v.pause();
+  /* La musique de la story s'arrête aussi */
+  var a = document.getElementById('zsv-audio');
+  if(a && a.getAttribute('src') && !a.paused) a.pause();
 }
 function _zvResume(){
   /* Ne reprend pas si le clavier de réponse est encore ouvert */
@@ -805,6 +810,8 @@ function _zvResume(){
   _sv.paused = false;
   var v = document.getElementById('zsv-vid');
   if(v && v.classList.contains('active') && v.paused) v.play().catch(function(){});
+  var a = document.getElementById('zsv-audio');
+  if(a && a.getAttribute('src') && a.paused) a.play().catch(function(){});
 }
 /* Maintien (doigt ou souris) : la story est en pause et l'interface s'efface,
    comme sur les autres réseaux ; relâcher reprend sans naviguer. */
@@ -870,7 +877,7 @@ function _zvBack(){
   cancelAnimationFrame(_sv.raf);
   if(_sv.curS>0){ _sv.curS--; }
   else if(_sv.curG>0){ _sv.curG--; _sv.curS=(_sv.groups[_sv.curG].stories||[]).length-1; }
-  else { return; }
+  /* Première story (ou seule story) : elle reprend au début */
   _zvLoad();
 }
 

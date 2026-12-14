@@ -1,4 +1,5 @@
 """« J'aime » sur les commentaires : bascule, compteur, accès, rendu."""
+from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
 
@@ -124,6 +125,9 @@ class RenderTests(CommentLikeBase):
         CommentLike.objects.create(comment=self.comment, user=self.reader)
         CommentLike.objects.create(comment=self.comment, user=self.author)
         CommentLike.objects.create(comment=reply, user=self.author)
+        # Le type de contenu « commentaire » (filtre des contenus signalés) est mis en
+        # mémoire par Django après sa première lecture : on la fait hors du décompte.
+        ContentType.objects.get_for_model(Comment)
         # 2 requêtes de blocage + 1 COUNT groupé + 1 chargement : le nombre de
         # commentaires (et de likes) n'y change rien.
         with self.assertNumQueries(4):
