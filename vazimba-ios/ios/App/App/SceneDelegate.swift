@@ -1,6 +1,7 @@
 import UIKit
 import UserNotifications
 import Capacitor
+import WebKit
 
 /// Écran principal : la page Vazimba dans la vue web de Capacitor.
 class MainViewController: CAPBridgeViewController {
@@ -9,6 +10,53 @@ class MainViewController: CAPBridgeViewController {
         // Pas de bouton « retour » sur iPhone : on revient en glissant depuis le bord gauche,
         // comme dans Safari et dans toutes les applications.
         webView?.allowsBackForwardNavigationGestures = true
+
+        // Capacitor affiche l'écran « Pas de connexion » à la moindre erreur de chargement,
+        // y compris quand un chargement est simplement interrompu par le suivant.
+        if let handler = webView?.navigationDelegate as? (NSObject & WKNavigationDelegate) {
+            navigationFilter.target = handler
+            webView?.navigationDelegate = navigationFilter
+        }
+    }
+
+    private let navigationFilter = NavigationFilter()
+}
+
+/// Se place devant le délégué de navigation de Capacitor et lui transmet tout, sauf les
+/// chargements interrompus (retour pendant qu'une page ou une vidéo charge encore, lien ouvert
+/// ailleurs…) : ce ne sont pas des pannes de réseau, l'écran « Pas de connexion » n'a pas à
+/// s'afficher. Les vraies erreurs (pas de réseau, serveur injoignable) lui parviennent toujours.
+final class NavigationFilter: NSObject, WKNavigationDelegate {
+    weak var target: (NSObject & WKNavigationDelegate)?
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        super.responds(to: aSelector) || (target?.responds(to: aSelector) ?? false)
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? { target }
+
+    private func isInterruption(_ error: Error) -> Bool {
+        let error = error as NSError
+        if error.domain == NSURLErrorDomain { return error.code == NSURLErrorCancelled }
+        // 102 : chargement interrompu ; 204 : contenu pris en charge par le lecteur (vidéo, son).
+        if error.domain == "WebKitErrorDomain" { return error.code == 102 || error.code == 204 }
+        return false
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if isInterruption(error) {
+            NSLog("Vazimba : chargement interrompu, ignoré (%@)", error.localizedDescription)
+            return
+        }
+        target?.webView?(webView, didFail: navigation, withError: error)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if isInterruption(error) {
+            NSLog("Vazimba : chargement interrompu, ignoré (%@)", error.localizedDescription)
+            return
+        }
+        target?.webView?(webView, didFailProvisionalNavigation: navigation, withError: error)
     }
 }
 
