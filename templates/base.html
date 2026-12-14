@@ -4,7 +4,12 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
+    {% comment %}
+    « viewport-fit=cover » : la page s'étend sous les barres du système et gère elle-même les marges.
+    Pas dans l'app Android : sur Android 15 et plus, la page passait alors sous la barre d'état
+    (heure, réseau, batterie) et l'en-tête la recouvrait. Sans cette option, l'app réserve la place.
+    {% endcomment %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no{% if vz_native != 'android' %}, viewport-fit=cover{% endif %}">
 
     <!-- Titre surchargeable par page : toutes les pages s'appelaient
          « Vazimba », ce qui rend les onglets et l'historique du navigateur
