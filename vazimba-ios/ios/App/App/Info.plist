@@ -14,6 +14,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -22,8 +27,22 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<true/>
+	<key>ITSEncryptionExportComplianceCode</key>
+	<string>ce2dc352-a100-4d3b-9b2b-7a70562348cc</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Vazimba utilise l'appareil photo pour vos photos, vos stories, vos lives et vos appels vidéo.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Vazimba utilise votre position pour indiquer une adresse de livraison ou situer un lieu sur la carte, quand vous le demandez.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Vazimba utilise le micro pour vos messages vocaux, vos vidéos, vos lives et vos appels.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Vazimba enregistre dans vos photos les images que vous choisissez de garder.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Vazimba accède à vos photos pour que vous puissiez les publier ou les envoyer.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -66,21 +85,6 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>CFBundleLocalizations</key>
-	<array>
-		<string>fr</string>
-		<string>en</string>
-	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>Vazimba utilise l'appareil photo pour vos photos, vos stories, vos lives et vos appels vidéo.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Vazimba utilise le micro pour vos messages vocaux, vos vidéos, vos lives et vos appels.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Vazimba accède à vos photos pour que vous puissiez les publier ou les envoyer.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Vazimba enregistre dans vos photos les images que vous choisissez de garder.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Vazimba utilise votre position pour indiquer une adresse de livraison ou situer un lieu sur la carte, quand vous le demandez.</string>
 	<key>WKAppBoundDomains</key>
 	<array>
 		<string>www.vazimba.io</string>
