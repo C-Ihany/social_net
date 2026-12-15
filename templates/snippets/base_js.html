@@ -41,6 +41,7 @@
 				return '<pre class="hljs"><code>' + md.utils.escapeHtml(str) + '</code></pre>';
 			},
 			linkify: true,
+			breaks: true,   // un retour à la ligne tapé reste un retour à la ligne
 		});
 		var result = md.render(str);
 		return result.trim();   // supprime le \n final que markdown-it ajoute toujours

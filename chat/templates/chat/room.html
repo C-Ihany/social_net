@@ -202,7 +202,7 @@
                               aria-label="{% trans 'Écrire un message…' %}"
                               rows="1"
                               inputmode="text"
-                              enterkeyhint="send"></textarea>
+                              enterkeyhint="enter"></textarea>
                     <!-- Bouton annuler enregistrement (caché par défaut) -->
                     <button type="button" id="rec-cancel-btn" class="vz-icon-btn vz-icon-btn--lg vz-icon-btn--danger chat-mic-btn chat-mic-btn--danger" title="{% trans 'Annuler' %}" aria-label="{% trans 'Annuler' %}" hidden>
                         <span class="material-icons" aria-hidden="true">delete</span>
@@ -1083,8 +1083,12 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             });
         }
         if(inputEl){
+            /* Téléphone et tablette (clavier à l'écran) : Entrée va à la ligne, on envoie avec le
+               bouton. Ordinateur : Entrée envoie, Maj+Entrée va à la ligne. */
+            var touchKeyboard = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            if(!touchKeyboard) inputEl.setAttribute('enterkeyhint', 'send');
             inputEl.addEventListener('keydown', function(e){
-                if(e.key === 'Enter' && !e.shiftKey){
+                if(e.key === 'Enter' && !e.shiftKey && !touchKeyboard && !e.isComposing){
                     e.preventDefault();
                     sendMessage();
                 }
