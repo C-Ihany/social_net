@@ -1074,7 +1074,26 @@ def append_unread_msg_if_not_connected(room, user, connected_users, message):
 			unread_msgs.save()
 		except UnreadChatRoomMessages.DoesNotExist:
 			UnreadChatRoomMessages(room=room, user=user, count=1, most_recent_message=message).save()
+		_push_new_message(room, user, message)
 	return
+
+
+def _push_new_message(room, user, preview):
+	"""Notification push (iPhone, navigateur) du message reçu, à la personne qui n'a pas la
+	conversation ouverte. Avant, seule la cloche dans l'application était prévenue : téléphone
+	verrouillé ou application fermée, un message n'annonçait rien."""
+	try:
+		from django.urls import reverse
+		from notification.models import PushSubscription
+		sender = room.user2 if user.pk == room.user1_id else room.user1
+		PushSubscription.send_notification(
+			user=user,
+			title=sender.username,
+			body=(preview or '')[:160],
+			url=reverse('chat:private-chat-room') + f'?room_id={room.id}',
+		)
+	except Exception:
+		logger.exception('[CHAT] notification push du message')
 
 # When a user connects, reset their unread message count.
 @database_sync_to_async

@@ -108,6 +108,40 @@ class RealtimeNotificationTests(TransactionTestCase):
             await comm.disconnect()
         asyncio.run(scenario())
 
+    def test_chat_message_sends_push_to_absent_recipient_only(self):
+        """Un message annonce une notification push à la personne qui n'a pas la conversation
+        ouverte ; rien pour l'auteur, rien si elle est déjà dans la conversation."""
+        from unittest import mock
+        from notification.models import PushSubscription
+
+        async def scenario(with_recipient):
+            ca = self._chat_comm(self.a)
+            await ca.connect()
+            await ca.send_json_to({'command': 'join', 'room': str(self.room.id)})
+            cb = None
+            if with_recipient:
+                cb = self._chat_comm(self.b)
+                await cb.connect()
+                await cb.send_json_to({'command': 'join', 'room': str(self.room.id)})
+                await self._drain(cb, lambda d: d.get('join'))
+            await ca.send_json_to({'command': 'send', 'room': str(self.room.id), 'message': 'salut ben'})
+            await self._drain(ca, lambda d: d.get('message') == 'salut ben')
+            await ca.disconnect()
+            if cb:
+                await cb.disconnect()
+
+        with mock.patch.object(PushSubscription, 'send_notification') as push:
+            asyncio.run(scenario(False))
+        self.assertEqual(push.call_count, 1)
+        kwargs = push.call_args.kwargs
+        self.assertEqual(kwargs['user'], self.b)
+        self.assertEqual((kwargs['title'], kwargs['body']), ('ana', 'salut ben'))
+        self.assertIn(f'room_id={self.room.id}', kwargs['url'])
+
+        with mock.patch.object(PushSubscription, 'send_notification') as push:
+            asyncio.run(scenario(True))
+        self.assertEqual(push.call_count, 0)
+
     def test_chat_message_pushes_badge_then_open_room_clears_it(self):
         async def scenario():
             bell = self._notif_comm(self.b)
