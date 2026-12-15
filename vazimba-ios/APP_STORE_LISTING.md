@@ -20,6 +20,8 @@ Partagez vos moments, discutez en privé, suivez ce qui se passe près de chez v
 ```
 Vazimba est un réseau social ouvert à tout le monde : un fil d'actualité, une messagerie, des groupes et une place de marché, réunis au même endroit.
 
+Réservé aux personnes de 18 ans et plus.
+
 FIL D'ACTUALITÉ
 Publiez textes, photos et vidéos. Réagissez, commentez, partagez. Suivez les tendances et les publications près de chez vous.
 
@@ -41,6 +43,9 @@ Diffusez en direct et suivez les lives de votre communauté.
 VOTRE VIE PRIVÉE
 Pas de publicité ciblée, pas de revente de données. Vous pouvez bloquer un membre, signaler un contenu et supprimer votre compte à tout moment depuis l'application.
 
+UNE COMMUNAUTÉ RESPECTUEUSE
+Les contenus choquants et les comportements abusifs ne sont pas tolérés. Chaque signalement est examiné sous 24 heures ; les contenus en infraction sont retirés et leurs auteurs exclus.
+
 Disponible en français, en anglais et en malgache.
 ```
 
@@ -54,7 +59,7 @@ réseau social,amis,messages,chat,stories,vidéos,groupes,annonces,marché,live,
 - Secondaire : Style de vie
 
 ## Adresses
-- Assistance : https://www.vazimba.io/legal/cgu/
+- Assistance : https://www.vazimba.io/legal/cgu/#contact
 - Politique de confidentialité : https://www.vazimba.io/legal/confidentialite/
 
 ## Notes pour la vérification (à adapter)
