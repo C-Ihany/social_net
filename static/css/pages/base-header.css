@@ -528,7 +528,8 @@
         right: 8px !important;
         width: auto !important;
         max-width: 100% !important;
-        max-height: calc(100dvh - 64px - 68px) !important;
+        /* haut + marge de 10px + barre du bas (zone sûre de l'iPhone comprise) + 8px d'air */
+        max-height: calc(100dvh - 74px - var(--bnav-h, 58px) - 8px) !important;
         transform: none !important;
         overflow-x: hidden !important;
         touch-action: pan-y !important;
@@ -541,7 +542,8 @@
         left: auto !important;
         width: calc(100vw - 16px) !important;
         max-width: 310px !important;
-        max-height: calc(100dvh - 68px - 68px) !important;
+        /* haut + marge de 10px + barre du bas (zone sûre de l'iPhone comprise) + 8px d'air */
+        max-height: calc(100dvh - 78px - var(--bnav-h, 58px) - 8px) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         overscroll-behavior: contain !important;
