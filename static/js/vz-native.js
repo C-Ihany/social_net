@@ -11,6 +11,33 @@
     var platform = typeof cap.getPlatform === 'function' ? cap.getPlatform() : '';
     var cfg = window.VZ_NATIVE || {};
 
+    /* ── Liens internes : on reste dans l'application ──
+       Un lien « nouvel onglet » (target="_blank", window.open) sort de l'application et
+       s'ouvre dans le navigateur du téléphone. Pour une page de Vazimba (profil depuis le
+       chat, annonce…), on l'ouvre donc ici même ; les liens vers l'extérieur (WhatsApp,
+       itinéraire, fichiers) continuent de sortir. */
+    function internalUrl(href) {
+        try {
+            var u = new URL(href, location.href);
+            return (u.protocol === 'https:' || u.protocol === 'http:') &&
+                /^(www\.)?vazimba\.io$/.test(u.hostname) ? u.href : null;
+        } catch (e) { return null; }
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null;
+        if (!a || a.hasAttribute('download') || e.defaultPrevented) return;
+        var url = internalUrl(a.getAttribute('href') || '');
+        if (!url) return;
+        e.preventDefault();
+        location.assign(url);
+    });
+    var nativeOpen = window.open;
+    window.open = function (href, target) {
+        var url = href ? internalUrl(String(href)) : null;
+        if (url && (!target || target === '_blank')) { location.assign(url); return window; }
+        return nativeOpen.apply(window, arguments);
+    };
+
     /* ── Notifications push (iPhone) ── */
     var push = plugins.PushNotifications;
     if (!push || platform !== 'ios' || !cfg.registerUrl) return;
