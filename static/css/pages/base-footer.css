@@ -47,6 +47,9 @@
     transition: transform .15s;
 }
 .vz-footer-badge:hover img { transform: translateY(-1px); }
+.vz-footer-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; }
+/* Badge Apple : pas de marge interne, 40px = hauteur visible du badge Google */
+.vz-footer-badge--apple img { height: 40px; margin-left: 0; }
 
 .vz-footer-h {
     font-size: .74rem;

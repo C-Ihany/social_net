@@ -6637,3 +6637,15 @@ msgstr "Fitsipika sy fitarainana"
 
 msgid "Nous contacter"
 msgstr "Mifandraisa aminay"
+
+msgid "Téléchargez l'application"
+msgstr "Alaivo ny rindrambaiko"
+
+msgid "Vazimba sur l’App Store"
+msgstr "Vazimba ao amin'ny App Store"
+
+msgid "Télécharger dans l’App Store"
+msgstr "Alaivo ao amin'ny App Store"
+
+msgid "Appli iPhone"
+msgstr "Rindrambaiko iPhone"

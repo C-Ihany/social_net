@@ -6552,3 +6552,15 @@ msgstr "Rules and reporting"
 
 msgid "Nous contacter"
 msgstr "Contact us"
+
+msgid "Téléchargez l'application"
+msgstr "Download the app"
+
+msgid "Vazimba sur l’App Store"
+msgstr "Vazimba on the App Store"
+
+msgid "Télécharger dans l’App Store"
+msgstr "Download on the App Store"
+
+msgid "Appli iPhone"
+msgstr "iPhone app"
