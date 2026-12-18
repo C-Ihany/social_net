@@ -1139,3 +1139,15 @@ a.create-box-action { color: var(--text-muted); text-decoration: none; }
     .photos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -.75rem; }
     .photo-thumb, .photo-thumb-overlay { border-radius: 0; }
 }
+
+/* Profil mobile : seuls le nom et la bio restent à droite de l'avatar ; les compteurs,
+   le lieu et les pastilles repartent du bord gauche, sous l'avatar, sur toute la largeur
+   (avant : tout était empilé dans la colonne de droite, 104px perdus à gauche). */
+@media (max-width: 768px) {
+    .profile-stats-row {
+        margin-left: -104px;       /* annule le padding-left de .avatar-area */
+        margin-top: .9rem;         /* passe sous l'avatar même sans bio */
+        align-items: center;
+        gap: .4rem .6rem;
+    }
+}
