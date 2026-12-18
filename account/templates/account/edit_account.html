@@ -4,6 +4,7 @@
 {% block page_title %}{% trans "Edit my profile" %} — Vazimba{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'vendor/cropperjs/cropper.min.css' %}">
 <link rel="stylesheet" href="{% static 'css/pages/account-edit_account.css' %}">
 
 <div class="edit-page">
@@ -250,6 +251,8 @@
     </div>
 </div>
 
+{# Cropper.js 1.6.2 (MIT), servi par le site : son chargement avait disparu en mai 2026 et « Valider » ne faisait plus rien. #}
+<script src="{% static 'vendor/cropperjs/cropper.min.js' %}"></script>
 <script type="text/javascript">
     var cropper;
     var imageFile;
@@ -266,8 +269,25 @@
             disableImageOverlay();
             var imageField = document.getElementById('id_profile_image_display');
             imageField.src = dataUrl;
+            if (typeof Cropper === 'undefined') {
+                /* Bibliothèque de recadrage indisponible : carré centré, « Valider » marche quand même. */
+                var probe = new Image();
+                probe.onload = function() {
+                    var side = Math.min(probe.naturalWidth, probe.naturalHeight);
+                    setImageCropProperties(dataUrl, (probe.naturalWidth - side) / 2,
+                                           (probe.naturalHeight - side) / 2, side, side);
+                };
+                probe.src = dataUrl;
+                return;
+            }
+            /* Zone de recadrage agrandie (la vignette de 90px est trop petite pour cadrer au doigt). */
+            document.getElementById('id_image_container').classList.add('is-cropping');
+            document.querySelector('.avatar-section').classList.add('is-cropping');
             cropper = new Cropper(imageField, {
                 aspectRatio: 1/1,
+                viewMode: 1,
+                autoCropArea: 1,
+                dragMode: 'move',
                 crop: function(event) {
                     setImageCropProperties(dataUrl, event.detail.x, event.detail.y,
                                           event.detail.width, event.detail.height);
@@ -319,6 +339,10 @@
     }
 
     function cropImage(image, x, y, width, height) {
+        if (!image) {
+            vzAlert("{% trans 'La photo n’est pas encore prête. Patientez un instant puis réessayez.'|escapejs %}");
+            return;
+        }
         base64ImageString = isImageSizeValid(image);
         if (base64ImageString != null) {
             displayLoadingSpinner(true);
@@ -331,7 +355,7 @@
                     "cropX": cropX, "cropY": cropY,
                     "cropWidth": cropWidth, "cropHeight": cropHeight
                 },
-                timeout: 10000,
+                timeout: 30000,
                 success: function(data) {
                     if (data.result == "success") { window.location.reload(); }
                     else { vzAlert(data.exception || "{% trans 'Une erreur est survenue'|escapejs %}"); }

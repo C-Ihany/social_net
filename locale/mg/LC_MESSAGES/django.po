@@ -6649,3 +6649,6 @@ msgstr "Alaivo ao amin'ny App Store"
 
 msgid "Appli iPhone"
 msgstr "Rindrambaiko iPhone"
+
+msgid "La photo n’est pas encore prête. Patientez un instant puis réessayez."
+msgstr "Mbola tsy vonona ny sary. Andraso kely dia avereno."

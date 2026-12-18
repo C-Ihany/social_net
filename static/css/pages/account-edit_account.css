@@ -202,3 +202,16 @@
 .phone-channels { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center;
     margin-top: .5rem; font-size: .85rem; color: var(--text-muted); }
 .phone-channels label { display: inline-flex; align-items: center; gap: .3rem; color: var(--text); cursor: pointer; }
+
+/* ── Recadrage de la photo de profil (Cropper.js) ── */
+.avatar-section.is-cropping { flex-direction: column; align-items: stretch; }
+.avatar-section.is-cropping .avatar-info { display: none; }
+.avatar-section.is-cropping #id_image_crop_confirm { margin-bottom: .8rem; }
+.image-container.is-cropping {
+    width: 100%; max-width: 320px; height: 320px;
+    margin: 0 auto; cursor: default;
+}
+.image-container.is-cropping #id_middle_container { display: none; }
+/* Aperçu rond : la photo de profil est affichée en cercle partout */
+.image-container.is-cropping .cropper-view-box,
+.image-container.is-cropping .cropper-face { border-radius: 50%; }

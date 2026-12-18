@@ -6564,3 +6564,6 @@ msgstr "Download on the App Store"
 
 msgid "Appli iPhone"
 msgstr "iPhone app"
+
+msgid "La photo n’est pas encore prête. Patientez un instant puis réessayez."
+msgstr "The photo is not ready yet. Wait a moment and try again."
