@@ -1,0 +1,21 @@
+/* Aperçu public d'une publication (visiteur non connecté). Jetons Lagon uniquement. */
+.pp-wrap { max-width: 620px; margin: 0 auto; padding: 24px 14px 48px; }
+.pp-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow); overflow: hidden;
+}
+.pp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+.pp-author { font-weight: 700; color: var(--text); }
+.pp-date { font-size: .85rem; color: var(--text-muted); white-space: nowrap; }
+.pp-title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin: 12px 20px 0; }
+.pp-text { margin: 10px 20px 0; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+.pp-media { position: relative; margin-top: 16px; background: var(--bg-secondary); }
+.pp-media img { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.pp-play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: 64px; color: var(--on-media); text-shadow: 0 2px 12px var(--scrim);
+}
+.pp-cta { padding: 18px 20px 20px; border-top: 1px solid var(--border); margin-top: 16px; }
+.pp-media + .pp-cta { margin-top: 0; }
+.pp-cta p { margin: 0 0 12px; color: var(--text-muted); font-size: .92rem; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 10px; }

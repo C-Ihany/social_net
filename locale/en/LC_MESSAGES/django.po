@@ -6567,3 +6567,12 @@ msgstr "iPhone app"
 
 msgid "La photo n’est pas encore prête. Patientez un instant puis réessayez."
 msgstr "The photo is not ready yet. Wait a moment and try again."
+
+msgid "Voir cette publication sur Vazimba."
+msgstr "See this post on Vazimba."
+
+msgid "Connectez-vous pour voir la publication entière, réagir et commenter."
+msgstr "Sign in to see the full post, react and comment."
+
+msgid "Créer un compte"
+msgstr "Create an account"

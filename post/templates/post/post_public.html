@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{# Aperçu public d'une publication (visiteur non connecté, robots de Facebook/WhatsApp/X). #}
+
+{% block page_title %}{{ preview_title|truncatechars:70 }} — Vazimba{% endblock %}
+{% block meta_description %}{% if preview_text %}{{ preview_text|truncatechars:160 }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block extra_head %}
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:site_name"   content="Vazimba">
+<meta property="og:type"        content="article">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:title"       content="{{ preview_title|truncatechars:90 }}">
+<meta property="og:description" content="{% if preview_text %}{{ preview_text|truncatechars:200 }}{% else %}{% trans 'Voir cette publication sur Vazimba.' %}{% endif %}">
+{% if preview_image %}
+<meta property="og:image"       content="{{ preview_image }}">
+<meta name="twitter:card"       content="summary_large_image">
+<meta name="twitter:image"      content="{{ preview_image }}">
+{% else %}
+<meta property="og:image"       content="{{ request.scheme }}://{{ request.get_host }}{% static 'logo/pwa-512.png' %}">
+<meta name="twitter:card"       content="summary">
+{% endif %}
+<meta name="twitter:title"       content="{{ preview_title|truncatechars:90 }}">
+<link rel="stylesheet" href="{% static 'css/pages/post-post_public.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pp-wrap">
+    <article class="pp-card">
+        <header class="pp-head">
+            <span class="pp-author">{{ post.author.username }}</span>
+            <time class="pp-date" datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"j F Y" }}</time>
+        </header>
+
+        {% if post.title %}<h1 class="pp-title">{{ post.title }}</h1>{% endif %}
+        {% if preview_text %}<p class="pp-text">{{ preview_text|truncatechars:400 }}</p>{% endif %}
+
+        {% if preview_image %}
+        <div class="pp-media">
+            <img src="{{ preview_image }}" alt="">
+            {% if preview_has_video %}<span class="material-icons pp-play" aria-hidden="true">play_circle</span>{% endif %}
+        </div>
+        {% endif %}
+
+        <footer class="pp-cta">
+            <p>{% trans "Connectez-vous pour voir la publication entière, réagir et commenter." %}</p>
+            <div class="pp-actions">
+                <a class="vz-btn vz-btn--primary" href="{% url 'login' %}?next={{ next_url|urlencode }}">{% trans "Se connecter" %}</a>
+                <a class="vz-btn vz-btn--secondary" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+            </div>
+        </footer>
+    </article>
+</div>
+{% endblock %}

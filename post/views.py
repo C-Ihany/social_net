@@ -1341,9 +1341,67 @@ def repost_post(request):
 
     return JsonResponse({"reposted": reposted, "repost_count": repost_count})
 
-@login_required(login_url='login')
+def _post_public_preview(request, post_id):
+    """Aperçu public d'une publication, pour un visiteur non connecté.
+
+    C'est ce que lisent Facebook, WhatsApp, X… quand un lien de publication est
+    partagé : sans cette page, ils étaient renvoyés vers « Se connecter » et
+    l'aperçu montrait le logo au lieu de la publication.
+
+    Seules les publications que tout membre peut voir sont montrées (publiées,
+    hors groupe privé, non retirées par la modération, capsule non scellée,
+    auteur actif), et seulement un extrait : texte court, première image, nom de
+    l'auteur. Commentaires et réactions restent réservés aux membres. Dans tous
+    les autres cas on renvoie à la connexion, comme avant.
+    """
+    from django.contrib.auth.views import redirect_to_login
+    from django.utils.html import strip_tags
+
+    try:
+        post = get_visible_post_or_404(request.user, post_id, Post.objects.select_related('author', 'group'))
+    except Http404:
+        post = None
+    if post is None or post.is_locked or not post.author.is_active:
+        return redirect_to_login(request.get_full_path(), login_url=reverse('login'))
+
+    image_url, has_video = None, False
+    for media in PostMedia.objects.filter(post=post).order_by('order', 'id')[:6]:
+        if media.media_type == PostMedia.VIDEO:
+            has_video = True
+            try:
+                candidate = media.poster.url if media.poster and media.poster.name else None
+            except Exception:
+                candidate = None
+        else:
+            candidate = media.url
+        if candidate:
+            image_url = candidate
+            break
+    if not image_url and post.header_image_url and not post.is_video():
+        image_url = post.header_image_url
+    if image_url:
+        image_url = request.build_absolute_uri(image_url)
+
+    text = ' '.join(strip_tags(post.body or '').split())
+    title = (post.title or '').strip()
+    return render(request, 'post/post_public.html', {
+        'post': post,
+        'preview_title': title or _('Publication de %(name)s') % {'name': post.author.username},
+        'preview_text': text,
+        'preview_image': image_url,
+        'preview_has_video': has_video,
+        'canonical_url': request.build_absolute_uri(reverse('post:post-detail', args=[post.pk])),
+        'next_url': reverse('post:post-detail', args=[post.pk]),
+    })
+
+
 def post_detail(request, post_id):
-    """Page de détail d'un post — toutes les réactions et tous les commentaires."""
+    """Page de détail d'un post — toutes les réactions et tous les commentaires.
+
+    Visiteur non connecté : aperçu public (voir _post_public_preview)."""
+    if not request.user.is_authenticated:
+        return _post_public_preview(request, post_id)
+
     from django.shortcuts import get_object_or_404
     from django.db.models import Count
     from django.urls import reverse

@@ -6652,3 +6652,12 @@ msgstr "Rindrambaiko iPhone"
 
 msgid "La photo n’est pas encore prête. Patientez un instant puis réessayez."
 msgstr "Mbola tsy vonona ny sary. Andraso kely dia avereno."
+
+msgid "Voir cette publication sur Vazimba."
+msgstr "Jereo ity lahatsoratra ity ao amin'ny Vazimba."
+
+msgid "Connectez-vous pour voir la publication entière, réagir et commenter."
+msgstr "Midira mba hahitana ny lahatsoratra manontolo, hihetsika ary haneho hevitra."
+
+msgid "Créer un compte"
+msgstr "Hamorona kaonty"
