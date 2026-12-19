@@ -5,7 +5,6 @@
 {% block coltype %}colM{% endblock %}
 {% block bodyclass %}{{ block.super }} dashboard vza-dashboard{% endblock %}
 {% block nav-breadcrumbs %}{% endblock %}
-{% block nav-sidebar %}{% endblock %}
 {% block content_title %}{% endblock %}
 
 {% block content %}
@@ -115,13 +114,6 @@
 
   {{ dash|json_script:"vza-data" }}
   {% endif %}
-
-  {# ── Toutes les rubriques (liste d'origine de l'administration) ── #}
-  <section class="vza-section vza-apps" aria-labelledby="vza-apps-h">
-    <h2 id="vza-apps-h">Toutes les rubriques</h2>
-    <input type="search" id="vza-app-filter" placeholder="Chercher une rubrique…" aria-label="Chercher une rubrique" autocomplete="off">
-    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
-  </section>
 
   <section class="vza-section" aria-labelledby="vza-log-h">
     <h2 id="vza-log-h">Mes dernières actions</h2>

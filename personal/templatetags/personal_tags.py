@@ -76,3 +76,48 @@ def vz_admin_dashboard(context):
     except Exception:
         logging.getLogger(__name__).exception('Tableau de bord admin : calcul impossible')
         return None
+
+
+# Menu de l'administration : ordre des rubriques (les plus utilisées d'abord) et leur icône.
+_ADMIN_NAV = (
+    ('account', 'people'), ('post', 'article'), ('stories', 'auto_stories'), ('video', 'videocam'),
+    ('group', 'groups'), ('friend', 'handshake'), ('chat', 'forum'), ('public_chat', 'campaign'),
+    ('notification', 'notifications'), ('bazar', 'storefront'), ('resto', 'restaurant'),
+    ('tourisme', 'travel_explore'), ('personal', 'home'), ('e2ee', 'lock'),
+    ('auth', 'admin_panel_settings'), ('sites', 'language'),
+)
+
+
+@register.simple_tag(takes_context=True)
+def vz_admin_nav(context):
+    """Rubriques du menu latéral de l'administration : triées, avec icône, et
+    la rubrique de la page en cours marquée (elle s'affiche dépliée)."""
+    request = context.get('request')
+    path = request.path if request is not None else ''
+    order = {label: i for i, (label, _icon) in enumerate(_ADMIN_NAV)}
+    icons = dict(_ADMIN_NAV)
+    nav = []
+    for app in context.get('available_apps') or []:
+        models = []
+        for m in app.get('models', []):
+            url = m.get('admin_url')
+            if not url:
+                continue
+            models.append({
+                'name': str(m['name'])[:1].upper() + str(m['name'])[1:],
+                'url': url,
+                'current': path.startswith(url),
+            })
+        if not models:
+            continue
+        label = app.get('app_label', '')
+        nav.append({
+            'label': label,
+            'name': str(app.get('name', label)),
+            'icon': icons.get(label, 'folder'),
+            'models': models,
+            'current': any(m['current'] for m in models) or path == app.get('app_url'),
+            '_rank': order.get(label, len(order)),
+        })
+    nav.sort(key=lambda a: (a['_rank'], a['name'].lower()))
+    return nav

@@ -1,7 +1,9 @@
 from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.utils import formats, timezone
 from django.utils.html import format_html
+from personal.admin_filters import RegionFilter
 from account.models import Account, PhoneVerification, UserBlock
 from django.contrib.auth.models import User
 
@@ -49,12 +51,12 @@ class AccountAdminForm(forms.ModelForm):
 class AccountAdmin(UserAdmin):
 	form = AccountAdminForm
 	list_display = (
-		'avatar', 'username', 'email', 'pays', 'inscrit_le', 'derniere_connexion',
-		'actif', 'equipe', 'phone_verified',
+		'avatar', 'membre', 'pays', 'inscrit_le', 'derniere_connexion',
+		'statut',
 	)
-	list_display_links = ('avatar', 'username')
+	list_display_links = ('avatar', 'membre')
 	search_fields = ('email', 'username', 'phone_number',)
-	readonly_fields = ('id', 'date_joined', 'last_login', 'cgu_accepted_at')
+	readonly_fields = ('id', 'date_inscription', 'date_derniere_connexion', 'cgu_accepted_at')
 	ordering = ('-date_joined',)
 	date_hierarchy = 'date_joined'
 	list_per_page = 50
@@ -63,9 +65,9 @@ class AccountAdmin(UserAdmin):
 	list_filter = (
 		('is_active', titled('compte actif')),
 		('is_staff', titled("accès à l'administration")),
-		'phone_verified',
+		('phone_verified', titled('téléphone vérifié')),
 		('date_joined', titled("date d'inscription")),
-		'region',
+		RegionFilter,
 	)
 	actions = ('suspend_accounts', 'reactivate_accounts')
 
@@ -84,21 +86,42 @@ class AccountAdmin(UserAdmin):
 		from regions import REGION_LABELS
 		return REGION_LABELS.get(obj.region, obj.region) if obj.region else '—'
 
+	@admin.display(description='Membre', ordering='username')
+	def membre(self, obj):
+		badge = format_html(' <span class="vza-chip is-team">Équipe</span>') if obj.is_staff else ''
+		return format_html('<span class="vza-cell-main">{}{}</span><span class="vza-cell-sub">{}</span>',
+			obj.username, badge, obj.email)
+
+	@staticmethod
+	def _short_date(value, with_time=True):
+		if not value:
+			return '—'
+		local = timezone.localtime(value)
+		return format_html('<span class="vza-nowrap" title="{}">{}</span>',
+			formats.date_format(local, 'l j F Y, H:i'),
+			formats.date_format(local, 'j b Y, H:i' if with_time else 'j b Y'))
+
 	@admin.display(description='Inscrit le', ordering='date_joined')
 	def inscrit_le(self, obj):
-		return obj.date_joined
+		return self._short_date(obj.date_joined, with_time=False)
 
 	@admin.display(description='Dernière connexion', ordering='last_login')
 	def derniere_connexion(self, obj):
+		return self._short_date(obj.last_login)
+
+	@admin.display(description="Date d'inscription")
+	def date_inscription(self, obj):
+		return obj.date_joined
+
+	@admin.display(description='Dernière connexion')
+	def date_derniere_connexion(self, obj):
 		return obj.last_login
 
-	@admin.display(description='Actif', boolean=True, ordering='is_active')
-	def actif(self, obj):
-		return obj.is_active
-
-	@admin.display(description='Équipe', boolean=True, ordering='is_staff')
-	def equipe(self, obj):
-		return obj.is_staff
+	@admin.display(description='Statut', ordering='is_active')
+	def statut(self, obj):
+		if obj.is_active:
+			return format_html('<span class="vza-chip is-ok">Actif</span>')
+		return format_html('<span class="vza-chip is-off">Suspendu</span>')
 
 	@admin.action(description='Suspendre les comptes sélectionnés')
 	def suspend_accounts(self, request, queryset):
@@ -115,7 +138,7 @@ class AccountAdmin(UserAdmin):
 		('Profil', {'fields': ('profile_image', 'cover_image', 'bio', 'location', 'region')}),
 		('Téléphone', {'fields': ('phone_number', 'phone_verified')}),
 		('Permissions', {'fields': ('is_active', 'is_admin', 'is_staff', 'is_superuser')}),
-		('Dates', {'fields': ('date_joined', 'last_login')}),
+		('Dates', {'fields': ('date_inscription', 'date_derniere_connexion')}),
 		('CGU & Confidentialité', {'fields': ('cgu_accepted_at',)}),
 	)
 

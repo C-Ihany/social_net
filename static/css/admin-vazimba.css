@@ -3,7 +3,8 @@
    1) jetons : la palette « Lagon » du site, en clair et en sombre ;
    2) correspondance avec les variables de l'administration Django ;
    3) composants de l'administration (en-tête, menu, tableaux, formulaires) ;
-   4) tableau de bord (préfixe .vza-). */
+   4) tableau de bord (préfixe .vza-) ;
+   5) coque : en-tête, menu latéral, listes et filtres. */
 
 /* ── 1. Jetons (repris de static/css/zoot-base.css) ── */
 :root, html[data-theme="light"] {
@@ -181,21 +182,6 @@ fieldset .form-row:last-child { border-bottom: 0; }
 .aligned label, label { color: var(--vz-text); font-weight: 600; }
 .help, p.help, form p.help, div.help { color: var(--vz-muted); font-size: .8rem; }
 
-/* Menu latéral */
-#nav-sidebar { background: var(--vz-card); border-right: 1px solid var(--vz-border); }
-.toggle-nav-sidebar { background: var(--vz-card); border-right: 1px solid var(--vz-border); color: var(--vz-accent); }
-#nav-sidebar .module { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-#nav-sidebar .module caption { background: transparent; border: 0; color: var(--vz-muted); padding: 14px 16px 4px; }
-#nav-sidebar .module caption a { color: var(--vz-muted); }
-#nav-sidebar .module th, #nav-sidebar .module td { border: 0; padding: 6px 16px; background: transparent; }
-#nav-sidebar .module tr:hover th, #nav-sidebar .module tr:hover td { background: var(--vz-hover); }
-#nav-sidebar .current-model { background: rgba(var(--vz-accent-rgb), .12); }
-#nav-sidebar .current-model a { color: var(--vz-accent-dk); font-weight: 700; }
-#nav-filter {
-    background: var(--vz-soft); color: var(--vz-text);
-    border: 1px solid var(--vz-border); border-radius: 10px; padding: 8px 10px; margin: 12px 12px 4px; width: calc(100% - 24px);
-}
-
 /* Champs et boutons */
 input[type=text], input[type=password], input[type=email], input[type=url], input[type=number],
 input[type=tel], input[type=search], input[type=date], input[type=time], textarea, select, .vTextField {
@@ -249,18 +235,6 @@ tbody tr:nth-child(odd), tbody tr:nth-child(even), .row1, .row2 { background: va
     border-radius: 8px; padding: 5px 10px; background: var(--vz-hover); color: var(--vz-text);
 }
 .paginator .this-page { background: var(--vz-accent); color: var(--vz-on-accent); }
-
-/* Filtres de liste */
-#changelist-filter {
-    background: var(--vz-card); border: 1px solid var(--vz-border); border-radius: var(--vz-radius);
-    box-shadow: var(--vz-shadow); margin: 0; align-self: flex-start; position: sticky; top: 70px;
-    max-height: calc(100vh - 90px); overflow-y: auto;
-}
-#changelist-filter h2 { background: transparent; color: var(--vz-text); padding: 14px 16px 8px; font-size: .78rem; letter-spacing: .05em; }
-#changelist-filter h3, #changelist-filter details > summary { color: var(--vz-muted); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
-#changelist-filter li.selected a { color: var(--vz-accent-dk); font-weight: 700; }
-#changelist-filter a:hover { color: var(--vz-accent); }
-#changelist-filter-extra-actions a { color: var(--vz-accent); }
 
 /* Messages */
 ul.messagelist li { border-radius: 12px; margin: 10px 40px 0; border: 1px solid var(--vz-border); color: var(--vz-text); }
@@ -393,23 +367,6 @@ a.vza-tile:hover { border-color: var(--vz-accent); color: var(--vz-text); }
 .vza-log .material-icons { font-size: 1.1rem; color: var(--vz-muted); }
 .vza-empty { color: var(--vz-muted); font-size: .85rem; margin: 0; padding: 0; }
 
-/* Toutes les rubriques : la liste d'origine, en grille de cartes */
-#vza-app-filter { width: min(360px, 100%); margin-bottom: 12px; }
-.vza-apps #content-main, .vza-apps { float: none; }
-.vza-apps { display: block; }
-.vza-apps .vza-app-grid, .vza-apps { --vza-col: 300px; }
-.vza-apps > div[class^="app-"], .vza-apps > .module { margin-bottom: 0; }
-.vza-apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
-.vza-apps .module table { width: 100%; }
-.vza-apps .module th { font-weight: 600; }
-.vza-apps .module td { white-space: nowrap; text-align: right; font-size: .78rem; }
-/* Le nom de la rubrique mène déjà à sa liste : le lien « Modification » fait doublon */
-.vza-apps .module td:last-child { display: none; }
-.vza-apps .module th { width: 100%; word-break: normal; overflow-wrap: anywhere; }
-.vza-apps .module tr:last-child th, .vza-apps .module tr:last-child td { border-bottom: 0; }
-.vza-apps .module tr:hover th, .vza-apps .module tr:hover td { background: var(--vz-hover); }
-.vza-apps [hidden] { display: none !important; }
-
 /* Infobulle des graphiques */
 .vza-tip {
     position: fixed; z-index: 50; pointer-events: none;
@@ -420,3 +377,271 @@ a.vza-tile:hover { border-color: var(--vz-accent); color: var(--vz-text); }
 .vza-tip strong { display: block; font-size: .95rem; }
 
 @media (prefers-reduced-motion: reduce) { .vza-q { transition: none; } }
+
+/* ── 5. Coque : en-tête, menu latéral, listes, filtres ── */
+:root { --vza-top: 58px; --vza-side: 256px; }
+.material-icons { font-size: 1.25rem; line-height: 1; vertical-align: middle; }
+
+/* En-tête */
+#container #header { height: var(--vza-top); min-height: var(--vza-top); box-sizing: border-box; padding: 0 20px; gap: 12px; }
+#branding { display: flex; align-items: center; gap: 8px; }
+.vza-icon-btn {
+    display: none; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0;
+    background: transparent; border: 0; border-radius: 10px; color: var(--vz-text); cursor: pointer;
+}
+.vza-icon-btn:hover { background: var(--vz-hover); }
+.vza-tools { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; }
+.vza-top-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px;
+    font-size: .84rem; font-weight: 600; color: var(--vz-muted) !important; text-decoration: none;
+}
+.vza-top-link:hover { background: var(--vz-hover); color: var(--vz-text) !important; }
+.vza-top-link .material-icons { font-size: 1.05rem; }
+#header .theme-toggle { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; margin: 0; padding: 0; }
+#header .theme-toggle:hover { background: var(--vz-hover); }
+
+.vza-user { position: relative; }
+.vza-user > summary {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 5px; border-radius: 999px; cursor: pointer;
+    list-style: none; border: 1px solid var(--vz-border); background: var(--vz-card); color: var(--vz-text);
+    font-size: .84rem; font-weight: 600;
+}
+.vza-user > summary::-webkit-details-marker { display: none; }
+.vza-user > summary:hover, .vza-user[open] > summary { background: var(--vz-hover); }
+.vza-user-dot {
+    width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--vz-accent); color: var(--vz-on-accent); font-weight: 700; font-size: .82rem;
+}
+.vza-user-name { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vza-user > summary .material-icons { font-size: 1.1rem; color: var(--vz-muted); }
+.vza-user-menu {
+    position: absolute; right: 0; top: calc(100% + 8px); min-width: 230px; z-index: 40; padding: 6px;
+    background: var(--vz-card); border: 1px solid var(--vz-border); border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(17,24,39,.16);
+}
+.vza-user-menu a, .vza-user-menu button, #header .vza-user-menu #logout-form button {
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 10px; margin: 0;
+    border: 0; border-radius: 9px; background: transparent; cursor: pointer; text-align: left;
+    font: inherit; font-size: .86rem; font-weight: 500; color: var(--vz-text); text-decoration: none; text-transform: none; letter-spacing: 0;
+}
+.vza-user-menu a:hover, .vza-user-menu button:hover, #header .vza-user-menu #logout-form button:hover { background: var(--vz-hover); color: var(--vz-text); }
+.vza-user-menu .material-icons { font-size: 1.1rem; color: var(--vz-muted); }
+.vza-user-menu #logout-form { display: block; margin: 0; }
+
+/* Fil d'Ariane : posé en haut de la zone de contenu, à droite du menu */
+#container > nav { position: absolute; top: var(--vza-top); left: var(--vza-side); right: 0; }
+#main > .content { padding-top: 34px; }
+.vza-dashboard #main > .content, .popup #main > .content, .login #main > .content { padding-top: 0; }
+.login #container > nav, .popup #container > nav { position: static; }
+div.breadcrumbs { padding: 14px 32px 0; font-size: .8rem; color: var(--vz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#content { padding: 14px 32px 48px; }
+ul.messagelist li { margin: 12px 32px 0; }
+
+/* Menu latéral */
+#main { align-items: flex-start; }
+#main > .content { flex: 1 1 0; min-width: 0; max-width: 100%; }
+#vza-nav {
+    flex: 0 0 var(--vza-side); width: var(--vza-side); box-sizing: border-box;
+    position: sticky; top: var(--vza-top); height: calc(100vh - var(--vza-top)); overflow-y: auto;
+    padding: 14px 10px 24px; background: var(--vz-card); border-right: 1px solid var(--vz-border);
+    scrollbar-width: thin;
+}
+.vza-nav-search {
+    display: flex; align-items: center; gap: 6px; padding: 0 10px; margin: 0 2px 10px;
+    background: var(--vz-soft); border: 1px solid var(--vz-border); border-radius: 10px;
+}
+.vza-nav-search:focus-within { border-color: var(--vz-accent); }
+.vza-nav-search .material-icons { font-size: 1.1rem; color: var(--vz-muted); }
+.vza-nav-search input, .vza-nav-search input:focus {
+    flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 0; font-size: .84rem; outline: 0; box-shadow: none; margin: 0;
+}
+.vza-nav-top, .vza-nav-app > summary {
+    display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; box-sizing: border-box;
+    border-radius: 10px; font-size: .88rem; font-weight: 600; color: var(--vz-text); text-decoration: none; cursor: pointer;
+}
+.vza-nav-top:hover, .vza-nav-app > summary:hover { background: var(--vz-hover); color: var(--vz-text); }
+.vza-nav-top .material-icons, .vza-nav-app > summary .material-icons { font-size: 1.2rem; color: var(--vz-muted); }
+.vza-nav-top.is-on { background: rgba(var(--vz-accent-rgb), .12); color: var(--vz-accent-dk); }
+.vza-nav-top.is-on .material-icons { color: var(--vz-accent); }
+.vza-nav-apps { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vz-border); display: flex; flex-direction: column; gap: 2px; }
+.vza-nav-app > summary { list-style: none; }
+.vza-nav-app > summary::-webkit-details-marker { display: none; }
+.vza-nav-app-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vza-nav-app > summary .vza-nav-chev { font-size: 1.1rem; transition: transform .15s; }
+.vza-nav-app[open] > summary .vza-nav-chev { transform: rotate(90deg); }
+.vza-nav-app[data-current] > summary .material-icons:first-child { color: var(--vz-accent); }
+.vza-nav-app ul { margin: 2px 0 6px 20px; padding: 0 0 0 10px; border-left: 1px solid var(--vz-border); }
+.vza-nav-app li { list-style: none; margin: 0; padding: 0; }
+.vza-nav-app li a {
+    display: block; padding: 7px 10px; border-radius: 8px; font-size: .84rem; font-weight: 500;
+    color: var(--vz-muted); text-decoration: none;
+}
+.vza-nav-app li a:hover { background: var(--vz-hover); color: var(--vz-text); }
+.vza-nav-app li a.is-on { background: rgba(var(--vz-accent-rgb), .12); color: var(--vz-accent-dk); font-weight: 700; }
+.vza-nav-none { margin: 12px 10px; padding: 0; color: var(--vz-muted); font-size: .84rem; }
+#vza-nav [hidden], #vza-nav-backdrop[hidden] { display: none !important; }
+#vza-nav-backdrop { position: fixed; inset: 0; z-index: 29; background: rgba(15,20,25,.45); }
+
+/* Titre de liste et bouton « Ajouter » */
+#content h1.vza-list-title { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.vza-list-count {
+    font-size: .8rem; font-weight: 700; letter-spacing: 0; color: var(--vz-muted);
+    background: var(--vz-hover); border-radius: 999px; padding: 2px 10px;
+}
+#container .object-tools { margin-top: -52px; }
+#container .object-tools a, #container .object-tools a:link, #container .object-tools a:visited {
+    font-size: .84rem; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 9px 16px; border-radius: 10px;
+}
+#container .object-tools a.addlink { background-image: none; padding-left: 16px; }
+#container .object-tools a.addlink::before { content: "+"; margin-right: 6px; font-weight: 700; }
+
+/* Recherche */
+#container #toolbar, #container #changelist #container #toolbar { padding: 14px 16px; }
+.vza-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vza-search label { display: inline-flex; margin: 0; color: var(--vz-muted); }
+#container #changelist-search #searchbar, #container #toolbar form #searchbar {
+    flex: 1 1 260px; max-width: 460px; min-width: 0; height: auto; padding: 9px 12px; margin: 0; font-size: .88rem;
+    background: var(--vz-soft); border: 1px solid var(--vz-border); border-radius: 10px;
+}
+#container #changelist-search #searchbar:focus { background: var(--vz-card); border-color: var(--vz-accent); }
+#container #toolbar form input[type=submit] {
+    height: auto; padding: 9px 16px; margin: 0; border: 0; border-radius: 10px; font-size: .84rem; font-weight: 600;
+    background: var(--vz-accent); color: var(--vz-on-accent); cursor: pointer;
+}
+#container #toolbar form input[type=submit]:hover { background: var(--vz-accent-dk); }
+#container #toolbar .quiet { color: var(--vz-muted); }
+
+/* Dates (mois, jours) : des pastilles */
+#container #changelist .toplinks {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; margin: 0;
+    border-bottom: 1px solid var(--vz-border); color: var(--vz-text); font-size: .8rem; font-weight: 600;
+}
+#container #changelist .toplinks a {
+    padding: 5px 11px; border-radius: 999px; background: var(--vz-soft); border: 1px solid var(--vz-border);
+    color: var(--vz-text); font-size: .8rem; font-weight: 500; text-decoration: none;
+}
+#container #changelist .toplinks a:hover { border-color: var(--vz-accent); color: var(--vz-accent-dk); }
+#container #changelist .toplinks a.date-back { background: transparent; border-color: transparent; color: var(--vz-accent); padding-left: 2px; }
+
+/* Actions groupées */
+#container #changelist .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; font-size: .84rem; }
+#container #changelist .actions label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--vz-muted); }
+#container #changelist .actions select { padding: 7px 10px; border-radius: 10px; min-width: 240px; max-width: 100%; }
+#container #changelist .actions .button {
+    padding: 8px 14px; margin: 0; border: 1px solid var(--vz-border); border-radius: 10px;
+    background: var(--vz-card); color: var(--vz-text); font-weight: 600; font-size: .84rem;
+}
+#container #changelist .actions .button:hover { border-color: var(--vz-accent); color: var(--vz-accent-dk); background: var(--vz-card); }
+#container #changelist .actions span.action-counter, #container #changelist .actions span.all, #container #changelist .actions span.question { margin: 0 0 0 4px; }
+
+/* Tableau */
+#container #changelist table thead th { padding: 0; white-space: nowrap; }
+#container #changelist table thead th .text a, #container #changelist table thead th .text span { padding: 11px 12px; }
+#container #changelist table tbody td, #container #changelist table tbody th { padding: 11px 12px; font-size: .88rem; }
+#container #changelist table tbody tr:last-child td, #container #changelist table tbody tr:last-child th { border-bottom: 0; }
+#container #changelist table input[type=checkbox] { accent-color: var(--vz-accent); width: 16px; height: 16px; margin: 0; }
+#container #changelist table tbody th a, #container #changelist table tbody td a { text-decoration: none; }
+.vza-cell-main { display: block; font-weight: 600; }
+.vza-cell-sub { display: block; font-size: .78rem; font-weight: 400; color: var(--vz-muted); margin-top: 1px; }
+td.nowrap, .vza-nowrap { white-space: nowrap; }
+.vza-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.vza-chip.is-ok { background: rgba(var(--vz-accent-rgb), .12); color: var(--vz-accent-dk); }
+.vza-chip.is-team { background: var(--vz-hover); color: var(--vz-muted); margin-left: 6px; vertical-align: 1px; }
+.vza-chip.is-off { background: rgba(var(--vz-danger-rgb), .12); color: var(--vz-danger); }
+
+/* Filtres : une carte à droite, les choix en pastilles */
+#container #changelist-filter {
+    flex: 0 0 232px; margin: 0 0 0 20px; padding: 0 0 6px; align-self: flex-start;
+    background: var(--vz-card); border: 1px solid var(--vz-border); border-radius: var(--vz-radius); box-shadow: var(--vz-shadow);
+    position: sticky; top: calc(var(--vza-top) + 14px); max-height: calc(100vh - var(--vza-top) - 28px); overflow-y: auto;
+}
+#container #changelist-filter h2 {
+    background: transparent; border: 0; color: var(--vz-text); padding: 14px 16px 10px; margin: 0;
+    font-size: .95rem; font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+#container #changelist-filter #changelist-filter-extra-actions { padding: 0 16px 10px; margin: 0; border: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+#container #changelist-filter-extra-actions h3, #container #changelist-filter #changelist-filter-extra-actions h3 { margin: 0; padding: 0; font-size: .78rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+#container #changelist-filter-extra-actions a, #container #changelist-filter-extra-actions a:link { color: var(--vz-accent); }
+#container #changelist-filter details { border-top: 1px solid var(--vz-border); padding: 0 16px; }
+#container #changelist-filter details > summary {
+    padding: 12px 0 10px; margin: 0; cursor: pointer; color: var(--vz-muted);
+    font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+}
+#container #changelist-filter details > summary::before { color: var(--vz-muted); }
+#container #changelist-filter ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0 0 14px; border: 0; }
+#container #changelist-filter li, #container #changelist-filter li.selected { list-style: none; margin: 0; padding: 0; border: 0; }
+#container #changelist-filter li a {
+    display: inline-block; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--vz-border);
+    background: var(--vz-soft); color: var(--vz-text); font-size: .8rem; font-weight: 500; text-decoration: none; word-break: normal;
+}
+#container #changelist-filter li a:hover { border-color: var(--vz-accent); color: var(--vz-accent-dk); }
+#container #changelist-filter li.selected a { background: rgba(var(--vz-accent-rgb), .12); border-color: var(--vz-accent); color: var(--vz-accent-dk); font-weight: 700; }
+
+#container #changelist-filter ul { max-height: 230px; overflow-y: auto; }
+
+/* Écrans moyens et petits : les filtres passent au-dessus de la liste, repliés (js/admin-shell.js),
+   pour laisser toute la largeur au tableau */
+@media (max-width: 1400px) {
+    #container #changelist { flex-direction: column; align-items: stretch; }
+    #container #changelist .changelist-form-container { width: 100%; box-sizing: border-box; }
+    #container #changelist-filter {
+        order: -1; flex: none; width: auto; margin: 0 0 16px; padding: 4px 6px 6px; position: static; max-height: none; overflow: visible;
+        display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 4px;
+    }
+    #container #changelist-filter h2 { padding: 10px 10px 8px; }
+    #container #changelist-filter #changelist-filter-extra-actions { padding: 12px 10px 0; flex: 1 1 auto; }
+    #container #changelist-filter h2 + details, #container #changelist-filter-extra-actions + details { margin-left: 0; }
+    #container #changelist-filter details { border-top: 0; padding: 0 10px; flex: 0 1 auto; max-width: 100%; }
+    #container #changelist-filter details > summary {
+        padding: 6px 12px; margin: 4px 0; border: 1px solid var(--vz-border); border-radius: 999px; background: var(--vz-soft);
+        text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 600; color: var(--vz-text);
+    }
+    #container #changelist-filter details[open] { flex: 1 1 100%; }
+    #container #changelist-filter details[open] > summary { border-color: var(--vz-accent); color: var(--vz-accent-dk); }
+    #container #changelist-filter details.is-set > summary { background: rgba(var(--vz-accent-rgb), .12); border-color: var(--vz-accent); color: var(--vz-accent-dk); }
+    #container #changelist-filter ul { padding: 4px 0 10px; }
+    #container #changelist-filter h2, #container #changelist-filter-extra-actions { order: -2; }
+    .vza-filter-break { flex: 0 0 100%; height: 0; order: -1; }
+}
+
+/* Page d'une rubrique : ses listes en cartes */
+.vza-model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.vza-model-card {
+    display: flex; flex-direction: column; gap: 10px; padding: 16px 18px;
+    background: var(--vz-card); border: 1px solid var(--vz-border); border-radius: var(--vz-radius); box-shadow: var(--vz-shadow);
+}
+.vza-model-name { font-size: 1rem; font-weight: 700; color: var(--vz-text); text-decoration: none; }
+a.vza-model-name:hover { color: var(--vz-accent-dk); }
+.vza-model-links { display: flex; gap: 14px; font-size: .82rem; font-weight: 600; }
+
+/* Pagination */
+.paginator { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .84rem; }
+
+/* Fiches (ajout, modification) */
+.submit-row input, .submit-row input.default, .submit-row a.deletelink { text-transform: none; letter-spacing: 0; font-size: .86rem; }
+fieldset.module h2, fieldset.module h2.fieldset-heading { padding: 13px 16px; }
+.change-form #content-main, .delete-confirmation #content { max-width: 1100px; }
+.change-form fieldset.module { margin-bottom: 18px; }
+#content h2 { font-size: 1rem; }
+.change-form #content > h2 { color: var(--vz-muted); font-weight: 500; margin: -10px 0 16px; }
+
+@media (max-width: 1024px) {
+    .vza-icon-btn { display: inline-flex; }
+    #container #header { padding: 0 12px; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+    #container #branding, #container #user-tools { margin: 0; padding: 0; width: auto; float: none; }
+    #container > nav { left: 0; }
+    #container #changelist .actions label { flex: 1 1 100%; min-width: 0; }
+    #container #changelist .actions select { min-width: 0; flex: 1 1 auto; width: 100%; }
+    .vza-brand small, .vza-top-link span:not(.material-icons), .vza-user-name { display: none; }
+    div.breadcrumbs { padding: 12px 16px 0; }
+    #content { padding: 12px 16px 40px; }
+    ul.messagelist li { margin: 10px 16px 0; }
+    #vza-nav {
+        position: fixed; left: 0; top: 0; height: 100vh; height: 100dvh; z-index: 30; width: min(300px, 86vw);
+        transform: translateX(-102%); transition: transform .2s ease;
+    }
+    body.vza-nav-open #vza-nav { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+    body.vza-nav-open { overflow: hidden; }
+    #container .object-tools { margin-top: 0; float: none; padding: 0; margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { #vza-nav, .vza-nav-chev { transition: none !important; } }

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from personal.admin_filters import RegionFilter
 
 from .models import (
     Restaurant, MenuCategory, MenuItem, OptionGroup, Option,
@@ -14,7 +15,7 @@ class MenuCategoryInline(admin.TabularInline):
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
     list_display  = ('name', 'owner', 'category', 'region', 'is_approved', 'is_active', 'is_open', 'created_at')
-    list_filter   = ('is_approved', 'is_active', 'is_open', 'category', 'region')
+    list_filter   = ('is_approved', 'is_active', 'is_open', 'category', RegionFilter)
     search_fields = ('name', 'owner__username', 'address', 'phone')
     prepopulated_fields = {'slug': ('name',)}
     inlines = [MenuCategoryInline]
@@ -54,7 +55,7 @@ class MenuItemAdmin(admin.ModelAdmin):
 class CourierAdmin(admin.ModelAdmin):
     list_display  = ('display_name', 'user', 'restaurant', 'vehicle', 'vehicle_plate', 'region',
                      'is_approved', 'cin_verified', 'is_available', 'position_updated_at')
-    list_filter   = ('is_approved', 'cin_verified', 'is_available', 'vehicle', 'region')
+    list_filter   = ('is_approved', 'cin_verified', 'is_available', 'vehicle', RegionFilter)
     search_fields = ('user__username', 'full_name', 'phone', 'cin_number', 'vehicle_plate')
     readonly_fields = ('verified_at', 'verified_by', 'position_updated_at', 'cin_preview')
     fieldsets = (

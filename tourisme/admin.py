@@ -1,4 +1,5 @@
 from django.contrib import admin
+from personal.admin_filters import RegionFilter
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -35,7 +36,7 @@ class LieuImageInline(admin.TabularInline):
 @admin.register(LieuTouristique)
 class LieuTouristiqueAdmin(admin.ModelAdmin):
     list_display  = ('name', 'category', 'region', 'is_approved', 'views_count', 'created_at')
-    list_filter   = ('is_approved', 'category', 'region')
+    list_filter   = ('is_approved', 'category', RegionFilter)
     list_editable = ('is_approved',)
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}

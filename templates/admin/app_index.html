@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{# Page d'une rubrique (ex. /admin/resto/) : ses listes, en cartes. #}
+
+{% block bodyclass %}{{ block.super }} app-{{ app_label }} vza-app-index{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+{% for app in app_list %}&rsaquo; {{ app.name }}{% endfor %}
+</div>
+{% endblock %}
+
+{% block content_title %}{% for app in app_list %}<h1>{{ app.name }}</h1>{% endfor %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% for app in app_list %}
+  <div class="vza-model-grid">
+    {% for model in app.models %}
+    <div class="vza-model-card">
+      {% if model.admin_url %}<a class="vza-model-name" href="{{ model.admin_url }}">{{ model.name|capfirst }}</a>
+      {% else %}<span class="vza-model-name">{{ model.name|capfirst }}</span>{% endif %}
+      <span class="vza-model-links">
+        {% if model.admin_url %}<a href="{{ model.admin_url }}">Voir la liste</a>{% endif %}
+        {% if model.add_url %}<a href="{{ model.add_url }}">Ajouter</a>{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% empty %}
+  <p class="vza-empty">{% translate "You don’t have permission to view or edit anything." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
