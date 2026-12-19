@@ -4,4 +4,4 @@ from django.apps import AppConfig
 class RestoConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'resto'
-    verbose_name = 'Resto Vazimba — commandes & livraison'
+    verbose_name = 'Resto'

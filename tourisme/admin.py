@@ -76,3 +76,15 @@ class GuideTouristiqueAdmin(admin.ModelAdmin):
     def display_name_col(self, obj):
         return str(obj)
     display_name_col.short_description = 'Guide'
+
+
+from .models import LieuAvis
+
+
+@admin.register(LieuAvis)
+class LieuAvisAdmin(admin.ModelAdmin):
+    list_display   = ('lieu', 'author', 'rating', 'created_at')
+    list_filter    = ('rating', 'created_at')
+    search_fields  = ('lieu__name', 'author__username', 'comment')
+    raw_id_fields  = ('lieu', 'author')
+    date_hierarchy = 'created_at'

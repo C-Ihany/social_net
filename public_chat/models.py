@@ -3,6 +3,10 @@ from django.conf import settings
 
 
 class PublicChatRoom(models.Model):
+	class Meta:
+		verbose_name = 'Salon public'
+		verbose_name_plural = 'Salons publics'
+
 
 	# Room title
 	title 				= models.CharField(max_length=255, unique=True, blank=False,)
@@ -58,6 +62,10 @@ class PublicRoomChatMessage(models.Model):
     """
     Chat message created by a user inside a PublicChatRoom
     """
+    class Meta:
+        verbose_name = 'Message public'
+        verbose_name_plural = 'Messages publics'
+
     user                = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="Chat_message")
     room                = models.ForeignKey(PublicChatRoom, on_delete=models.CASCADE)
     timestamp           = models.DateTimeField(auto_now_add=True)

@@ -9,6 +9,10 @@ from account.models import Account
 
 # ── Continent / Country ───────────────────────────────────────────────────────
 class Continent(models.Model):
+    class Meta:
+        verbose_name = 'Continent'
+        verbose_name_plural = 'Continents'
+
     name = models.CharField(max_length=100)
 
     def __str__(self):
@@ -16,6 +20,10 @@ class Continent(models.Model):
 
 
 class Country(models.Model):
+    class Meta:
+        verbose_name = 'Pays'
+        verbose_name_plural = 'Pays'
+
     name      = models.CharField(max_length=100)
     continent = models.ForeignKey(Continent, on_delete=models.SET_NULL, null=True, blank=True)
 
@@ -185,6 +193,8 @@ class Post(models.Model):
         return reverse('post:post-detail', args=[self.pk])
 
     class Meta:
+        verbose_name = 'Publication'
+        verbose_name_plural = 'Publications'
         indexes = [
             # Profil et fil : posts d'un auteur / d'une région, du plus récent au plus ancien
             models.Index(fields=['author', '-id'], name='post_author_recent_idx'),
@@ -204,6 +214,8 @@ class Comment(models.Model):
     )
 
     class Meta:
+        verbose_name = 'Commentaire'
+        verbose_name_plural = 'Commentaires'
         ordering = ['created_at']
         indexes = [models.Index(fields=['post', 'created_at'], name='comment_post_created_idx')]
 
@@ -266,6 +278,8 @@ class PostMedia(models.Model):
     poster     = models.ImageField(upload_to='post_media/posters/', blank=True, null=True)
 
     class Meta:
+        verbose_name = 'Média de publication'
+        verbose_name_plural = 'Médias de publication'
         ordering = ['order']
 
     @property
@@ -302,6 +316,8 @@ class Follow(models.Model):
                                       related_name='be_follwed')
 
     class Meta:
+        verbose_name = 'Abonnement'
+        verbose_name_plural = 'Abonnements'
         indexes = [models.Index(fields=['user_follower', 'user'], name='follow_pair_idx')]
 
     def __str__(self):
@@ -317,6 +333,8 @@ class Hashtag(models.Model):
         return self.tag
 
     class Meta:
+        verbose_name = 'Hashtag'
+        verbose_name_plural = 'Hashtags'
         ordering = ['-count']
 
 

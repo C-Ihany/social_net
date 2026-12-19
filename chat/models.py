@@ -14,6 +14,10 @@ class PrivateChatRoom(models.Model):
 	"""
 	A private room for people to chat in.
 	"""
+	class Meta:
+		verbose_name = 'Conversation privée'
+		verbose_name_plural = 'Conversations privées'
+
 	user1               = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="user1")
 	user2               = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="user2")
 
@@ -105,6 +109,8 @@ class RoomChatMessage(models.Model):
 	objects = RoomChatMessageManager()
 
 	class Meta:
+		verbose_name = 'Message privé'
+		verbose_name_plural = 'Messages privés'
 		indexes = [models.Index(fields=['room', 'timestamp'], name='chatmsg_room_time_idx')]
 
 	def __str__(self):
@@ -187,6 +193,10 @@ class UnreadChatRoomMessages(models.Model):
 	Keep track of the number of unread messages by a specific user in a specific private chat.
 	When the user connects the chat room, the messages will be considered "read" and 'count' will be set to 0.
 	"""
+	class Meta:
+		verbose_name = 'Compteur de messages non lus'
+		verbose_name_plural = 'Compteurs de messages non lus'
+
 	room                = models.ForeignKey(PrivateChatRoom, on_delete=models.CASCADE, related_name="room")
 
 	user                = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

@@ -4,7 +4,7 @@ from django.apps import AppConfig
 class BazarConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'bazar'
-    verbose_name = 'Bazar Vazimba'
+    verbose_name = 'Bazar'
 
     def ready(self):
         # Enregistre pillow-heif comme plugin PIL dès le démarrage.

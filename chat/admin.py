@@ -36,7 +36,7 @@ class CachingPaginator(Paginator):
 
 
 class RoomChatMessageAdmin(admin.ModelAdmin):
-	list_filter = ['room',  'user', "timestamp"]
+	list_filter = ["timestamp", 'encrypted']
 	list_display = ['room',  'user', 'content',"timestamp"]
 	search_fields = ['user__username','content']
 	readonly_fields = ['id', "user", "room", "timestamp"]

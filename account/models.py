@@ -81,6 +81,10 @@ def get_default_profile_image():
 
 
 class Account(AbstractBaseUser):
+	class Meta:
+		verbose_name = 'Membre'
+		verbose_name_plural = 'Membres'
+
 	email 					= models.EmailField(verbose_name="email", max_length=60, unique=True)
 	username 				= models.CharField(max_length=30, unique=True)
 	date_joined				= models.DateTimeField(verbose_name='date joined', auto_now_add=True)
@@ -339,6 +343,8 @@ class UserBlock(models.Model):
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	class Meta:
+		verbose_name = 'Blocage entre membres'
+		verbose_name_plural = 'Blocages entre membres'
 		unique_together = ('blocker', 'blocked')
 		indexes = [models.Index(fields=['blocked', 'blocker'], name='userblock_reverse_idx')]
 

@@ -24,3 +24,14 @@ class GroupMembershipAdmin(admin.ModelAdmin):
     list_filter = ('role', 'joined_at')
     search_fields = ('user__username', 'group__name')
     raw_id_fields = ('user', 'group')
+
+
+from .models import GroupEvent
+
+
+@admin.register(GroupEvent)
+class GroupEventAdmin(admin.ModelAdmin):
+    list_display   = ('title', 'group', 'organizer', 'event_date', 'location')
+    search_fields  = ('title', 'group__name', 'organizer__username')
+    raw_id_fields  = ('group', 'organizer')
+    date_hierarchy = 'event_date'

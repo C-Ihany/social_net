@@ -1,0 +1,151 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log personal_tags %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard vza-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+{% vz_admin_dashboard as dash %}
+<div id="content-main" class="vza">
+
+  <div class="vza-head">
+    <div>
+      <h1>Tableau de bord</h1>
+      <p class="vza-sub">Bonjour {{ user.username }}. Voici l’activité de Vazimba.</p>
+    </div>
+    {% if dash %}
+    {# Un seul filtre de période, au-dessus de tout ce qu'il gouverne #}
+    <nav class="vza-period" aria-label="Période">
+      <a href="?jours=7"{% if dash.days == 7 %} class="is-on" aria-current="true"{% endif %}>7 jours</a>
+      <a href="?jours=30"{% if dash.days == 30 %} class="is-on" aria-current="true"{% endif %}>30 jours</a>
+      <a href="?jours=90"{% if dash.days == 90 %} class="is-on" aria-current="true"{% endif %}>90 jours</a>
+      <a href="?jours={{ dash.days }}&amp;actualiser=1" class="vza-refresh" title="Recalculer les chiffres maintenant (sinon toutes les 5 minutes)">
+        <span class="material-icons" aria-hidden="true">refresh</span><span class="visually-hidden">Actualiser</span>
+      </a>
+    </nav>
+    {% endif %}
+  </div>
+
+  {% if not dash %}
+  <p class="errornote">Les chiffres du tableau de bord n’ont pas pu être calculés. Les rubriques ci-dessous restent utilisables.</p>
+  {% else %}
+
+  {# ── À traiter ── #}
+  <section class="vza-section" aria-labelledby="vza-queue-h">
+    <h2 id="vza-queue-h">À traiter
+      {% if dash.queue_total %}<span class="vza-count">{{ dash.queue_total }}</span>{% endif %}
+    </h2>
+    <div class="vza-queue">
+      {% for q in dash.queue %}
+      <a class="vza-q{% if q.count %} has-work{% if q.urgent %} is-urgent{% endif %}{% endif %}" href="{{ q.url }}">
+        <span class="material-icons" aria-hidden="true">{% if q.count %}{{ q.icon }}{% else %}check_circle{% endif %}</span>
+        <span class="vza-q-n">{{ q.count }}</span>
+        <span class="vza-q-l">{{ q.label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ── Chiffres clés ── #}
+  <section class="vza-section" aria-labelledby="vza-kpi-h">
+    <h2 id="vza-kpi-h">Chiffres clés <small>{{ dash.days }} derniers jours</small></h2>
+    <div class="vza-tiles">
+      {% for t in dash.tiles %}
+      {% if t.url %}<a class="vza-tile" href="{{ t.url }}"{% if t.hint %} title="{{ t.hint }}"{% endif %}>{% else %}<div class="vza-tile"{% if t.hint %} title="{{ t.hint }}"{% endif %}>{% endif %}
+        <span class="vza-tile-l">{{ t.label }}</span>
+        <span class="vza-tile-v" data-vza-num="{{ t.value }}">{{ t.value }}</span>
+        {% if t.delta is not None %}
+        <span class="vza-delta {% if t.delta > 0 %}is-up{% elif t.delta < 0 %}is-down{% endif %}">
+          <span class="material-icons" aria-hidden="true">{% if t.delta > 0 %}arrow_upward{% elif t.delta < 0 %}arrow_downward{% else %}remove{% endif %}</span>
+          {% if t.delta > 0 %}+{% endif %}{{ t.delta }} % <span class="vza-delta-ref">vs période précédente</span>
+        </span>
+        {% elif t.note %}
+        <span class="vza-tile-note">{{ t.note }}</span>
+        {% else %}
+        <span class="vza-tile-note">pas de comparaison possible</span>
+        {% endif %}
+      {% if t.url %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ── Évolution par jour : une courbe par mesure (même forme, chacune son échelle) ── #}
+  <section class="vza-section" aria-labelledby="vza-charts-h">
+    <h2 id="vza-charts-h">Évolution par jour <small>{{ dash.days }} derniers jours</small></h2>
+    <div class="vza-charts">
+      {% for c in dash.charts %}
+      <article class="vza-card">
+        <header>
+          <h3>{{ c.title }}</h3>
+          <p class="vza-card-fig"><strong data-vza-num="{{ c.total }}">{{ c.total }}</strong> sur la période</p>
+        </header>
+        <div class="vza-chart" data-vza-chart="{{ c.id }}" role="img" aria-label="{{ c.title }} par jour, {{ c.total }} sur {{ dash.days }} jours. Le détail est dans le tableau « Voir les données »."></div>
+        <details class="vza-data"><summary>Voir les données</summary><div data-vza-table="{{ c.id }}"></div></details>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ── Répartitions ── #}
+  <section class="vza-section vza-split">
+    <article class="vza-card">
+      <header><h3>Membres par pays de résidence</h3>
+        {% if dash.no_region %}<p class="vza-card-fig">{{ dash.no_region }} sans pays renseigné</p>{% endif %}</header>
+      <div data-vza-bars="regions" data-unit="membre"></div>
+    </article>
+    <article class="vza-card">
+      <header><h3>Contenus du site</h3><p class="vza-card-fig">total à ce jour</p></header>
+      <div data-vza-bars="contents" data-unit=""></div>
+    </article>
+    <article class="vza-card">
+      <header><h3>Derniers inscrits</h3>
+        <p class="vza-card-fig"><a href="{% url 'admin:account_account_changelist' %}">Tous les membres</a></p></header>
+      <ul class="vza-list">
+        {% for m in dash.latest_members %}
+        <li><a href="{{ m.url }}">{{ m.name }}</a><time datetime="{{ m.date }}" data-vza-ago="{{ m.date }}"></time></li>
+        {% empty %}<li class="vza-empty">Aucun membre pour l’instant.</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </section>
+
+  {{ dash|json_script:"vza-data" }}
+  {% endif %}
+
+  {# ── Toutes les rubriques (liste d'origine de l'administration) ── #}
+  <section class="vza-section vza-apps" aria-labelledby="vza-apps-h">
+    <h2 id="vza-apps-h">Toutes les rubriques</h2>
+    <input type="search" id="vza-app-filter" placeholder="Chercher une rubrique…" aria-label="Chercher une rubrique" autocomplete="off">
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  </section>
+
+  <section class="vza-section" aria-labelledby="vza-log-h">
+    <h2 id="vza-log-h">Mes dernières actions</h2>
+    {% get_admin_log 8 as admin_log for_user user %}
+    {% if not admin_log %}
+    <p class="vza-empty">Aucune action récente.</p>
+    {% else %}
+    <ul class="vza-list vza-log">
+      {% for entry in admin_log %}
+      <li>
+        <span class="material-icons" aria-hidden="true">{% if entry.is_addition %}add_circle_outline{% elif entry.is_change %}edit{% else %}delete_outline{% endif %}</span>
+        <span>
+          {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+          <small>{% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% endif %}</small>
+        </span>
+        <time datetime="{{ entry.action_time|date:'c' }}" data-vza-ago="{{ entry.action_time|date:'c' }}"></time>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+<div id="vza-tip" class="vza-tip" role="status" hidden></div>
+<script src="{% static 'js/admin-dashboard.js' %}"></script>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

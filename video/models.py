@@ -47,6 +47,8 @@ class LiveRoom(models.Model):
     objects = LiveRoomQuerySet.as_manager()
 
     class Meta:
+        verbose_name = 'Live'
+        verbose_name_plural = 'Lives'
         ordering = ['-created_at']
 
     def __str__(self):

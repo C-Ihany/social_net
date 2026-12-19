@@ -535,6 +535,8 @@ class CartItem(models.Model):
     added_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = 'Article de panier'
+        verbose_name_plural = 'Articles de panier'
         ordering = ['added_at']
 
     def __str__(self):

@@ -78,6 +78,8 @@ class Group(models.Model):
     )
 
     class Meta:
+        verbose_name = 'Groupe'
+        verbose_name_plural = 'Groupes'
         ordering = ['-created_at']
 
     def __str__(self):
@@ -133,6 +135,8 @@ class GroupMembership(models.Model):
     joined_at  = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = 'Membre de groupe'
+        verbose_name_plural = 'Membres de groupe'
         unique_together = ('user', 'group')
         ordering = ['-joined_at']
 
@@ -159,6 +163,8 @@ class GroupEvent(models.Model):
     attendees   = models.ManyToManyField(Account, blank=True, related_name='attending_events')
 
     class Meta:
+        verbose_name = 'Événement de groupe'
+        verbose_name_plural = 'Événements de groupe'
         ordering = ['event_date']
 
     def __str__(self):

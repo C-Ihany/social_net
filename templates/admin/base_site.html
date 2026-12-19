@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{# Habillage Vazimba de l'administration : mêmes couleurs (palette Lagon) et même police que le site. #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Vazimba · Administration{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Icons&display=block" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin-vazimba.css' %}">
+<link rel="icon" href="{% static 'logo/pwa-96.png' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}" class="vza-brand">
+        <img src="{% static 'logo/vazimba_v2_icon.png' %}" alt="" width="30" height="30">
+        <span>Vazimba</span><small>Administration</small>
+    </a>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

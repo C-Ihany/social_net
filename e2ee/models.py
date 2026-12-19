@@ -20,6 +20,8 @@ class Device(models.Model):
     last_seen  = models.DateTimeField(auto_now=True)
 
     class Meta:
+        verbose_name = 'Appareil (chiffrement)'
+        verbose_name_plural = 'Appareils (chiffrement)'
         unique_together = ('user', 'device_id')
 
     def __str__(self):

@@ -4,9 +4,8 @@ from friend.models import FriendList, FriendRequest
 
 
 class FriendListAdmin(admin.ModelAdmin):
-    list_filter = ['user']
     list_display = ['user']
-    search_fields = ['user']
+    search_fields = ['user__username', 'user__email']
     readonly_fields = ['user',]
 
     class Meta:
@@ -17,8 +16,9 @@ admin.site.register(FriendList, FriendListAdmin)
 
 
 class FriendRequestAdmin(admin.ModelAdmin):
-    list_filter = ['sender', 'receiver']
-    list_display = ['sender', 'receiver',]
+    list_filter = ['is_active', 'timestamp']
+    list_display = ['sender', 'receiver', 'is_active', 'timestamp']
+    raw_id_fields = ['sender', 'receiver']
     search_fields = ['sender__username', 'receiver__username']
 
     class Meta:

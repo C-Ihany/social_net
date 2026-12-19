@@ -9,6 +9,8 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ['target', 'content_type', 'timestamp']
     search_fields = ['target__username',]
     readonly_fields = []
+    raw_id_fields = ['target', 'from_user']
+    date_hierarchy = 'timestamp'
 
     class Meta:
         model = Notification

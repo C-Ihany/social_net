@@ -36,6 +36,8 @@ class Notification(models.Model):
 	content_object 				= GenericForeignKey()
 
 	class Meta:
+		verbose_name = 'Notification'
+		verbose_name_plural = 'Notifications'
 		indexes = [
 			models.Index(fields=['target', '-timestamp'], name='notif_target_recent_idx'),
 			models.Index(fields=['target', 'read'], name='notif_target_read_idx'),

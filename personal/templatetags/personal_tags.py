@@ -51,3 +51,28 @@ def get_active_announcements(count=5):
         .filter(Q(end_date__isnull=True) | Q(end_date__gte=now))
         .order_by('-start_date')[:count]
     )
+
+
+@register.simple_tag(takes_context=True)
+def vz_admin_dashboard(context):
+    """Chiffres du tableau de bord de l'administration (voir personal/admin_dashboard.py).
+
+    Renvoie None en cas d'erreur : la page d'accueil de l'administration doit
+    rester utilisable même si un calcul échoue.
+    """
+    import logging
+    from personal import admin_dashboard
+
+    request = context.get('request')
+    days, refresh = admin_dashboard.DEFAULT_PERIOD, False
+    if request is not None:
+        try:
+            days = int(request.GET.get('jours', days))
+        except (TypeError, ValueError):
+            pass
+        refresh = request.GET.get('actualiser') == '1'
+    try:
+        return admin_dashboard.build(days, refresh=refresh)
+    except Exception:
+        logging.getLogger(__name__).exception('Tableau de bord admin : calcul impossible')
+        return None

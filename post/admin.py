@@ -1,10 +1,69 @@
 from django.contrib import admin
-from post.models import Post, Continent, Country, Follow, PostMedia, Report
+from django.urls import NoReverseMatch, reverse
+from django.utils.html import format_html
+from django.utils.text import Truncator
 
-admin.site.register(Post)
+from post.models import Post, Comment, Hashtag, Continent, Country, Follow, PostMedia, Report
+
 admin.site.register(Continent)
 admin.site.register(Country)
-admin.site.register(Follow)
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display  = ('user', 'user_follower')
+    search_fields = ('user__username', 'user_follower__username')
+    raw_id_fields = ('user', 'user_follower')
+
+
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display   = ('extrait', 'author', 'status', 'post_type', 'group', 'is_pinned', 'created_at')
+    list_filter    = ('status', 'post_type', 'is_pinned', 'created_at')
+    search_fields  = ('title', 'body', 'author__username', 'author__email')
+    raw_id_fields  = ('author', 'group', 'lieu', 'annonce', 'menu_item')
+    date_hierarchy = 'created_at'
+    ordering       = ('-created_at',)
+    list_per_page  = 50
+    list_select_related = ('author', 'group')
+    actions        = ('unpublish', 'publish')
+
+    @admin.display(description='Publication')
+    def extrait(self, obj):
+        text = obj.title or obj.snippet or obj.body or ''
+        return Truncator(text).chars(70) or f'(sans texte) n° {obj.pk}'
+
+    @admin.action(description='Retirer du site (repasser en brouillon)')
+    def unpublish(self, request, queryset):
+        n = queryset.update(status='draft')
+        self.message_user(request, f'{n} publication(s) retirée(s) du site.')
+
+    @admin.action(description='Remettre en ligne')
+    def publish(self, request, queryset):
+        n = queryset.update(status='published')
+        self.message_user(request, f'{n} publication(s) remise(s) en ligne.')
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display   = ('extrait', 'author', 'post', 'created_at')
+    search_fields  = ('body', 'author__username')
+    raw_id_fields  = ('author', 'post', 'parent')
+    date_hierarchy = 'created_at'
+    ordering       = ('-created_at',)
+    list_per_page  = 50
+    list_select_related = ('author', 'post')
+
+    @admin.display(description='Commentaire')
+    def extrait(self, obj):
+        return Truncator(obj.body or '').chars(80)
+
+
+@admin.register(Hashtag)
+class HashtagAdmin(admin.ModelAdmin):
+    list_display  = ('tag', 'count')
+    search_fields = ('tag',)
+    ordering      = ('-count',)
 
 @admin.register(PostMedia)
 class PostMediaAdmin(admin.ModelAdmin):
@@ -15,12 +74,27 @@ class PostMediaAdmin(admin.ModelAdmin):
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
-    list_display   = ('id', 'reporter', 'content_type', 'object_id', 'reason', 'status', 'created_at')
+    list_display   = ('id', 'reporter', 'cible', 'reason', 'status', 'created_at')
+    list_select_related = ('reporter', 'content_type')
+    ordering       = ('-created_at',)
     list_filter    = ('status', 'reason', 'content_type')
     search_fields  = ('reporter__username',)
     readonly_fields = ('reporter', 'content_type', 'object_id', 'reason', 'comment', 'created_at')
     date_hierarchy = 'created_at'
     actions        = ['takedown_and_suspend', 'takedown_only', 'mark_reviewed', 'mark_dismissed']
+
+    @admin.display(description='Contenu signalé')
+    def cible(self, obj):
+        """Lien direct vers le contenu signalé dans l'administration."""
+        label = f'{obj.content_type.name.capitalize()} n° {obj.object_id}'
+        try:
+            url = reverse(
+                f'admin:{obj.content_type.app_label}_{obj.content_type.model}_change',
+                args=[obj.object_id],
+            )
+        except NoReverseMatch:
+            return label
+        return format_html('<a href="{}">{}</a>', url, label)
 
     def _takedown(self, request, queryset, suspend):
         from django.utils import timezone
@@ -53,32 +127,3 @@ class ReportAdmin(admin.ModelAdmin):
         from django.utils import timezone
         queryset.update(status='dismissed', reviewed_at=timezone.now())
     mark_dismissed.short_description = 'Rejeter le signalement'
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

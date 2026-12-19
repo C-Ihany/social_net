@@ -11,6 +11,10 @@ from notification.models import Notification
 
 
 class FriendList(models.Model):
+	class Meta:
+		verbose_name = "Liste d'amis"
+		verbose_name_plural = "Listes d'amis"
+
 
 	user 				= models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="user")
 	friends 			= models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="friends") 
@@ -138,6 +142,8 @@ class FriendRequest(models.Model):
 	is_active			= models.BooleanField(blank=False, null=False, default=True, db_index=True)
 
 	class Meta:
+		verbose_name = "Demande d'ami"
+		verbose_name_plural = "Demandes d'ami"
 		indexes = [models.Index(fields=['receiver', 'is_active'], name='friendreq_receiver_active_idx')]
 
 	timestamp 			= models.DateTimeField(auto_now_add=True)
