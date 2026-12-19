@@ -7,6 +7,8 @@
 
 {% block extra_head %}
 <meta name="robots" content="noindex">
+{# iPhone, dans Safari : bandeau d'Apple « Ouvrir » (application installée) ou « Voir » (App Store) #}
+{% if not vz_native %}<meta name="apple-itunes-app" content="app-id=6846164913, app-argument={{ canonical_url }}">{% endif %}
 <link rel="canonical" href="{{ canonical_url }}">
 <meta property="og:site_name"   content="Vazimba">
 <meta property="og:type"        content="article">
@@ -46,10 +48,25 @@
         <footer class="pp-cta">
             <p>{% trans "Connectez-vous pour voir la publication entière, réagir et commenter." %}</p>
             <div class="pp-actions">
-                <a class="vz-btn vz-btn--primary" href="{% url 'login' %}?next={{ next_url|urlencode }}">{% trans "Se connecter" %}</a>
+                {% if android_open_url %}<a class="vz-btn vz-btn--primary" href="{{ android_open_url }}">{% trans "Ouvrir dans l'application" %}</a>{% endif %}
+                <a class="vz-btn {% if android_open_url %}vz-btn--secondary{% else %}vz-btn--primary{% endif %}" href="{% url 'login' %}?next={{ next_url|urlencode }}">{% trans "Se connecter" %}</a>
                 <a class="vz-btn vz-btn--secondary" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
             </div>
         </footer>
+
+        {% if not vz_native %}
+        <div class="pp-apps">
+            <p>{% trans "Téléchargez l'application" %}</p>
+            <div class="pp-badges">
+                <a class="pp-badge pp-badge--apple" href="https://apps.apple.com/app/vazimba/id6846164913" target="_blank" rel="noopener" title="{% trans 'Vazimba sur l’App Store' %}">
+                    <img src="{% static 'logo/app-store-badge-fr.svg' %}" alt="{% trans 'Télécharger dans l’App Store' %}" width="127" height="40">
+                </a>
+                <a class="pp-badge" href="https://play.google.com/store/apps/details?id=com.vazimba.io" target="_blank" rel="noopener" title="{% trans 'Vazimba sur Google Play' %}">
+                    <img src="{% static 'logo/google-play-badge-fr.png' %}" alt="{% trans 'Disponible sur Google Play' %}">
+                </a>
+            </div>
+        </div>
+        {% endif %}
     </article>
 </div>
 {% endblock %}

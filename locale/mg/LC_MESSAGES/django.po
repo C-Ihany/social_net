@@ -6661,3 +6661,6 @@ msgstr "Midira mba hahitana ny lahatsoratra manontolo, hihetsika ary haneho hevi
 
 msgid "Créer un compte"
 msgstr "Hamorona kaonty"
+
+msgid "Ouvrir dans l'application"
+msgstr "Sokafy ao amin'ny rindrambaiko"

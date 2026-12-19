@@ -1392,7 +1392,22 @@ def _post_public_preview(request, post_id):
         'preview_has_video': has_video,
         'canonical_url': request.build_absolute_uri(reverse('post:post-detail', args=[post.pk])),
         'next_url': reverse('post:post-detail', args=[post.pk]),
+        'android_open_url': _android_open_url(request, post),
     })
+
+
+def _android_open_url(request, post):
+    """Sur un téléphone Android (hors application) : lien « intent » qui ouvre la
+    publication dans l'application si elle est installée, sinon sa fiche Google Play."""
+    from urllib.parse import quote
+    from ZOOT.context_processors import native_platform
+    ua = request.META.get('HTTP_USER_AGENT', '') or ''
+    if 'Android' not in ua or native_platform(request):
+        return ''
+    store = 'https://play.google.com/store/apps/details?id=com.vazimba.io'
+    path = reverse('post:post-detail', args=[post.pk])
+    return (f'intent://{request.get_host()}{path}#Intent;scheme=https;package=com.vazimba.io;'
+            f'S.browser_fallback_url={quote(store, safe="")};end')
 
 
 def post_detail(request, post_id):

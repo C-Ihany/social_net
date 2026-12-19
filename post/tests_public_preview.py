@@ -53,3 +53,36 @@ class PublicPreviewTests(TestCase):
         r = self.client.get(self.url(post))
         self.assertEqual(r.status_code, 200)
         self.assertTemplateUsed(r, 'post/post_detail.html')
+
+
+class OpenInAppTests(TestCase):
+    def setUp(self):
+        self.author = Account.objects.create_user(email='b@example.com', username='auteur2', password='x')
+        self.post = Post.objects.create(author=self.author, body='bonjour')
+        self.url = reverse('post:post-detail', args=[self.post.pk])
+
+    def test_iphone_banner_and_no_android_button_by_default(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('apple-itunes-app', html)
+        self.assertNotIn('intent://', html)
+
+    def test_android_browser_gets_open_in_app_link(self):
+        html = self.client.get(self.url, HTTP_USER_AGENT='Mozilla/5.0 (Linux; Android 14) Chrome/120').content.decode()
+        self.assertIn('intent://', html)
+        self.assertIn('package=com.vazimba.io', html)
+
+    def test_inside_the_app_no_store_prompts(self):
+        html = self.client.get(self.url, HTTP_USER_AGENT='Mozilla/5.0 (Linux; Android 14) VazimbaApp/1.5 Android').content.decode()
+        self.assertNotIn('intent://', html)
+        self.assertNotIn('apple-itunes-app', html)
+
+    def test_association_files(self):
+        r = self.client.get('/.well-known/apple-app-site-association')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'application/json')
+        self.assertIn('com.vazimba.io', r.content.decode())
+        self.assertEqual(self.client.get('/.well-known/assetlinks.json').status_code, 404)
+        with self.settings(ANDROID_APP_SHA256=['AA:BB']):
+            r = self.client.get('/.well-known/assetlinks.json')
+            self.assertEqual(r.status_code, 200)
+            self.assertIn('AA:BB', r.content.decode())

@@ -6576,3 +6576,6 @@ msgstr "Sign in to see the full post, react and comment."
 
 msgid "Créer un compte"
 msgstr "Create an account"
+
+msgid "Ouvrir dans l'application"
+msgstr "Open in the app"

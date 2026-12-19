@@ -51,6 +51,11 @@ if not DEBUG:
 
 AUTH_USER_MODEL = 'account.Account'
 LOGIN_URL = '/login/'
+
+# Empreintes SHA-256 des certificats qui signent l'application Android (Play Console →
+# Intégrité de l'application), séparées par des virgules. Servies dans
+# /.well-known/assetlinks.json pour que les liens du site ouvrent l'application.
+ANDROID_APP_SHA256 = [p.strip() for p in os.environ.get('ANDROID_APP_SHA256', '').split(',') if p.strip()]
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/login/'
 

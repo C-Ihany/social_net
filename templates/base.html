@@ -918,6 +918,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var _lastBackMs = 0;
 
+    /* Lien du site ouvert dans l'application (publication partagée, bannière « Ouvrir »…) :
+       on y va. `appUrlOpen` = application déjà lancée ; `getLaunchUrl` = lancée par le lien. */
+    function vzOpenAppLink(u) {
+        try {
+            var x = new URL(u);
+            if (!/^(www\.)?vazimba\.io$/i.test(x.hostname)) return;
+            var target = x.pathname + x.search + x.hash;
+            if (target !== location.pathname + location.search + location.hash) location.href = target;
+        } catch (e) {}
+    }
+    try {
+        cap.Plugins.App.addListener('appUrlOpen', function (ev) { if (ev && ev.url) vzOpenAppLink(ev.url); });
+        if (cap.Plugins.App.getLaunchUrl && !sessionStorage.getItem('vzLaunchUrlDone')) {
+            cap.Plugins.App.getLaunchUrl().then(function (r) {
+                sessionStorage.setItem('vzLaunchUrlDone', '1');
+                if (r && r.url) vzOpenAppLink(r.url);
+            }).catch(function () {});
+        }
+    } catch (e) {}
+
     cap.Plugins.App.addListener('backButton', function (info) {
 
         /* 1. Override spécifique à la page */
