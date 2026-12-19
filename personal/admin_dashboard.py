@@ -1,7 +1,8 @@
 """Chiffres du tableau de bord de l'administration (page d'accueil de /admin/).
 
-Tout est calculé ici, puis gardé cinq minutes en cache : la page d'accueil de
-l'administration ne doit jamais ralentir le site. `build(days)` renvoie un
+Les statistiques sont calculées ici, puis gardées cinq minutes en cache : la page
+d'accueil de l'administration ne doit jamais ralentir le site. Les compteurs
+« À traiter » sont, eux, relus à chaque affichage. `build(days)` renvoie un
 dictionnaire prêt à être affiché (tuiles, files d'attente, séries par jour).
 """
 from datetime import timedelta
@@ -71,14 +72,14 @@ def _active_user_ids(start, end):
 
 def _compute(days):
     from account.models import Account
-    from bazar.models import Annonce, SellerVerification
+    from bazar.models import Annonce
     from chat.models import RoomChatMessage
     from group.models import Group
-    from post.models import Comment, Post, Reaction, Report
+    from post.models import Comment, Post, Reaction
     from regions import REGION_LABELS
-    from resto.models import Courier, Order, Restaurant
+    from resto.models import Order, Restaurant
     from stories.models import Story
-    from tourisme.models import GuideTouristique, LieuTouristique
+    from tourisme.models import LieuTouristique
     from video.models import LiveRoom
 
     now = timezone.now()
@@ -119,27 +120,6 @@ def _compute(days):
          'hint': 'Nombre de messages envoyés ; leur contenu n’est pas compté ni lu.'},
         {'label': 'Commandes Resto', 'value': orders, 'delta': orders_delta,
          'url': _admin_url('resto_order_changelist')},
-    ]
-
-    queue = [
-        {'label': 'Signalements à traiter', 'icon': 'flag', 'urgent': True,
-         'count': Report.objects.filter(status='pending').count(),
-         'url': _admin_url('post_report_changelist', '?status__exact=pending')},
-        {'label': 'Vendeurs à vérifier', 'icon': 'storefront',
-         'count': SellerVerification.objects.filter(status='pending').count(),
-         'url': _admin_url('bazar_sellerverification_changelist', '?status__exact=pending')},
-        {'label': 'Restaurants à approuver', 'icon': 'restaurant',
-         'count': Restaurant.objects.filter(is_approved=False).count(),
-         'url': _admin_url('resto_restaurant_changelist', '?is_approved__exact=0')},
-        {'label': 'Livreurs à approuver', 'icon': 'two_wheeler',
-         'count': Courier.objects.filter(is_approved=False).count(),
-         'url': _admin_url('resto_courier_changelist', '?is_approved__exact=0')},
-        {'label': 'Lieux à approuver', 'icon': 'place',
-         'count': LieuTouristique.objects.filter(is_approved=False).count(),
-         'url': _admin_url('tourisme_lieutouristique_changelist', '?is_approved__exact=0')},
-        {'label': 'Guides à vérifier', 'icon': 'hiking',
-         'count': GuideTouristique.objects.filter(is_verified=False).count(),
-         'url': _admin_url('tourisme_guidetouristique_changelist', '?is_verified__exact=0')},
     ]
 
     day_labels = [(start_day + timedelta(days=i)).isoformat() for i in range(days)]
@@ -184,8 +164,6 @@ def _compute(days):
         'days': days,
         'generated_at': now.isoformat(),
         'tiles': tiles,
-        'queue': queue,
-        'queue_total': sum(q['count'] for q in queue),
         'day_labels': day_labels,
         'charts': charts,
         'regions': regions,
@@ -193,6 +171,37 @@ def _compute(days):
         'contents': contents,
         'latest_members': latest_members,
     }
+
+
+def _queue():
+    """Ce qui attend une décision. Jamais mis en cache : dès qu'un signalement est
+    traité ou supprimé, le compteur doit le montrer au chargement suivant."""
+    from bazar.models import SellerVerification
+    from post.models import Report
+    from resto.models import Courier, Restaurant
+    from tourisme.models import GuideTouristique, LieuTouristique
+
+    queue = [
+        {'label': 'Signalements à traiter', 'icon': 'flag', 'urgent': True,
+         'count': Report.objects.filter(status='pending').count(),
+         'url': _admin_url('post_report_changelist', '?status__exact=pending')},
+        {'label': 'Vendeurs à vérifier', 'icon': 'storefront',
+         'count': SellerVerification.objects.filter(status='pending').count(),
+         'url': _admin_url('bazar_sellerverification_changelist', '?status__exact=pending')},
+        {'label': 'Restaurants à approuver', 'icon': 'restaurant',
+         'count': Restaurant.objects.filter(is_approved=False).count(),
+         'url': _admin_url('resto_restaurant_changelist', '?is_approved__exact=0')},
+        {'label': 'Livreurs à approuver', 'icon': 'two_wheeler',
+         'count': Courier.objects.filter(is_approved=False).count(),
+         'url': _admin_url('resto_courier_changelist', '?is_approved__exact=0')},
+        {'label': 'Lieux à approuver', 'icon': 'place',
+         'count': LieuTouristique.objects.filter(is_approved=False).count(),
+         'url': _admin_url('tourisme_lieutouristique_changelist', '?is_approved__exact=0')},
+        {'label': 'Guides à vérifier', 'icon': 'hiking',
+         'count': GuideTouristique.objects.filter(is_verified=False).count(),
+         'url': _admin_url('tourisme_guidetouristique_changelist', '?is_verified__exact=0')},
+    ]
+    return queue
 
 
 def build(days=DEFAULT_PERIOD, refresh=False):
@@ -203,4 +212,5 @@ def build(days=DEFAULT_PERIOD, refresh=False):
     if data is None:
         data = _compute(days)
         cache.set(key, data, CACHE_SECONDS)
-    return data
+    queue = _queue()
+    return {**data, 'queue': queue, 'queue_total': sum(q['count'] for q in queue)}

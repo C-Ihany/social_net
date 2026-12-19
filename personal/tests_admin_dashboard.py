@@ -43,3 +43,23 @@ class AdminDashboardTests(TestCase):
         response = self.client.get(reverse('admin:index'))
         self.assertEqual(response.status_code, 302)
         self.assertIn('/admin/login/', response['Location'])
+
+
+class QueueIsLiveTests(TestCase):
+    def test_pending_report_counter_follows_the_database(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.contenttypes.models import ContentType
+        from post.models import Report
+        from personal import admin_dashboard
+
+        user = get_user_model().objects.create_user(
+            email='q@example.com', username='queueuser', password='x')
+        admin_dashboard.build(30, refresh=True)
+        report = Report.objects.create(
+            reporter=user, content_type=ContentType.objects.get_for_model(user),
+            object_id=user.pk, reason='spam')
+        self.assertEqual(admin_dashboard.build(30)['queue'][0]['count'], 1)
+        report.delete()
+        data = admin_dashboard.build(30)
+        self.assertEqual(data['queue'][0]['count'], 0)
+        self.assertEqual(data['queue_total'], 0)
