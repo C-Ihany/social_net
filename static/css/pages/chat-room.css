@@ -416,6 +416,8 @@
     line-height: 1.5;
     word-break: break-word;
 }
+/* Texte tapé : retours à la ligne, lignes vides et espaces conservés */
+.msg-plain { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg-p p { margin: 0; padding: 0; }
 .msg-p p + p { margin-top: .25rem; }
 .msg-p ul, .msg-p ol { margin: .25rem 0; padding-left: 1.4rem; }

@@ -41,10 +41,25 @@
 				return '<pre class="hljs"><code>' + md.utils.escapeHtml(str) + '</code></pre>';
 			},
 			linkify: true,
-			breaks: true,   // un retour à la ligne tapé reste un retour à la ligne
 		});
-		var result = md.render(str);
-		return result.trim();   // supprime le \n final que markdown-it ajoute toujours
+		/* Le texte s'affiche tel qu'il a été tapé : retours à la ligne, lignes vides, espaces et
+		   retraits sont conservés (.msg-plain : white-space pre-wrap). Chaque ligne garde la mise en
+		   forme légère (gras, italique, liens, `code`) ; seuls les blocs ``` sont rendus à part. */
+		var text = String(str == null ? '' : str).replace(/\r\n?/g, '\n')
+			.replace(/^(?:[ \t]*\n)+/, '').replace(/\s+$/, '');
+		var parts = text.split(/(^```[^\n]*\n[\s\S]*?\n```[ \t]*$)/m);
+		var out = '';
+		for (var i = 0; i < parts.length; i++) {
+			var part = parts[i];
+			if (i % 2) { out += md.render(part).trim(); continue; }
+			if (i > 0) part = part.replace(/^\n/, '');
+			if (i < parts.length - 1) part = part.replace(/\n$/, '');
+			if (part === '') continue;
+			var lines = part.split('\n');
+			for (var j = 0; j < lines.length; j++) lines[j] = md.renderInline(lines[j]);
+			out += '<span class="msg-plain">' + lines.join('\n') + '</span>';
+		}
+		return out;
 	}
 
 // ======== Sidebar ==========

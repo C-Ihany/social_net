@@ -41,6 +41,8 @@
 	-ms-word-break: break-all;
 	word-break: break-all;
 }
+/* Texte tapé : retours à la ligne, lignes vides et espaces conservés */
+.msg-plain { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 .message-container{
 	margin-top: 10px;
 	justify-content: start;
