@@ -43,6 +43,17 @@
 	<string>Vazimba enregistre dans vos photos les images que vous choisissez de garder.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Vazimba accède à vos photos pour que vous puissiez les publier ou les envoyer.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.vazimba.io</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vazimba</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
