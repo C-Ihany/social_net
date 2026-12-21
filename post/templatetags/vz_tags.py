@@ -107,3 +107,38 @@ def vz_group_icon(category):
     from group.models import Group
     return Group.CATEGORY_ICONS.get(category, 'forum')
 
+
+
+@register.inclusion_tag('snippets/og_meta.html', takes_context=True)
+def vz_og(context, title, description='', image=None, kind='website'):
+    """Balises d'aperçu (Open Graph / X) d'une page partageable : ce que montrent
+    Facebook, WhatsApp, Messenger… quand on y colle le lien.
+
+    `image` : un champ image, une URL, ou rien (le logo sert alors d'image).
+    """
+    from django.templatetags.static import static
+    from django.utils.html import strip_tags
+
+    request = context.get('request')
+
+    def absolute(url):
+        if not url:
+            return ''
+        if url.startswith(('http://', 'https://')) or request is None:
+            return url
+        return request.build_absolute_uri(url)
+
+    image_url = ''
+    if image:
+        try:
+            image_url = image if isinstance(image, str) else (image.url if getattr(image, 'name', '') else '')
+        except Exception:
+            image_url = ''
+    return {
+        'og_title': ' '.join(strip_tags(str(title or 'Vazimba')).split()),
+        'og_description': ' '.join(strip_tags(str(description or '')).split()),
+        'og_image': absolute(image_url),
+        'og_fallback_image': absolute(static('logo/pwa-512.png')),
+        'og_url': request.build_absolute_uri(request.path) if request is not None else '',
+        'og_kind': kind,
+    }

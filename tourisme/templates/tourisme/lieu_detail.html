@@ -5,6 +5,7 @@
 {% block meta_description %}{{ lieu.description|truncatechars:150 }}{% endblock %}
 
 {% block extra_head %}
+{% load vz_tags %}{% vz_og lieu.name lieu.description lieu.images.all.0.image 'place' %}
 <link rel="stylesheet" href="{% static 'css/pages/tourisme-lieu_detail.css' %}">
 {% endblock %}
 

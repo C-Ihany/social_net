@@ -122,3 +122,42 @@ class Announcement(models.Model):
 
 
 
+
+
+class DailyCounter(models.Model):
+    """Compteur par jour, pour les mesures simples du tableau de bord
+    (ex. visites arrivées par un lien partagé). Aucune donnée personnelle."""
+    SHARE_VIEW = 'share_view'        # aperçu public d'une publication vu par un visiteur
+    SHARE_SIGNUP = 'share_signup'    # inscription d'un visiteur arrivé par un aperçu
+
+    day = models.DateField()
+    key = models.CharField(max_length=40)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = ('day', 'key')
+        verbose_name = 'Compteur du jour'
+        verbose_name_plural = 'Compteurs par jour'
+
+    def __str__(self):
+        return f'{self.day} {self.key} = {self.count}'
+
+    @classmethod
+    def bump(cls, key):
+        """Ajoute 1 au compteur du jour. Ne lève jamais : une mesure ratée ne doit
+        pas casser la page qui la déclenche."""
+        from django.db.models import F
+        try:
+            day = timezone.localdate()
+            if not cls.objects.filter(day=day, key=key).update(count=F('count') + 1):
+                obj, created = cls.objects.get_or_create(day=day, key=key, defaults={'count': 1})
+                if not created:
+                    cls.objects.filter(pk=obj.pk).update(count=F('count') + 1)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception('DailyCounter.bump(%s) impossible', key)
+
+    @classmethod
+    def total(cls, key, start_day, end_day):
+        from django.db.models import Sum
+        return cls.objects.filter(key=key, day__gte=start_day, day__lte=end_day).aggregate(n=Sum('count'))['n'] or 0

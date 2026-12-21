@@ -4,6 +4,7 @@
 {% block page_title %}{{ guide.display_name }} — {% trans "Guide touristique" %} · Vazimba{% endblock %}
 
 {% block extra_head %}
+{% load vz_tags %}{% vz_og guide.display_name guide.bio guide.photo 'profile' %}
 <link rel="stylesheet" href="{% static 'css/pages/tourisme-guide_profile.css' %}">
 {% endblock %}
 

@@ -1,0 +1,11 @@
+<meta property="og:site_name" content="Vazimba">
+<meta property="og:type" content="{{ og_kind }}">
+{% if og_url %}<meta property="og:url" content="{{ og_url }}">{% endif %}
+<meta property="og:title" content="{{ og_title|truncatechars:90 }}">
+{% if og_description %}<meta property="og:description" content="{{ og_description|truncatechars:200 }}">{% endif %}
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ og_image }}">
+{% else %}<meta property="og:image" content="{{ og_fallback_image }}">
+<meta name="twitter:card" content="summary">
+{% endif %}<meta name="twitter:title" content="{{ og_title|truncatechars:90 }}">

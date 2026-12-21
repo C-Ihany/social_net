@@ -3,6 +3,8 @@
 {% load i18n %}
 {% block page_title %}{{ username }} — Vazimba{% endblock %}
 
+{% block extra_head %}{% load vz_tags %}{% vz_og username bio profile_image 'profile' %}{% endblock %}
+
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/pages/account-account.css' %}">
 

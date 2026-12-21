@@ -3,6 +3,8 @@
 {% block page_title %}{{ annonce.title|truncatechars:60 }} — {% trans "Bazar" %} Vazimba{% endblock %}
 {% block meta_description %}{{ annonce.description|truncatechars:150 }}{% endblock %}
 
+{% block extra_head %}{% load vz_tags %}{% vz_og annonce.title annonce.description annonce.images.all.0.image 'product' %}{% endblock %}
+
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/pages/bazar-detail.css' %}">
 

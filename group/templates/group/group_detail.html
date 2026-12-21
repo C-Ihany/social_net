@@ -3,6 +3,8 @@
 {% load post_tags %}
 {% load i18n %}
 
+{% block extra_head %}{% load vz_tags %}{% vz_og group.name group.description group.cover_url %}{% endblock %}
+
 {% block content %}
 {% include 'post/_post_card_assets.html' %}
 <link rel="stylesheet" href="{% static 'css/pages/group-group_detail.css' %}">

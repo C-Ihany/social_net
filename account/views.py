@@ -62,7 +62,13 @@ def register_view(request, *args, **kwargs):
 			# authenticate() peut renvoyer None (compte désactivé, backend
 			# indisponible) — login(request, None) lèverait une 500.
 			if account is not None:
+				came_from_share = bool(request.session.get('vz_share'))
 				login(request, account)
+				if came_from_share:
+					# Arrivé par un lien partagé puis inscrit : mesure du tableau de bord
+					from personal.models import DailyCounter
+					DailyCounter.bump(DailyCounter.SHARE_SIGNUP)
+					request.session.pop('vz_share', None)
 			else:
 				logger.warning("register_view : authentification impossible juste après l'inscription de %s", email)
 				return redirect('login')

@@ -1341,6 +1341,13 @@ def repost_post(request):
 
     return JsonResponse({"reposted": reposted, "repost_count": repost_count})
 
+import re as _re
+# Robots qui lisent un lien pour en fabriquer l'aperçu, et robots d'indexation
+_PREVIEW_BOTS = _re.compile(
+    r'bot|crawl|spider|facebookexternalhit|facebookcatalog|meta-external|whatsapp|telegram|slack|discord|'
+    r'linkedin|pinterest|skype|preview|embed|curl|wget|python|headless|lighthouse|monitor', _re.I)
+
+
 def _post_public_preview(request, post_id):
     """Aperçu public d'une publication, pour un visiteur non connecté.
 
@@ -1381,6 +1388,14 @@ def _post_public_preview(request, post_id):
         image_url = post.header_image_url
     if image_url:
         image_url = request.build_absolute_uri(image_url)
+
+    # Mesure pour le tableau de bord : un visiteur (pas un robot d'aperçu) est arrivé par un
+    # lien partagé. Le repère en session sert à compter son inscription éventuelle.
+    if not _PREVIEW_BOTS.search(request.META.get('HTTP_USER_AGENT', '') or 'bot'):
+        from personal.models import DailyCounter
+        if not request.session.get('vz_share'):
+            request.session['vz_share'] = 1
+            DailyCounter.bump(DailyCounter.SHARE_VIEW)
 
     text = ' '.join(strip_tags(post.body or '').split())
     title = (post.title or '').strip()

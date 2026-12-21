@@ -72,12 +72,27 @@ class PostMediaAdmin(admin.ModelAdmin):
     raw_id_fields = ('post',)
 
 
+class ReportedTypeFilter(admin.SimpleListFilter):
+    """Filtre « type de contenu » des signalements : seulement les types réellement signalés."""
+    title = 'type de contenu signalé'
+    parameter_name = 'type'
+
+    def lookups(self, request, model_admin):
+        from django.contrib.contenttypes.models import ContentType
+        ids = Report.objects.order_by().values_list('content_type_id', flat=True).distinct()
+        return sorted(((str(ct.pk), str(ct.model_class()._meta.verbose_name).capitalize() if ct.model_class() else ct.model)
+                       for ct in ContentType.objects.filter(pk__in=ids)), key=lambda x: x[1])
+
+    def queryset(self, request, queryset):
+        return queryset.filter(content_type_id=self.value()) if self.value() else queryset
+
+
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
     list_display   = ('id', 'reporter', 'cible', 'reason', 'status', 'created_at')
     list_select_related = ('reporter', 'content_type')
     ordering       = ('-created_at',)
-    list_filter    = ('status', 'reason', 'content_type')
+    list_filter    = ('status', 'reason', ReportedTypeFilter)
     search_fields  = ('reporter__username',)
     readonly_fields = ('reporter', 'content_type', 'object_id', 'reason', 'comment', 'created_at')
     date_hierarchy = 'created_at'

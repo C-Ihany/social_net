@@ -86,3 +86,45 @@ class OpenInAppTests(TestCase):
             r = self.client.get('/.well-known/assetlinks.json')
             self.assertEqual(r.status_code, 200)
             self.assertIn('AA:BB', r.content.decode())
+
+
+class ShareMeasureTests(TestCase):
+    def setUp(self):
+        self.author = Account.objects.create_user(email='c@example.com', username='auteur3', password='x')
+        self.post = Post.objects.create(author=self.author, body='bonjour')
+        self.url = reverse('post:post-detail', args=[self.post.pk])
+
+    def count(self, key):
+        from personal.models import DailyCounter
+        return DailyCounter.total(key, timezone.localdate(), timezone.localdate())
+
+    def test_visitor_counted_once_and_bots_ignored(self):
+        self.client.get(self.url, HTTP_USER_AGENT='facebookexternalhit/1.1')
+        self.assertEqual(self.count('share_view'), 0)
+        ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'
+        self.client.get(self.url, HTTP_USER_AGENT=ua)
+        self.client.get(self.url, HTTP_USER_AGENT=ua)
+        self.assertEqual(self.count('share_view'), 1)
+
+    def test_signup_after_preview_is_counted(self):
+        ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'
+        self.client.get(self.url, HTTP_USER_AGENT=ua)
+        r = self.client.post(reverse('register'), {
+            'email': 'nouveau@example.com', 'username': 'nouveau', 'region': 'fr',
+            'password1': 'Un-mot-de-passe-long-42', 'password2': 'Un-mot-de-passe-long-42',
+            'accept_terms': 'on',
+        }, HTTP_USER_AGENT=ua)
+        self.assertTrue(Account.objects.filter(username='nouveau').exists(), r.content.decode()[:300])
+        self.assertEqual(self.count('share_signup'), 1)
+
+
+class OtherPagesPreviewTagsTests(TestCase):
+    def test_profile_and_group_pages_carry_preview_tags(self):
+        from group.models import Group
+        user = Account.objects.create_user(email='d@example.com', username='profil', password='x')
+        group = Group.objects.create(name='Randonneurs', creator=user, description='Sorties du dimanche')
+        for url, expected in ((reverse('account:view', args=[user.pk]), 'profil'),
+                              (reverse('group:detail', args=[group.slug]), 'Randonneurs')):
+            html = self.client.get(url).content.decode()
+            self.assertIn('property="og:title" content="%s' % expected, html)
+            self.assertIn('property="og:image"', html)

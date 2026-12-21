@@ -3,6 +3,8 @@
 {% block page_title %}{{ restaurant.name }} — {% trans "Resto" %} Vazimba{% endblock %}
 {% block meta_description %}{{ restaurant.description|default:restaurant.name|truncatechars:150 }}{% endblock %}
 
+{% block extra_head %}{% load vz_tags %}{% firstof restaurant.description restaurant.name as vz_og_desc %}{% if restaurant.banner %}{% vz_og restaurant.name vz_og_desc restaurant.banner %}{% else %}{% vz_og restaurant.name vz_og_desc restaurant.logo %}{% endif %}{% endblock %}
+
 {% block content %}
 {% include 'resto/_style.html' %}
 <link rel="stylesheet" href="{% static 'css/pages/resto-restaurant.css' %}">

@@ -102,6 +102,13 @@ def _compute(days):
     active = len(_active_user_ids(start, now))
     active_prev = len(_active_user_ids(prev_start, start))
     orders, orders_delta = flow(Order.objects, 'created_at')
+    annonces, annonces_delta = flow(Annonce.objects, 'created_at')
+
+    from personal.models import DailyCounter
+    prev_day = start_day - timedelta(days=days)
+    share_views = DailyCounter.total(DailyCounter.SHARE_VIEW, start_day, today)
+    share_views_prev = DailyCounter.total(DailyCounter.SHARE_VIEW, prev_day, start_day - timedelta(days=1))
+    share_signups = DailyCounter.total(DailyCounter.SHARE_SIGNUP, start_day, today)
 
     tiles = [
         {'label': 'Membres', 'value': members_total,
@@ -120,6 +127,14 @@ def _compute(days):
          'hint': 'Nombre de messages envoyés ; leur contenu n’est pas compté ni lu.'},
         {'label': 'Commandes Resto', 'value': orders, 'delta': orders_delta,
          'url': _admin_url('resto_order_changelist')},
+        {'label': 'Annonces Bazar', 'value': annonces, 'delta': annonces_delta,
+         'url': _admin_url('bazar_annonce_changelist')},
+        {'label': 'Visites par lien partagé', 'value': share_views, 'delta': _delta(share_views, share_views_prev),
+         'hint': 'Visiteurs non connectés ayant ouvert l’aperçu d’une publication partagée '
+                 '(Facebook, WhatsApp…). Compté depuis le 21 décembre 2026 ; les robots sont exclus.'},
+        {'label': 'Inscriptions après un partage', 'value': share_signups,
+         'note': 'visiteurs arrivés par un lien partagé puis inscrits',
+         'hint': 'Inscriptions faites dans la même visite qu’un aperçu de publication partagée.'},
     ]
 
     day_labels = [(start_day + timedelta(days=i)).isoformat() for i in range(days)]
