@@ -1,8 +1,9 @@
 /* ── Application installée (Capacitor) : notifications de l'appareil ─────────
    Chargé pour un membre connecté. Dans un navigateur, ce fichier ne fait rien.
-   Dans l'application iPhone, le Web Push n'existe pas : l'application obtient
-   un jeton d'appareil auprès d'Apple et la page le confie au serveur
-   (/notif/push/device/), qui envoie alors les notifications par APNs. */
+   Dans l'application, le Web Push n'existe pas : l'application obtient un jeton
+   d'appareil (auprès d'Apple sur iPhone, de Google sur Android) et la page le
+   confie au serveur (/notif/push/device/), qui envoie alors les notifications
+   par APNs ou par Firebase. */
 (function () {
     'use strict';
     var cap = window.Capacitor;
@@ -38,9 +39,17 @@
         return nativeOpen.apply(window, arguments);
     };
 
-    /* ── Notifications push (iPhone) ── */
+    /* ── Notifications push (iPhone, Android) ── */
     var push = plugins.PushNotifications;
-    if (!push || platform !== 'ios' || !cfg.registerUrl) return;
+    if (!push || (platform !== 'ios' && platform !== 'android') || !cfg.registerUrl) return;
+
+    /* Android : les notifications passent par un « canal » que l'application déclare une fois
+       (son et affichage en bandeau). Son identifiant est celui qu'envoie le serveur
+       (notification/fcm.py). */
+    if (platform === 'android' && typeof push.createChannel === 'function') {
+        push.createChannel({ id: 'vz-default', name: 'Vazimba', importance: 4, visibility: 1, vibration: true })
+            .catch(function () {});
+    }
 
     function csrf() {
         if (window.VZ_CSRF) return window.VZ_CSRF;
@@ -72,7 +81,7 @@
         var token = info && info.value;
         if (!token) return;
         try { localStorage.setItem('vz-device-token', token); } catch (e) {}
-        post(cfg.registerUrl, { token: token, platform: 'ios' }).then(function () { label('on'); }).catch(function () {});
+        post(cfg.registerUrl, { token: token, platform: platform }).then(function () { label('on'); }).catch(function () {});
     });
     push.addListener('registrationError', function () { label('off'); });
 

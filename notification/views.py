@@ -58,24 +58,37 @@ def push_unsubscribe(request):
 
 
 _TOKEN_RE = __import__('re').compile(r'^[0-9a-fA-F]{32,200}$')
+# (jeton Android, donné par Firebase : lettres, chiffres, « : », « _ », « - » ; les majuscules comptent)
+_FCM_TOKEN_RE = __import__('re').compile(r'^[A-Za-z0-9_:\-]{60,512}$')
+
+
+def _clean_device_token(token, platform):
+    """Le jeton tel qu'on le range, ou None s'il n'a pas la forme attendue pour cette plateforme."""
+    from .models import DeviceToken
+    token = str(token or '').strip()
+    if platform == DeviceToken.ANDROID:
+        return token if _FCM_TOKEN_RE.match(token) else None
+    return token.lower() if _TOKEN_RE.match(token) else None
 
 
 @login_required(login_url='login')
 @require_POST
 def device_register(request):
-    """L'application (iPhone) déclare le jeton push de l'appareil pour le membre connecté."""
+    """L'application (iPhone, Android) déclare le jeton push de l'appareil pour le membre connecté."""
     from .models import DeviceToken
     try:
         data = json.loads(request.body or b'{}')
     except ValueError:
         return JsonResponse({'error': 'invalid'}, status=400)
-    token = str(data.get('token') or '').strip()
     platform = str(data.get('platform') or DeviceToken.IOS).lower()
-    if not _TOKEN_RE.match(token) or platform not in dict(DeviceToken.PLATFORM_CHOICES):
+    if platform not in dict(DeviceToken.PLATFORM_CHOICES):
+        return JsonResponse({'error': 'invalid'}, status=400)
+    token = _clean_device_token(data.get('token'), platform)
+    if token is None:
         return JsonResponse({'error': 'invalid'}, status=400)
     # Un appareil = un membre : le jeton suit le dernier compte connecté dessus
-    DeviceToken.objects.update_or_create(token=token.lower(), defaults={'user': request.user, 'platform': platform})
-    request.session['vz_device_token'] = token.lower()      # oublié à la déconnexion (voir logout_view)
+    DeviceToken.objects.update_or_create(token=token, defaults={'user': request.user, 'platform': platform})
+    request.session['vz_device_token'] = token              # oublié à la déconnexion (voir logout_view)
     return JsonResponse({'ok': True})
 
 
@@ -85,10 +98,11 @@ def device_unregister(request):
     """Le membre coupe les notifications sur cet appareil."""
     from .models import DeviceToken
     try:
-        token = str(json.loads(request.body or b'{}').get('token') or '').strip().lower()
+        token = str(json.loads(request.body or b'{}').get('token') or '').strip()
     except ValueError:
         return JsonResponse({'error': 'invalid'}, status=400)
-    DeviceToken.objects.filter(token=token, user=request.user).delete()
+    # (jeton iPhone rangé en minuscules, jeton Android tel quel)
+    DeviceToken.objects.filter(token__in=[token, token.lower()], user=request.user).delete()
     request.session.pop('vz_device_token', None)
     return JsonResponse({'ok': True})
 

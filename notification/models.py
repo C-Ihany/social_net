@@ -132,9 +132,10 @@ class PushSubscription(models.Model):
     def _send(cls, user, data):
         import json
         from django.conf import settings as cfg
-        from notification import apns
-        if not (cfg.VAPID_PUBLIC_KEY and cfg.VAPID_PRIVATE_KEY) and not apns.is_configured():
-            return  # Aucun canal push configuré (ni Web Push, ni application iPhone)
+        from notification import apns, fcm
+        if (not (cfg.VAPID_PUBLIC_KEY and cfg.VAPID_PRIVATE_KEY) and not apns.is_configured()
+                and not fcm.is_configured()):
+            return  # Aucun canal push configuré (ni Web Push, ni application iPhone ou Android)
         user_id = getattr(user, 'pk', user)
         payload = json.dumps(data)
         if getattr(cfg, 'PUSH_ASYNC', True):
@@ -190,10 +191,11 @@ class DeviceToken(models.Model):
     Les envois passent par PushSubscription._send : le même message part en
     Web Push (navigateurs) et vers ces appareils."""
     IOS = 'ios'
-    PLATFORM_CHOICES = [(IOS, 'iPhone')]
+    ANDROID = 'android'
+    PLATFORM_CHOICES = [(IOS, 'iPhone'), (ANDROID, 'Android')]
 
     user     = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='device_tokens')
-    token    = models.CharField(max_length=200, unique=True)
+    token    = models.CharField(max_length=512, unique=True)     # (un jeton Android dépasse 200 caractères)
     platform = models.CharField(max_length=10, choices=PLATFORM_CHOICES, default=IOS)
     sandbox  = models.BooleanField(default=False, help_text="Jeton d'une application lancée depuis Xcode (APNs bac à sable)")
     created  = models.DateTimeField(auto_now_add=True)
@@ -208,22 +210,34 @@ class DeviceToken(models.Model):
 
     @classmethod
     def deliver(cls, user_id, payload):
-        """Envoie aux iPhone de ce membre le message préparé pour le Web Push (JSON)."""
+        """Envoie aux appareils de ce membre (iPhone par APNs, Android par FCM) le message
+        préparé pour le Web Push (JSON)."""
         import json
-        from notification import apns
-        if not apns.is_configured():
+        import logging
+        from notification import apns, fcm
+        if not apns.is_configured() and not fcm.is_configured():
             return 0
-        devices = list(cls.objects.filter(user_id=user_id, platform=cls.IOS))
+        devices = list(cls.objects.filter(user_id=user_id))
         if not devices:
             return 0
         try:
             data = json.loads(payload) if isinstance(payload, (str, bytes)) else dict(payload)
-            badge = cls.badge_for(user_id)
-            return apns.send(devices, data, badge=badge)
-        except Exception:
-            import logging
-            logging.getLogger(__name__).exception('[APNs] échec de l\'envoi')
+        except ValueError:
             return 0
+        sent = 0
+        iphones = [d for d in devices if d.platform == cls.IOS]
+        androids = [d for d in devices if d.platform == cls.ANDROID]
+        if iphones and apns.is_configured():
+            try:
+                sent += apns.send(iphones, data, badge=cls.badge_for(user_id))
+            except Exception:
+                logging.getLogger(__name__).exception('[APNs] échec de l\'envoi')
+        if androids and fcm.is_configured():
+            try:
+                sent += fcm.send(androids, data)
+            except Exception:
+                logging.getLogger(__name__).exception('[FCM] échec de l\'envoi')
+        return sent
 
     @staticmethod
     def badge_for(user_id):

@@ -71,6 +71,15 @@
 
         </activity>
 
+        <!-- Notifications push (Firebase) : icône, couleur et canal par défaut.
+             Le canal « vz-default » est créé par la page (static/js/vz-native.js). -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_vz" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/vz_notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="vz-default" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

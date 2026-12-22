@@ -53,3 +53,6 @@ vazimba-android/KeyStorePath/
 
 # Fichiers verrou Office
 ~$*
+
+# Fichier Firebase de l'application Android (copié depuis vazimba-sauvegardes/Android par scripts/build-android.sh)
+vazimba-android/android/app/google-services.json

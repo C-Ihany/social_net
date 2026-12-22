@@ -107,7 +107,7 @@
     <script src="{% static 'js/vz-core.js' %}"></script>
     <script src="{% static 'js/vz-post-card.js' %}" defer></script>
     {% if vz_native and request.user.is_authenticated %}
-    {% comment %} Application installée : notifications de l'appareil (iPhone) {% endcomment %}
+    {% comment %} Application installée : notifications de l'appareil (iPhone, Android) {% endcomment %}
     <script>
     window.VZ_NATIVE = {
         registerUrl: "{% url 'notification:device-register' %}",

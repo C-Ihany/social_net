@@ -386,6 +386,9 @@ APNS_KEY_ID   = config('APNS_KEY_ID',   default='')
 APNS_TEAM_ID  = config('APNS_TEAM_ID',  default='')
 APNS_AUTH_KEY = config('APNS_AUTH_KEY', default='')
 APNS_TOPIC    = config('APNS_TOPIC',    default='com.vazimba.io')
+# Application Android : compte de service Firebase (JSON ou base64), voir notification/fcm.py.
+# Vide : aucun envoi vers les téléphones Android.
+FCM_SERVICE_ACCOUNT = config('FCM_SERVICE_ACCOUNT', default='')
 
 # ── SMS (vérification numéro de téléphone) ────────────────────────────────────
 # Fournisseur : Africa's Talking (nom du prestataire SMS)

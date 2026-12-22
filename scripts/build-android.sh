@@ -22,6 +22,10 @@ cd "$HERE/vazimba-android"
 [ -f android/keystore.properties ] || { echo "android/keystore.properties manquant (voir keystore.properties.template)"; exit 1; }
 [ -d node_modules ] || npm install --no-audit --no-fund
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android/local.properties
+# Notifications push : le fichier Firebase n'est pas dans le dépôt, on le prend dans les sauvegardes.
+FIREBASE="$HOME/Documents/vazimba-sauvegardes/Android/google-services.json"
+if [ -f "$FIREBASE" ]; then cp "$FIREBASE" android/app/google-services.json
+elif [ ! -f android/app/google-services.json ]; then echo "⚠ google-services.json absent : l'application sera compilée SANS notifications push"; fi
 npx cap sync android
 
 cd android

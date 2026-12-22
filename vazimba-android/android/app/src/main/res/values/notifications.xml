@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleur d'accent des notifications (même vert que le site) -->
+    <color name="vz_notification">#0F766E</color>
+</resources>

@@ -17,7 +17,7 @@
 		"captureInput": true,
 		"webContentsDebuggingEnabled": false,
 		"backgroundColor": "#f4f6f8",
-		"appendUserAgent": "VazimbaApp/1.5 Android"
+		"appendUserAgent": "VazimbaApp/1.6 Android"
 	},
 	"plugins": {
 		"SplashScreen": {
