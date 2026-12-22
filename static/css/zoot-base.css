@@ -2135,3 +2135,8 @@ html.vz-ptr-on { overscroll-behavior-y: contain; }
 .vz-ptr.is-loading .material-icons { animation: vz-ptr-spin .7s linear infinite; }
 @keyframes vz-ptr-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vz-ptr.is-loading .material-icons { animation-duration: 1.6s; } }
+
+/* Texte tapé par un membre (publication, commentaire, description, avis…) : affiché tel
+   qu'il a été écrit — retours à la ligne, lignes vides et espaces conservés. */
+.vz-usertext { white-space: pre-wrap; overflow-wrap: anywhere; }
+span.vz-usertext { display: block; }

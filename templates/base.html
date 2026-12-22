@@ -104,10 +104,26 @@
         }
     } catch (e) {}
     </script>
+    <script>
+    /* Application installée : témoin « vz_app » pour que le serveur la reconnaisse sur toutes
+       les requêtes (voir ZOOT/context_processors.py). */
+    try {
+        var vzCap = window.Capacitor;
+        if (vzCap && typeof vzCap.isNativePlatform === 'function' && vzCap.isNativePlatform()) {
+            var vzApp = typeof vzCap.getPlatform === 'function' ? vzCap.getPlatform() : '';
+            if ((vzApp === 'ios' || vzApp === 'android') && ('; ' + document.cookie + ';').indexOf('; vz_app=' + vzApp + ';') === -1) {
+                document.cookie = 'vz_app=' + vzApp + ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+            }
+        }
+    } catch (e) {}
+    </script>
     <script src="{% static 'js/vz-core.js' %}"></script>
     <script src="{% static 'js/vz-post-card.js' %}" defer></script>
-    {% if vz_native and request.user.is_authenticated %}
-    {% comment %} Application installée : notifications de l'appareil (iPhone, Android) {% endcomment %}
+    {% if request.user.is_authenticated %}
+    {% comment %} Application installée : notifications de l'appareil (iPhone, Android).
+       Chargé pour tout membre connecté, sans se fier à vz_native : dans l'application Android,
+       le serveur ne reconnaît pas toujours l'application (pages servies par le service worker).
+       Dans un navigateur, le script ne fait rien. {% endcomment %}
     <script>
     window.VZ_NATIVE = {
         registerUrl: "{% url 'notification:device-register' %}",
@@ -121,7 +137,7 @@
         }
     };
     </script>
-    <script src="{% static 'js/vz-native.js' %}?v=2" defer></script>
+    <script src="{% static 'js/vz-native.js' %}?v=3" defer></script>
     {% endif %}
 
     <!-- ④ Fonctions thème globales -->

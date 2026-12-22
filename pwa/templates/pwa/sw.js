@@ -8,7 +8,7 @@
 /* ── Version ─────────────────────────────────────────────────────────────────
    Incrémenter SW_VERSION pour forcer la mise à jour chez tous les clients.
    ─────────────────────────────────────────────────────────────────────────── */
-const SW_VERSION  = 'vazimba-v38';
+const SW_VERSION  = 'vazimba-v39';
 const STATIC_CACHE = SW_VERSION + '-static';
 /* Pages et images consultées : noms stables, pour qu'une mise à jour du site
    ne vide pas ce qui a été gardé pour le hors-connexion (vidé à la déconnexion). */

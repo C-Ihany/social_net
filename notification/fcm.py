@@ -160,6 +160,11 @@ def send(devices, data, client=None):
                 status = response.json().get('error', {}).get('status', '')
                 details = response.json().get('error', {}).get('details', [])
                 code = next((d.get('errorCode') for d in details if d.get('errorCode')), '') or status
+                # « INVALID_ARGUMENT » peut aussi viser le message lui-même : on n'oublie l'appareil
+                # que si Google désigne le jeton.
+                fields = [v.get('field') for d in details for v in d.get('fieldViolations', [])]
+                if code == 'INVALID_ARGUMENT' and 'message.token' not in fields:
+                    code = 'BAD_MESSAGE'
             except Exception:
                 code = ''
             if response.status_code == 404 or code in _DEAD:

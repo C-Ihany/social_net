@@ -447,7 +447,7 @@
             + '<div class="pc-comment-right">'
             +   '<div class="pc-comment-bubble">'
             +     '<a class="pc-comment-author" href="' + profileUrl(c.author_id) + '">' + esc(c.author) + '</a>'
-            +     '<p class="pc-comment-body">' + esc(c.body) + '</p>'
+            +     '<p class="pc-comment-body vz-usertext">' + esc(c.body) + '</p>'
             +   '</div>'
             +   '<div class="pc-comment-footer"><span class="pc-comment-time">' + esc(c.created_at) + '</span>' + tools + '</div>';
         if (!isReply) {

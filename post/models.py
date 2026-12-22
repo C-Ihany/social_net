@@ -182,6 +182,15 @@ class Post(models.Model):
         except Exception:
             return None
 
+    @property
+    def shown_title(self):
+        """Le titre à afficher : rien quand il ne fait que répéter le début du texte
+        (anciennes publications de groupe, dont le titre était rempli automatiquement)."""
+        title = (self.title or '').strip()
+        if title and (self.body or '').strip().startswith(title):
+            return ''
+        return title
+
     def __str__(self):
         return self.title + ' posted by ' + str(self.author)
 

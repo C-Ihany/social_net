@@ -163,7 +163,7 @@
                 <span class="who">{{ r.get_author_role_display }} → {{ r.get_target_role_display }}</span>
                 {% include 'resto/_stars.html' with n=r.rating %}
                 {% if r.payment_ok == False %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--danger"><i class="material-icons" aria-hidden="true">payments</i> {% trans "Problème de paiement" %}{% if r.payment_note %} : {{ r.payment_note }}{% endif %}</span>{% elif r.payment_ok %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--success"><i class="material-icons" aria-hidden="true">payments</i> {% trans "Paiement OK" %}</span>{% endif %}
-                {% if r.comment %}<div>{{ r.comment }}</div>{% endif %}
+                {% if r.comment %}<div class="vz-usertext">{{ r.comment }}</div>{% endif %}
                 <div class="rs-muted rs-text-xxs">{{ r.author.username }} · {{ r.created_at|date:"d/m H:i" }}</div>
             </div>
             {% endfor %}

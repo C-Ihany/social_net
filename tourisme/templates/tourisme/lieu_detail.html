@@ -316,7 +316,7 @@
                         </div>
                     </div>
                     <div class="avis-stars" aria-label="{{ avis.rating }}/5">{% for i in "12345" %}<i class="material-icons" aria-hidden="true">{% if forloop.counter <= avis.rating %}star{% else %}star_border{% endif %}</i>{% endfor %}</div>
-                    <div class="avis-comment-text">{{ avis.comment }}</div>
+                    <div class="avis-comment-text vz-usertext">{{ avis.comment }}</div>
                     {% if avis.visited_at %}
                     <div class="vz-card__meta">
                         <span class="vz-card__meta-item">

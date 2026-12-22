@@ -24,7 +24,7 @@
                 {% endif %}
             </h1>
             <p class="rs-muted rs-rmeta">{{ restaurant.get_category_display }} · <i class="material-icons rs-ico" aria-hidden="true">place</i> {{ restaurant.address }}{% if restaurant.opening_hours %} · <i class="material-icons rs-ico" aria-hidden="true">schedule</i> {{ restaurant.opening_hours }}{% endif %}</p>
-            {% if restaurant.description %}<p class="rs-rdesc">{{ restaurant.description }}</p>{% endif %}
+            {% if restaurant.description %}<p class="rs-rdesc vz-usertext">{{ restaurant.description }}</p>{% endif %}
             <p class="rs-muted rs-rmeta rs-rmeta--mt">
                 {% if restaurant.offers_delivery %}<i class="material-icons rs-ico" aria-hidden="true">delivery_dining</i> {{ restaurant.formatted_delivery_fee }} · {% endif %}
                 {% if restaurant.offers_pickup %}<i class="material-icons rs-ico" aria-hidden="true">storefront</i> {% trans "Retrait sur place" %} · {% endif %}
@@ -83,7 +83,7 @@
     <h2 class="rs-section-title"><i class="material-icons" aria-hidden="true">star</i> {% trans "Avis des clients" %} <span class="rs-muted rs-text">{% include 'resto/_rating.html' with r=rating %}</span></h2>
     <div class="vz-card rs-box rs-reviews">
         {% for r in reviews %}
-        <div class="rs-review">{% include 'resto/_stars.html' with n=r.rating %} <span class="who">{{ r.author.username }}</span> <span class="rs-muted">· {{ r.created_at|date:"d/m/Y" }}</span>{% if r.comment %}<div>{{ r.comment }}</div>{% endif %}</div>
+        <div class="rs-review">{% include 'resto/_stars.html' with n=r.rating %} <span class="who">{{ r.author.username }}</span> <span class="rs-muted">· {{ r.created_at|date:"d/m/Y" }}</span>{% if r.comment %}<div class="vz-usertext">{{ r.comment }}</div>{% endif %}</div>
         {% endfor %}
     </div>
     {% endif %}

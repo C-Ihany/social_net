@@ -18,6 +18,9 @@ register = template.Library()
 # Balises autorisées : le sous-ensemble réellement produit par CKEditor
 # pour de la mise en forme de texte. Aucune balise capable d'exécuter du
 # script ou de charger une ressource active (script, iframe, object, form…).
+import re as _re
+_BLOCK_RE = _re.compile(r'<(p|br|div|ul|ol|li|h[1-6]|table|blockquote|pre|hr)\b', _re.I)
+
 ALLOWED_TAGS = [
     'p', 'br', 'hr', 'div', 'span',
     'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'sub', 'sup', 'mark',
@@ -61,4 +64,8 @@ def safe_html(value):
         protocols=ALLOWED_PROTOCOLS,
         strip=True,
     )
+    # Texte tapé tel quel (aucune mise en page HTML) : on garde les retours à la ligne, les
+    # lignes vides et les espaces, comme dans le chat (.vz-usertext, zoot-base.css).
+    if not _BLOCK_RE.search(cleaned):
+        cleaned = '<span class="vz-usertext">' + cleaned.strip('\r\n') + '</span>'
     return mark_safe(cleaned)

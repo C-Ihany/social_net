@@ -23,7 +23,7 @@
                 </div>
             </div>
         </div>
-        {% if courier.bio %}<p class="rs-cp-bio">{{ courier.bio }}</p>{% endif %}
+        {% if courier.bio %}<p class="rs-cp-bio vz-usertext">{{ courier.bio }}</p>{% endif %}
 
         <div class="rs-cp-stats">
             <div class="rs-cp-stat"><b>{{ deliveries }}</b><span>{% trans "Livraisons effectuées" %}</span></div>
@@ -63,7 +63,7 @@
         {% for r in reviews %}
         <div class="rs-review">{% include 'resto/_stars.html' with n=r.rating %} <span class="who">{{ r.get_author_role_display }}</span> <span class="rs-muted">· {{ r.created_at|date:"d/m/Y" }}</span>
             {% if r.payment_ok == False %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--danger"><i class="material-icons" aria-hidden="true">payments</i> {% trans "Problème de paiement" %}</span>{% endif %}
-            {% if r.comment %}<div>{{ r.comment }}</div>{% endif %}</div>
+            {% if r.comment %}<div class="vz-usertext">{{ r.comment }}</div>{% endif %}</div>
         {% empty %}
         <p class="rs-muted rs-m0">{% trans "Aucun avis pour le moment." %}</p>
         {% endfor %}

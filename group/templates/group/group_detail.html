@@ -40,7 +40,7 @@
                 <span><span class="material-icons">group</span> {{ group.member_count }} {% trans "members" %}</span>
                 <span><span class="material-icons">schedule</span> {{ group.created_at|date:"d M Y" }}</span>
             </div>
-            {% if group.description %}<p class="gd-desc">{{ group.description }}</p>{% endif %}
+            {% if group.description %}<p class="gd-desc vz-usertext">{{ group.description }}</p>{% endif %}
             <p class="gd-creator">
                 {% trans "Created by" %}
                 <a href="{% url 'account:view' user_id=group.creator.id %}">{{ group.creator.username }}</a>
@@ -124,9 +124,6 @@
         <div class="gd-create-row">
             <img src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}">
             <div class="gd-create-fields">
-                <input type="text" id="gd-post-title"
-                       class="gd-post-title-input"
-                       placeholder="{% trans 'Title (optional)' %}">
                 <textarea id="gd-post-body"
                           class="gd-post-body-input"
                           placeholder="{% trans 'Share something with the group…' %}"></textarea>
@@ -239,7 +236,7 @@
                         <span class="gd-pinned-date">{{ post.created_at|default:post.post_date|vz_since }}</span>
                     </div>
                 </div>
-                {% if post.title %}<p class="gd-pinned-title">{{ post.title }}</p>{% endif %}
+                {% if post.shown_title %}<p class="gd-pinned-title">{{ post.shown_title }}</p>{% endif %}
                 {% if post.body %}<p class="gd-pinned-body">{{ post.body|safe_html|truncatewords_html:40 }}</p>{% endif %}
             </div>
             {% endfor %}
@@ -356,7 +353,7 @@
                 <p class="gd-event-meta"><span class="material-icons">location_on</span> {{ ev.location }}</p>
                 {% endif %}
                 <p class="gd-event-meta"><span class="material-icons">schedule</span> {{ ev.event_date|date:"H:i" }}</p>
-                {% if ev.description %}<p class="gd-event-desc">{{ ev.description }}</p>{% endif %}
+                {% if ev.description %}<p class="gd-event-desc vz-usertext">{{ ev.description }}</p>{% endif %}
                 <div class="gd-event-footer">
                     <span class="gd-event-attendees" id="gd-ev-count-{{ ev.id }}">
                         <span class="material-icons">people</span>
@@ -570,7 +567,6 @@ function gdRemovePreview(idx) {
 
 /* ── Créer un post dans le groupe ── */
 function gdSubmitPost() {
-    var title     = (document.getElementById('gd-post-title').value || '').trim();
     var body      = (document.getElementById('gd-post-body').value  || '').trim();
     var files     = _gdConvertedFiles.filter(function(_, i) { return !_gdRemovedIdx.has(i); });
 
@@ -581,14 +577,13 @@ function gdSubmitPost() {
         files = raw.filter(function(_, i) { return !_gdRemovedIdx.has(i); });
     }
 
-    if (!title && !body && !files.length) return;
+    if (!body && !files.length) return;
 
     var btn = document.getElementById('gd-submit-btn');
     if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
 
     var fd = new FormData();
     fd.append('csrfmiddlewaretoken', GD_CSRF);
-    fd.append('title', title);
     fd.append('body',  body);
     files.forEach(function(f) { fd.append('media_files', f); });
 
@@ -602,7 +597,6 @@ function gdSubmitPost() {
         if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
         if (!data.ok) { vzToast(data.error || GD_T.pubErr, 'error'); return; }
         /* Réinitialiser le formulaire */
-        document.getElementById('gd-post-title').value = '';
         document.getElementById('gd-post-body').value  = '';
         var fileInput = document.getElementById('gd-media-input');
         if (fileInput) fileInput.value = '';

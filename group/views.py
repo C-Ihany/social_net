@@ -435,7 +435,7 @@ def group_add_post(request, slug):
             return redirect('group:detail', slug=group.slug)
 
         post = Post.objects.create(
-            title=title or (body[:80] if body else ''),
+            title=title,
             body=body,
             author=request.user,
             group=group,

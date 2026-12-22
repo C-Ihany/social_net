@@ -123,6 +123,12 @@ class SendTests(TestCase):
         self.assertEqual(fcm.send([self.device], {'title': 't'}, client=client), 0)
         self.assertFalse(DeviceToken.objects.exists())
 
+    def test_rejected_message_keeps_the_token(self):
+        client = _Client([_Response(400, {'error': {'status': 'INVALID_ARGUMENT', 'details': [
+            {'errorCode': 'INVALID_ARGUMENT'}, {'fieldViolations': [{'field': 'message.android.ttl'}]}]}})])
+        self.assertEqual(fcm.send([self.device], {'title': 't'}, client=client), 0)
+        self.assertTrue(DeviceToken.objects.exists())
+
     def test_temporary_error_keeps_the_token(self):
         client = _Client([_Response(503, {'error': {'status': 'UNAVAILABLE'}})])
         self.assertEqual(fcm.send([self.device], {'title': 't'}, client=client), 0)
@@ -156,3 +162,23 @@ class NotConfiguredTests(TestCase):
     @override_settings(FCM_SERVICE_ACCOUNT='nimporte quoi')
     def test_unreadable_setting_is_ignored(self):
         self.assertFalse(fcm.is_configured())
+
+
+class AppRecognitionTests(TestCase):
+    """L'application Android n'est pas toujours reconnue par son agent utilisateur (service worker)."""
+    def test_device_script_is_served_without_the_app_signature(self):
+        self.client.force_login(mk())
+        html = self.client.get('/feed/', follow=True).content.decode()
+        self.assertIn('js/vz-native.js', html)
+        self.assertIn(reverse('notification:device-register'), html)
+
+    def test_cookie_marks_the_installed_app(self):
+        from django.test import RequestFactory
+        from ZOOT.context_processors import native_platform
+        rf = RequestFactory()
+        request = rf.get('/'); request.COOKIES['vz_app'] = 'android'
+        self.assertEqual(native_platform(request), 'android')
+        request = rf.get('/'); request.COOKIES['vz_app'] = 'autre'
+        self.assertEqual(native_platform(request), '')
+        request = rf.get('/', HTTP_USER_AGENT='Mozilla/5.0 VazimbaApp/1.0 iOS'); request.COOKIES['vz_app'] = 'android'
+        self.assertEqual(native_platform(request), 'ios')

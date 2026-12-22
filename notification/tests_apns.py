@@ -155,4 +155,6 @@ class PagesDansLApplicationTests(TestCase):
         html = self.client.get(reverse('notification:journal'), HTTP_USER_AGENT=IOS_UA).content.decode()
         self.assertIn('vz-native', html)
         self.assertIn(reverse('notification:device-register'), html)
-        self.assertNotIn('vz-native', self.client.get(reverse('notification:journal')).content.decode())
+        # Servi aussi sans la signature de l'application (Android + service worker) : le script
+        # ne fait rien dans un navigateur.
+        self.assertIn('vz-native', self.client.get(reverse('notification:journal')).content.decode())

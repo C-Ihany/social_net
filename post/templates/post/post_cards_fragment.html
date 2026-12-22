@@ -107,9 +107,9 @@
     </div>
     {% endif %}
 
-    {% if post.title %}
+    {% if post.shown_title %}
     <div class="pc-title">
-        <a href="{% url 'post:post-detail' post.id %}" class="pc-title-link">{{ post.title }}</a>
+        <a href="{% url 'post:post-detail' post.id %}" class="pc-title-link">{{ post.shown_title }}</a>
     </div>
     {% endif %}
 
@@ -219,7 +219,7 @@
                 <div class="pc-comment-right">
                     <div class="pc-comment-bubble">
                         <a class="pc-comment-author" href="{% url 'account:view' user_id=c.author.id %}">{{ c.author.username }}</a>
-                        <p class="pc-comment-body">{{ c.body }}</p>
+                        <p class="pc-comment-body vz-usertext">{{ c.body }}</p>
                     </div>
                     <div class="pc-comment-footer">
                         <span class="pc-comment-time">{{ c.created_at|vz_since }}</span>
@@ -248,7 +248,7 @@
                             <div class="pc-comment-right">
                                 <div class="pc-comment-bubble">
                                     <a class="pc-comment-author" href="{% url 'account:view' user_id=reply.author.id %}">{{ reply.author.username }}</a>
-                                    <p class="pc-comment-body">{{ reply.body }}</p>
+                                    <p class="pc-comment-body vz-usertext">{{ reply.body }}</p>
                                 </div>
                                 <div class="pc-comment-footer">
                                     <span class="pc-comment-time">{{ reply.created_at|vz_since }}</span>
