@@ -520,6 +520,8 @@
             // msg_type 5 = CALL_OFFER, 8 = CALL_REJECT, 9 = CALL_END
             if(data.msg_type == 5){ _gcoHandleOffer(data); }
             if(data.msg_type == 8 || data.msg_type == 9){ _gcoHide(); }
+            // Appel vocal d'une conversation de groupe : bandeau « Rejoindre »
+            if(data.group_call){ handleGroupCallNotification(data); }
             // msg_type 10 = badge messages non lus (nouveau message ou conversation ouverte)
             if(data.msg_type == 10 && typeof handleChatUnreadPush === 'function'){ handleChatUnreadPush(data); }
         };
@@ -639,6 +641,19 @@
             url:   "{% url 'post:post-view' %}"
         });
         if(typeof showNewPostsBanner === 'function') showNewPostsBanner(data.from_username);
+    };
+
+    window.handleGroupCallNotification = function(data) {
+        /* (déjà sur la page de ce groupe : elle affiche elle-même « Rejoindre ») */
+        if (window.VZ_GROUP_ID && String(window.VZ_GROUP_ID) === String(data.group_id)) return;
+        _vzPushToast({
+            duration: 30000,
+            image: data.image,
+            title: data.group_name || '',
+            text:  "{% trans '%(name)s démarre un appel vocal — touchez pour rejoindre'|escapejs %}".replace('%(name)s', data.caller || ''),
+            url:   _vzLocalUrl(data.url, "{% url 'chat:private-chat-room' %}")
+        });
+        if (typeof window.vzHaptic === 'function') window.vzHaptic('medium');
     };
 
     window.handleLiveStartedNotification = function(data) {

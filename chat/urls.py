@@ -14,6 +14,7 @@ from chat.views import (
 )
 
 from chat import views_rdv
+from chat import group_views
 
 app_name = 'chat'
 
@@ -30,6 +31,17 @@ urlpatterns = [
 	path('rdv/<int:pk>/reponse/',      ratelimit('20/m')(views_rdv.rdv_respond), name='rdv-respond'),
 	path('rdv/<int:pk>/position/',     ratelimit('60/m')(views_rdv.rdv_position), name='rdv-position'),
 	path('rdv/<int:pk>/etat/',         views_rdv.rdv_state,    name='rdv-state'),
+	# Conversations de groupe
+	path('groupe/nouveau/',                          ratelimit('10/m')(group_views.group_new),          name='group-new'),
+	path('groupe/fichier/<int:msg_id>/',             ratelimit('120/m', methods=('GET',))(group_views.group_file), name='group-file'),
+	path('groupe/<int:group_id>/',                   group_views.group_room,            name='group-room'),
+	path('groupe/<int:group_id>/messages/',          group_views.group_messages,        name='group-messages'),
+	path('groupe/<int:group_id>/fichier/',           ratelimit('30/m')(group_views.group_upload),        name='group-upload'),
+	path('groupe/<int:group_id>/modifier/',          ratelimit('20/m')(group_views.group_update),        name='group-update'),
+	path('groupe/<int:group_id>/membres/ajouter/',   ratelimit('20/m')(group_views.group_add_members),   name='group-add-members'),
+	path('groupe/<int:group_id>/membres/<int:user_id>/retirer/', ratelimit('20/m')(group_views.group_remove_member), name='group-remove-member'),
+	path('groupe/<int:group_id>/membres/<int:user_id>/admin/',   ratelimit('20/m')(group_views.group_toggle_admin),  name='group-toggle-admin'),
+	path('groupe/<int:group_id>/quitter/',           ratelimit('20/m')(group_views.group_leave),         name='group-leave'),
 	path('call-reject-push/',          call_reject_push,               name='call-reject-push'),
 	path('ice-servers/',               get_ice_servers,                name='ice-servers'),
 	# Un fichier du chat privé : seulement pour les deux personnes de la conversation.

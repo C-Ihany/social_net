@@ -421,3 +421,7 @@ class MeetupPosition(models.Model):
 	def clear(self):
 		self.lat = self.lng = None
 		self.sharing = False
+
+
+# Conversations de groupe (modèles dans chat/group_models.py)
+from chat.group_models import GroupChat, GroupChatMember, GroupChatMessage, GroupCallParticipant  # noqa: E402,F401

@@ -16,6 +16,7 @@
 {% block content %}
 
 <link rel="stylesheet" href="{% static 'css/pages/chat-room.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/chat-group.css' %}">
 
 <!-- ── Page layout ───────────────────────────────────────────── -->
 <div class="chat-page" data-vz-no-ptr>
@@ -23,7 +24,12 @@
     <!-- Liste des conversations -->
     <aside class="chat-sidebar" id="chat-sidebar">
         <div class="chat-sidebar-header">
-            <h2>{% trans "Messages" %}</h2>
+            <div class="gc-side-head">
+                <h2>{% trans "Messages" %}</h2>
+                <a class="vz-icon-btn gc-new-btn" href="{% url 'chat:group-new' %}" title="{% trans 'Nouveau groupe' %}" aria-label="{% trans 'Nouveau groupe' %}">
+                    <span class="material-icons" aria-hidden="true">group_add</span>
+                </a>
+            </div>
             <label class="sb-search">
                 <span class="material-icons" aria-hidden="true">search</span>
                 <input type="search" placeholder="{% trans 'Rechercher…' %}" aria-label="{% trans 'Rechercher une conversation' %}" id="sb-search-input">
@@ -31,6 +37,23 @@
         </div>
         <div class="friends-list-container" id="friends-list-container">
             {% for x in m_and_f %}
+            {% if x.group %}
+            {# Conversation de groupe : sa propre page (chat/group_room.html) #}
+            <a class="friend-container" href="{{ x.group.get_absolute_url }}">
+                <div class="friend-avatar-wrap">
+                    {% if x.group.image_url %}<img src="{{ x.group.image_url }}" alt="">
+                    {% else %}<span class="gc-avatar" aria-hidden="true"><span class="material-icons">groups</span></span>{% endif %}
+                </div>
+                <div class="friend-info">
+                    <div class="friend-top">
+                        <span class="friend-name">{{ x.group.name }}</span>
+                        <span class="friend-time">{{ x.time }}</span>
+                    </div>
+                    <div class="friend-preview">{{ x.message|truncatechars:30 }}</div>
+                </div>
+                <span class="friend-unread{% if x.unread %} has-unread{% endif %}">{% if x.unread %}{{ x.unread }}{% endif %}</span>
+            </a>
+            {% else %}
             <div class="friend-container" role="button" tabindex="0"
                  data-friend-id="{{ x.friend.id }}"
                  id="id_friend_container_{{ x.friend.id }}">
@@ -50,6 +73,7 @@
                 </div>
                 <span class="friend-unread{% if x.unread %} has-unread{% endif %}">{% if x.unread %}{{ x.unread }}{% endif %}</span>
             </div>
+            {% endif %}
             {% endfor %}
             <div class="vz-empty chat-side-empty" id="chat-side-empty"{% if m_and_f %} hidden{% endif %}>
                 <span class="material-icons" aria-hidden="true">forum</span>
@@ -791,12 +815,13 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             }
         {% elif m_and_f %}
             /* Aucune room spécifiée : desktop → ouvrir la première conv ; mobile → liste seule */
-            if(!isMobile){ onSelectFriend("{{ m_and_f.0.friend.id }}"); }
+            {# (première conversation à deux : un groupe s'ouvre sur sa propre page) #}
+            {% if first_friend_id %}if(!isMobile){ onSelectFriend("{{ first_friend_id }}"); }{% endif %}
         {% endif %}
 
-        {% for x in m_and_f %}
+        {% for x in m_and_f %}{% if x.friend %}
             preloadImage("{{ x.friend.profile_image.url|safe }}", "id_friend_img_{{ x.friend.id }}")
-        {% endfor %}
+        {% endif %}{% endfor %}
     }
 
     /* Scroller la liste pour rendre visible l'ami mis en surbrillance */

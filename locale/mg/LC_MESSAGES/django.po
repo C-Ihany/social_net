@@ -6664,3 +6664,193 @@ msgstr "Hamorona kaonty"
 
 msgid "Ouvrir dans l'application"
 msgstr "Sokafy ao amin'ny rindrambaiko"
+
+# Conversations de groupe du chat (2026-12)
+msgid "Nouveau groupe"
+msgstr "Vondrona vaovao"
+
+msgid "Ex : Famille"
+msgstr "Oh : Fianakaviana"
+
+msgid "Photo du groupe (facultatif)"
+msgstr "Sarin'ny vondrona (tsy voatery)"
+
+msgid "Membres"
+msgstr "Mpikambana"
+
+msgid "Rechercher parmi vos amis"
+msgstr "Hikaroka amin'ny namanao"
+
+msgid "Aucun ami à inviter"
+msgstr "Tsy misy namana azo asaina"
+
+msgid "Un groupe se compose avec vos amis : ajoutez d'abord des amis, puis revenez créer le groupe."
+msgstr "Ny namanao no azo ampidirina amin'ny vondrona : manampia namana aloha, dia avereno eto hamorona ny vondrona."
+
+#, python-format
+msgid "Une conversation à plusieurs, jusqu'à %(n)s personnes : messages, photos et appel vocal de groupe."
+msgstr "Resaka iarahan'ny maro, hatramin'ny olona %(n)s : hafatra, sary ary antso am-peo iarahana."
+
+msgid "Appel vocal de groupe"
+msgstr "Antso am-peo iarahana"
+
+msgid "Infos du groupe"
+msgstr "Momba ny vondrona"
+
+msgid "Appel vocal en cours — toucher pour revenir"
+msgstr "Mandeha ny antso am-peo — tsindrio raha hiverina"
+
+msgid "Réduire"
+msgstr "Akely"
+
+msgid "Quitter l’appel"
+msgstr "Hiala amin'ny antso"
+
+msgid "Modifier le nom ou la photo"
+msgstr "Hanova ny anarana na ny sary"
+
+msgid "Nouvelle photo (facultatif)"
+msgstr "Sary vaovao (tsy voatery)"
+
+msgid "vous"
+msgstr "ianao"
+
+msgid "Retirer le rôle d’administrateur"
+msgstr "Esory ny maha-mpitantana"
+
+msgid "Nommer administrateur"
+msgstr "Atao mpitantana"
+
+msgid "Retirer du groupe"
+msgstr "Esory amin'ny vondrona"
+
+msgid "Ajouter des membres"
+msgstr "Hanampy mpikambana"
+
+msgid "Vos amis"
+msgstr "Ny namanao"
+
+msgid "Tous vos amis sont déjà dans ce groupe."
+msgstr "Efa ao amin'ity vondrona ity avokoa ny namanao."
+
+msgid "Quitter ce groupe ? Vous ne recevrez plus ses messages."
+msgstr "Hiala amin'ity vondrona ity ? Tsy handray ny hafany intsony ianao."
+
+msgid "Quitter le groupe"
+msgstr "Hiala amin'ny vondrona"
+
+msgid "{a} a créé le groupe"
+msgstr "{a} no namorona ny vondrona"
+
+msgid "{a} a ajouté {t}"
+msgstr "{a} nampiditra an'i {t}"
+
+msgid "{a} a retiré {t}"
+msgstr "{a} nanaisotra an'i {t}"
+
+msgid "{a} a quitté le groupe"
+msgstr "{a} niala tamin'ny vondrona"
+
+msgid "{a} a renommé le groupe : {x}"
+msgstr "{a} nanova ny anaran'ny vondrona : {x}"
+
+msgid "{a} a démarré un appel vocal"
+msgstr "{a} nanomboka antso am-peo"
+
+msgid "Appel vocal terminé"
+msgstr "Tapitra ny antso am-peo"
+
+msgid "Supprimer ce message pour tout le monde ?"
+msgstr "Hofafana ho an'ny rehetra ve ity hafatra ity ?"
+
+msgid "Fichier"
+msgstr "Rakitra"
+
+msgid "écrit…"
+msgstr "manoratra…"
+
+msgid "Aucun message pour l'instant. Écrivez le premier !"
+msgstr "Tsy mbola misy hafatra. Soraty ny voalohany !"
+
+msgid "Envoi impossible. Vérifiez votre connexion."
+msgstr "Tsy lasa. Hamarino ny fifandraisanao."
+
+msgid "Connexion perdue, reconnexion…"
+msgstr "Tapaka ny fifandraisana, mamerina…"
+
+msgid "Vous ne faites plus partie de ce groupe."
+msgstr "Tsy anisan'ity vondrona ity intsony ianao."
+
+msgid "Appel vocal en cours"
+msgstr "Mandeha ny antso am-peo"
+
+msgid "{n} dans l'appel"
+msgstr "{n} ao amin'ny antso"
+
+msgid "Micro indisponible : autorisez le micro pour rejoindre l'appel."
+msgstr "Tsy azo ampiasaina ny mikrô : avelao hiasa izy vao afaka miditra amin'ny antso."
+
+msgid "L'appel est complet."
+msgstr "Feno ny antso."
+
+msgid "L'appel continue sur votre autre appareil."
+msgstr "Mitohy amin'ny fitaovanao hafa ny antso."
+
+msgid "En attente des autres…"
+msgstr "Miandry ny hafa…"
+
+msgid "Vous"
+msgstr "Ianao"
+
+msgid "Connexion difficile"
+msgstr "Sarotra ny fifandraisana"
+
+msgid "Micro coupé"
+msgstr "Maty ny mikrô"
+
+#, python-format
+msgid "Membres · %(n)s / %(max)s"
+msgstr "Mpikambana · %(n)s / %(max)s"
+
+#, python-format
+msgid "Retirer %(name)s du groupe ?"
+msgstr "Hesorina amin'ny vondrona ve i %(name)s ?"
+
+#, python-format
+msgid "Le groupe est complet (%(n)s personnes)."
+msgstr "Feno ny vondrona (olona %(n)s)."
+
+msgid "Donnez un nom au groupe."
+msgstr "Omeo anarana ny vondrona."
+
+msgid "Choisissez au moins une personne."
+msgstr "Misafidiana olona iray farafahakeliny."
+
+#, python-format
+msgid "Un groupe compte au plus %(n)s personnes, vous compris."
+msgstr "Olona %(n)s farafahabetsany ny vondrona iray, anisan'izany ianao."
+
+msgid "Photo refusée : une image JPG, PNG, GIF ou WebP de 8 Mo au plus."
+msgstr "Tsy nekena ny sary : sary JPG, PNG, GIF na WebP, 8 Mo farafahabetsany."
+
+msgid "Type de fichier non autorisé."
+msgstr "Tsy azo alefa io karazana rakitra io."
+
+msgid "Fichier trop volumineux (max 25 Mo)."
+msgstr "Lehibe loatra ny rakitra (25 Mo farafahabetsany)."
+
+msgid "Seuls les administrateurs du groupe peuvent le modifier."
+msgstr "Ny mpitantana ny vondrona ihany no afaka manova azy."
+
+msgid "Seuls les administrateurs du groupe peuvent retirer quelqu'un."
+msgstr "Ny mpitantana ny vondrona ihany no afaka manaisotra olona."
+
+#, python-format
+msgid "%(name)s démarre un appel vocal — touchez pour rejoindre"
+msgstr "%(name)s manomboka antso am-peo — tsindrio raha hiditra"
+
+#, python-format
+msgid "%(n)s membre"
+msgid_plural "%(n)s membres"
+msgstr[0] "Mpikambana %(n)s"
+msgstr[1] "Mpikambana %(n)s"

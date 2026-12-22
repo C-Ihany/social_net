@@ -700,6 +700,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 	async def live_started(self, event):
 		pass
 
+	async def group_call(self, event):
+		"""Appel d'une conversation de groupe : annoncé par le NotificationConsumer (bandeau), rien à faire ici."""
+		return
+
 	async def notif_counts(self, event):
 		pass
 

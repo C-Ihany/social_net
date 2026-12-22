@@ -72,3 +72,30 @@ admin.site.register(UnreadChatRoomMessages, UnreadChatRoomMessagesAdmin)
 
 
 
+
+
+# ── Conversations de groupe ──────────────────────────────────────────────────
+# (on gère ici le groupe et ses membres ; le contenu des messages n'est pas exposé)
+from chat.group_models import GroupChat, GroupChatMember
+
+
+class GroupChatMemberInline(admin.TabularInline):
+    model = GroupChatMember
+    extra = 0
+    fields = ('user', 'is_admin', 'joined_at')
+    readonly_fields = ('joined_at',)
+    autocomplete_fields = ()
+    raw_id_fields = ('user',)
+
+
+@admin.register(GroupChat)
+class GroupChatAdmin(admin.ModelAdmin):
+    list_display = ('name', 'creator', 'nb_membres', 'created_at')
+    search_fields = ('name', 'creator__username', 'memberships__user__username')
+    readonly_fields = ('created_at',)
+    raw_id_fields = ('creator',)
+    inlines = [GroupChatMemberInline]
+
+    @admin.display(description='membres')
+    def nb_membres(self, obj):
+        return obj.memberships.count()

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Nouveau groupe" %} — Vazimba{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/chat-group.css' %}">
+<div class="gc-form-wrap">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <a class="vz-back" href="{% url 'chat:private-chat-room' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Messages" %}</a>
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">group_add</span>{% trans "Nouveau groupe" %}</h1>
+            <p class="vz-page-sub">{% blocktrans with n=max_members %}Une conversation à plusieurs, jusqu'à {{ n }} personnes : messages, photos et appel vocal de groupe.{% endblocktrans %}</p>
+        </div>
+    </div>
+
+    {% if friends %}
+    <form method="post" enctype="multipart/form-data" class="vz-card gc-form" id="gc-new-form">
+        {% csrf_token %}
+        <div class="vz-field">
+            <label for="gc-name">{% trans "Nom du groupe" %}</label>
+            <input type="text" id="gc-name" name="name" maxlength="{{ name_max }}" required value="{{ posted_name }}" placeholder="{% trans 'Ex : Famille' %}">
+        </div>
+        <div class="vz-field">
+            <label for="gc-image">{% trans "Photo du groupe (facultatif)" %}</label>
+            <input type="file" id="gc-image" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
+        </div>
+
+        <div class="gc-pick-head">
+            <span class="gc-pick-title">{% trans "Membres" %}</span>
+            <span class="gc-pick-count" id="gc-pick-count" data-max="{{ max_others }}">0 / {{ max_others }}</span>
+        </div>
+        <label class="sb-search gc-pick-search">
+            <span class="material-icons" aria-hidden="true">search</span>
+            <input type="search" id="gc-pick-search" placeholder="{% trans 'Rechercher…' %}" aria-label="{% trans 'Rechercher parmi vos amis' %}">
+        </label>
+        <div class="gc-pick-list" id="gc-pick-list">
+            {% for f in friends %}
+            <label class="gc-pick-row" data-name="{{ f.username|lower }}">
+                <img src="{{ f.profile_image.url }}" alt="" onerror="this.onerror=null;this.src='{% static 'images/profile_pic.png' %}'">
+                <span class="gc-pick-name">{{ f.username }}</span>
+                <input type="checkbox" name="members" value="{{ f.pk }}"{% if f.pk in posted_members %} checked{% endif %}>
+            </label>
+            {% endfor %}
+        </div>
+
+        <div class="gc-form-actions">
+            <button type="submit" class="vz-btn vz-btn--primary">
+                <span class="material-icons" aria-hidden="true">check</span>{% trans "Créer le groupe" %}
+            </button>
+        </div>
+    </form>
+    {% else %}
+    <div class="vz-empty vz-card">
+        <span class="material-icons" aria-hidden="true">group</span>
+        <div class="vz-empty-title">{% trans "Aucun ami à inviter" %}</div>
+        <div class="vz-empty-text">{% trans "Un groupe se compose avec vos amis : ajoutez d'abord des amis, puis revenez créer le groupe." %}</div>
+        <a class="vz-btn vz-btn--primary vz-btn--sm" href="{% url 'recherche' %}">
+            <span class="material-icons" aria-hidden="true">person_search</span>{% trans "Trouver quelqu'un" %}
+        </a>
+    </div>
+    {% endif %}
+</div>
+<script src="{% static 'js/chat-group-pick.js' %}"></script>
+{% endblock %}

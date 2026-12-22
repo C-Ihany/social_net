@@ -6579,3 +6579,193 @@ msgstr "Create an account"
 
 msgid "Ouvrir dans l'application"
 msgstr "Open in the app"
+
+# Conversations de groupe du chat (2026-12)
+msgid "Nouveau groupe"
+msgstr "New group"
+
+msgid "Ex : Famille"
+msgstr "E.g. Family"
+
+msgid "Photo du groupe (facultatif)"
+msgstr "Group photo (optional)"
+
+msgid "Membres"
+msgstr "Members"
+
+msgid "Rechercher parmi vos amis"
+msgstr "Search your friends"
+
+msgid "Aucun ami à inviter"
+msgstr "No friends to invite"
+
+msgid "Un groupe se compose avec vos amis : ajoutez d'abord des amis, puis revenez créer le groupe."
+msgstr "A group is made of your friends: add friends first, then come back to create the group."
+
+#, python-format
+msgid "Une conversation à plusieurs, jusqu'à %(n)s personnes : messages, photos et appel vocal de groupe."
+msgstr "A conversation with several people, up to %(n)s: messages, photos and group voice calls."
+
+msgid "Appel vocal de groupe"
+msgstr "Group voice call"
+
+msgid "Infos du groupe"
+msgstr "Group info"
+
+msgid "Appel vocal en cours — toucher pour revenir"
+msgstr "Voice call in progress — tap to return"
+
+msgid "Réduire"
+msgstr "Minimise"
+
+msgid "Quitter l’appel"
+msgstr "Leave the call"
+
+msgid "Modifier le nom ou la photo"
+msgstr "Change the name or photo"
+
+msgid "Nouvelle photo (facultatif)"
+msgstr "New photo (optional)"
+
+msgid "vous"
+msgstr "you"
+
+msgid "Retirer le rôle d’administrateur"
+msgstr "Remove admin role"
+
+msgid "Nommer administrateur"
+msgstr "Make admin"
+
+msgid "Retirer du groupe"
+msgstr "Remove from group"
+
+msgid "Ajouter des membres"
+msgstr "Add members"
+
+msgid "Vos amis"
+msgstr "Your friends"
+
+msgid "Tous vos amis sont déjà dans ce groupe."
+msgstr "All your friends are already in this group."
+
+msgid "Quitter ce groupe ? Vous ne recevrez plus ses messages."
+msgstr "Leave this group? You will no longer receive its messages."
+
+msgid "Quitter le groupe"
+msgstr "Leave group"
+
+msgid "{a} a créé le groupe"
+msgstr "{a} created the group"
+
+msgid "{a} a ajouté {t}"
+msgstr "{a} added {t}"
+
+msgid "{a} a retiré {t}"
+msgstr "{a} removed {t}"
+
+msgid "{a} a quitté le groupe"
+msgstr "{a} left the group"
+
+msgid "{a} a renommé le groupe : {x}"
+msgstr "{a} renamed the group: {x}"
+
+msgid "{a} a démarré un appel vocal"
+msgstr "{a} started a voice call"
+
+msgid "Appel vocal terminé"
+msgstr "Voice call ended"
+
+msgid "Supprimer ce message pour tout le monde ?"
+msgstr "Delete this message for everyone?"
+
+msgid "Fichier"
+msgstr "File"
+
+msgid "écrit…"
+msgstr "is typing…"
+
+msgid "Aucun message pour l'instant. Écrivez le premier !"
+msgstr "No messages yet. Write the first one!"
+
+msgid "Envoi impossible. Vérifiez votre connexion."
+msgstr "Could not send. Check your connection."
+
+msgid "Connexion perdue, reconnexion…"
+msgstr "Connection lost, reconnecting…"
+
+msgid "Vous ne faites plus partie de ce groupe."
+msgstr "You are no longer in this group."
+
+msgid "Appel vocal en cours"
+msgstr "Voice call in progress"
+
+msgid "{n} dans l'appel"
+msgstr "{n} in the call"
+
+msgid "Micro indisponible : autorisez le micro pour rejoindre l'appel."
+msgstr "Microphone unavailable: allow the microphone to join the call."
+
+msgid "L'appel est complet."
+msgstr "The call is full."
+
+msgid "L'appel continue sur votre autre appareil."
+msgstr "The call continues on your other device."
+
+msgid "En attente des autres…"
+msgstr "Waiting for the others…"
+
+msgid "Vous"
+msgstr "You"
+
+msgid "Connexion difficile"
+msgstr "Poor connection"
+
+msgid "Micro coupé"
+msgstr "Microphone off"
+
+#, python-format
+msgid "Membres · %(n)s / %(max)s"
+msgstr "Members · %(n)s / %(max)s"
+
+#, python-format
+msgid "Retirer %(name)s du groupe ?"
+msgstr "Remove %(name)s from the group?"
+
+#, python-format
+msgid "Le groupe est complet (%(n)s personnes)."
+msgstr "The group is full (%(n)s people)."
+
+msgid "Donnez un nom au groupe."
+msgstr "Give the group a name."
+
+msgid "Choisissez au moins une personne."
+msgstr "Choose at least one person."
+
+#, python-format
+msgid "Un groupe compte au plus %(n)s personnes, vous compris."
+msgstr "A group has at most %(n)s people, including you."
+
+msgid "Photo refusée : une image JPG, PNG, GIF ou WebP de 8 Mo au plus."
+msgstr "Photo rejected: a JPG, PNG, GIF or WebP image of 8 MB at most."
+
+msgid "Type de fichier non autorisé."
+msgstr "File type not allowed."
+
+msgid "Fichier trop volumineux (max 25 Mo)."
+msgstr "File too large (25 MB max)."
+
+msgid "Seuls les administrateurs du groupe peuvent le modifier."
+msgstr "Only group admins can change it."
+
+msgid "Seuls les administrateurs du groupe peuvent retirer quelqu'un."
+msgstr "Only group admins can remove someone."
+
+#, python-format
+msgid "%(name)s démarre un appel vocal — touchez pour rejoindre"
+msgstr "%(name)s is starting a voice call — tap to join"
+
+#, python-format
+msgid "%(n)s membre"
+msgid_plural "%(n)s membres"
+msgstr[0] "%(n)s member"
+msgstr[1] "%(n)s members"

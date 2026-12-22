@@ -16,6 +16,10 @@ def _reset_chat_presence():
 	try:
 		from chat.models import PrivateChatRoom
 		PrivateChatRoom.connected_users.through.objects.all().delete()
+		# (même chose pour les conversations de groupe : présence et appel vocal en cours)
+		from chat.group_models import GroupChatMember, GroupCallParticipant
+		GroupChatMember.objects.filter(connections__gt=0).update(connections=0)
+		GroupCallParticipant.objects.all().delete()
 	except Exception:
 		pass  # base indisponible ou migrations pas encore passées
 
@@ -29,6 +33,7 @@ from django.urls import path, re_path
 from django.core.asgi import get_asgi_application
 
 from chat.consumers import ChatConsumer
+from chat.group_consumer import GroupChatConsumer
 # (le chat public n'est plus branché : aucune page ne l'utilise, et son consumer laissait
 #  n'importe qui, même sans compte, en lire l'historique — l'app public_chat reste en place)
 from notification.consumers import NotificationConsumer
@@ -43,6 +48,7 @@ application = ProtocolTypeRouter({
 			TimezoneScopeMiddleware(URLRouter([
 					path('', NotificationConsumer.as_asgi()),
 					path('chat/<room_id>/', ChatConsumer.as_asgi()),
+					path('chat-groupe/<int:group_id>/', GroupChatConsumer.as_asgi()),
 					path('live/<room_id>/', LiveConsumer.as_asgi()),
 			]))
 		)

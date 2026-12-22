@@ -394,6 +394,18 @@ class NotificationConsumer(AsyncJsonWebsocketConsumer):
 			return   # ne pas s'envoyer à soi-même
 		await self.send_json(event)
 
+	async def group_call(self, event):
+		"""Un appel vocal vient de commencer dans une conversation de groupe dont on est membre :
+		le client affiche le bandeau « Rejoindre » (templates/base.html)."""
+		await self.send_json({
+			"group_call": True,
+			"group_id":   event["group_id"],
+			"group_name": event["group_name"],
+			"caller":     event["caller"],
+			"image":      event.get("image", ""),
+			"url":        event["url"],
+		})
+
 	async def chat_unread_notif(self, event):
 		"""Badge non-lu temps-réel (aussi reçu par le NotificationConsumer)."""
 		from chat.constants import MSG_TYPE_UNREAD_NOTIF
@@ -732,6 +744,9 @@ def get_unread_chat_notification_count(user):
             target=user,
             content_type__in=[chatmessage_ct],
         ).count()
+        # (+ les conversations de groupe qui ont du nouveau)
+        from chat.group_models import unread_group_count
+        unread_count += unread_group_count(user)
         payload['count'] = unread_count
         return json.dumps(payload)
     else:

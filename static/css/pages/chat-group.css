@@ -1,0 +1,196 @@
+/* Conversations de groupe du chat : page du groupe (en plus de chat-room.css, dont elle reprend
+   la mise en page et les bulles), création d'un groupe, infos du groupe, appel vocal à plusieurs.
+   Couleurs : jetons de la palette uniquement. */
+
+/* ── Liste des conversations ─────────────────────────────────── */
+.gc-side-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.chat-sidebar-header .gc-side-head h2 { margin: 0; }
+.gc-side-head + .sb-search { margin-top: 10px; }
+.gc-new-btn { color: var(--accent); flex-shrink: 0; }
+a.friend-container { color: inherit; text-decoration: none; }
+a.friend-container:hover { color: inherit; text-decoration: none; }
+.gc-avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(var(--accent-rgb), .14); color: var(--accent);
+    border: 2px solid var(--border);
+}
+.gc-avatar .material-icons { font-size: 1.35rem; }
+.gc-avatar--head { width: 38px; height: 38px; border-color: var(--accent); }
+.gc-avatar--big { width: 84px; height: 84px; }
+.gc-avatar--big .material-icons { font-size: 2.4rem; }
+
+/* ── En-tête de la conversation ──────────────────────────────── */
+.gc-page .chat-main { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.gc-head-id {
+    display: flex; align-items: center; gap: .65rem; min-width: 0; flex: 0 1 auto;
+    background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer;
+    color: inherit; font: inherit;
+}
+.gc-head-id:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-sm); }
+.gc-head-img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); flex-shrink: 0; }
+.gc-head-name { display: block; overflow: hidden; text-overflow: ellipsis; }
+.gc-head-sub { display: block; }
+#gc-call-btn.is-live { color: var(--success); }
+
+/* ── Bandeau « appel en cours » ──────────────────────────────── */
+.gc-call-banner {
+    display: flex; align-items: center; gap: .6rem; flex-shrink: 0; width: 100%;
+    padding: .5rem .9rem; margin: 0; border: 0; border-bottom: 1px solid var(--border);
+    background: rgba(var(--success-rgb), .12); color: var(--text);
+    font: inherit; font-size: .86rem; font-weight: 600; text-align: left;
+}
+.gc-call-banner[hidden] { display: none; }
+.gc-call-banner > .material-icons { color: var(--success); font-size: 1.2rem; flex-shrink: 0; }
+.gc-call-banner-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-call-banner--live { cursor: pointer; }
+.gc-call-mini-time { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+/* ── Messages ────────────────────────────────────────────────── */
+/* (dans un groupe, on montre qui parle : nom au début de chaque série, photo à la fin) */
+.gc-page .msg-meta { display: flex; margin: 6px 0 1px 2px; }
+.gc-page .message-container.gc-no-name .msg-meta { display: none; }
+.gc-page .message-container.friend-msg + .message-container.friend-msg .profile-image { visibility: visible; }
+.gc-page .message-container.gc-no-avatar .profile-image { visibility: hidden !important; }
+.gc-page .message-container.gc-run-end { margin-bottom: 8px; }
+.gc-page .username-span { cursor: default; color: var(--accent); }
+.gc-system { display: flex; justify-content: center; margin: 8px 0; }
+.gc-system span {
+    font-size: .74rem; color: var(--text-muted); background: var(--btn-bg);
+    padding: 3px 12px; border-radius: var(--radius-pill); text-align: center; overflow-wrap: anywhere;
+}
+.gc-empty { margin: auto; padding: 2rem 1rem; color: var(--text-muted); font-size: .9rem; text-align: center; }
+.gc-flash .msg-p, .gc-flash .msg-file-bubble { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .45); }
+.gc-audio { display: block; width: 240px; max-width: 100%; height: 40px; }
+.gc-page .msg-file-bubble--voice .file-footer { margin-top: 0; }
+
+/* ── Création d'un groupe, choix des membres ─────────────────── */
+.gc-form-wrap { max-width: 640px; margin: 0 auto; padding: 1rem .9rem 5rem; }
+.gc-form { padding: 1rem; }
+.gc-form-actions { margin-top: 1rem; display: flex; }
+.gc-form-actions .vz-btn { flex: 1 1 auto; }
+.gc-pick-head { display: flex; align-items: baseline; justify-content: space-between; margin: .4rem 0 .45rem; }
+.gc-pick-title { font-size: .85rem; font-weight: 700; color: var(--text); }
+.gc-pick-count { font-size: .8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* (champ de recherche autonome : la page « Nouveau groupe » ne charge pas chat-room.css) */
+.gc-pick-search {
+    display: flex; align-items: center; gap: 7px; margin: 0 0 .5rem; min-height: 40px;
+    background: var(--btn-bg); border-radius: var(--radius-pill); padding: 0 12px;
+}
+.gc-pick-search:focus-within { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .35); }
+.gc-pick-search input {
+    background: none; border: none; outline: none; box-shadow: none; padding: 0;
+    color: var(--text); font-size: .9rem; width: 100%; font-family: inherit;
+}
+.gc-pick-search input::placeholder { color: var(--text-muted); }
+.gc-pick-search .material-icons { font-size: 1.1rem; color: var(--text-muted); flex-shrink: 0; }
+.gc-pick-list {
+    max-height: 320px; overflow-y: auto; border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: .8rem;
+}
+.gc-pick-row {
+    display: flex; align-items: center; gap: .7rem; min-height: 52px; margin: 0;
+    padding: .4rem .8rem; cursor: pointer; border-bottom: 1px solid var(--border);
+}
+.gc-pick-row[hidden] { display: none; }
+.gc-pick-row:last-child { border-bottom: 0; }
+.gc-pick-row:hover { background: var(--bg-hover); }
+.gc-pick-row.is-disabled { opacity: .5; cursor: not-allowed; }
+.gc-pick-row img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.gc-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+.gc-pick-row input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
+
+/* ── Infos du groupe ─────────────────────────────────────────── */
+.gc-info-overlay {
+    position: fixed; inset: 0; z-index: 10050; display: flex; justify-content: flex-end;
+    background: rgba(0,0,0,.45);
+}
+.gc-info-overlay[hidden] { display: none; }
+.gc-info {
+    width: min(400px, 100%); height: 100%; display: flex; flex-direction: column;
+    background: var(--bg-card); color: var(--text); box-shadow: var(--shadow-lg);
+    padding-top: env(safe-area-inset-top, 0px);
+}
+.gc-info-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-shrink: 0;
+    padding: .6rem .6rem .6rem 1rem; border-bottom: 1px solid var(--border);
+}
+.gc-info-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.gc-info-body { flex: 1; overflow-y: auto; padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+.gc-info-id { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.gc-info-img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.gc-info-name { font-size: 1.15rem; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.gc-info-section { font-size: .78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 1.1rem 0 .4rem; }
+.gc-info-block { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .7rem; }
+.gc-info-block > summary {
+    display: flex; align-items: center; gap: .55rem; min-height: 46px; padding: 0 .8rem;
+    cursor: pointer; font-weight: 700; font-size: .9rem; list-style: none; color: var(--accent);
+}
+.gc-info-block > summary::-webkit-details-marker { display: none; }
+.gc-info-block > summary .material-icons { font-size: 1.2rem; }
+.gc-info-block > form, .gc-info-block > .gc-info-note { padding: .2rem .8rem .8rem; }
+.gc-info-note { font-size: .84rem; color: var(--text-muted); margin: .4rem 0; }
+.gc-members { list-style: none; margin: 0 0 .9rem; padding: 0; }
+.gc-member { display: flex; align-items: center; gap: .3rem; min-height: 52px; border-bottom: 1px solid var(--border); }
+.gc-member:last-child { border-bottom: 0; }
+.gc-member form { margin: 0; flex-shrink: 0; }
+.gc-member-id { display: flex; align-items: center; gap: .65rem; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
+.gc-member-id:hover { color: var(--text); text-decoration: none; }
+.gc-member-id img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.gc-member-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-member-you { color: var(--text-muted); font-weight: 400; }
+.gc-badge {
+    font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-pill); flex-shrink: 0;
+    background: rgba(var(--accent-rgb), .12); color: var(--accent);
+}
+.gc-danger, .gc-danger .material-icons { color: var(--danger) !important; }
+.gc-leave { margin-top: 1.2rem; }
+.gc-leave .vz-btn { width: 100%; }
+
+/* ── Appel vocal de groupe ───────────────────────────────────── */
+/* (même fond sombre que l'appel à deux : voir .call-overlay dans chat-room.css) */
+.gc-call {
+    position: absolute; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+    background: rgba(8,12,16,.96); color: white;
+    padding: calc(.6rem + env(safe-area-inset-top, 0px)) .8rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+}
+.gc-call[hidden] { display: none; }
+.gc-call-top { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.gc-call-min {
+    width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.1); color: white;
+}
+.gc-call-min:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.gc-call-title { min-width: 0; }
+.gc-call-name { font-size: 1.05rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-call-sub { font-size: .8rem; color: rgba(255,255,255,.62); font-variant-numeric: tabular-nums; }
+.gc-call-grid {
+    flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: .9rem; padding: 1rem .2rem;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); align-content: center; justify-items: center;
+}
+.gc-call-grid[data-count="1"], .gc-call-grid[data-count="2"] { grid-template-columns: repeat(auto-fit, minmax(150px, 220px)); justify-content: center; }
+.gc-tile { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: 100%; max-width: 200px; min-width: 0; text-align: center; }
+.gc-tile-ring {
+    position: relative; width: clamp(68px, 18vw, 108px); aspect-ratio: 1; border-radius: 50%; padding: 3px;
+    border: 3px solid rgba(255,255,255,.22); opacity: .6; transition: opacity .2s, border-color .2s;
+}
+.gc-tile.is-on .gc-tile-ring { opacity: 1; border-color: var(--success); }
+.gc-tile.is-bad .gc-tile-ring { opacity: .8; border-color: var(--danger); }
+.gc-tile-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.gc-tile-mic {
+    display: none !important; position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%;
+    align-items: center; justify-content: center; font-size: 1rem !important;
+    background: var(--danger); color: white;
+}
+.gc-tile.is-muted .gc-tile-mic { display: flex !important; }
+.gc-tile-name { max-width: 100%; font-size: .86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-tile-state { min-height: 1em; font-size: .7rem; color: rgba(255,255,255,.6); }
+.gc-call-ctrl { flex-shrink: 0; }
+
+@media (max-width: 768px) {
+    /* La liste des conversations reste sur la page « Messages » : ici, la conversation seule */
+    .gc-page .chat-sidebar { display: none; }
+    .gc-page .chat-main { position: absolute; inset: 0; transform: none; }
+    .gc-info { width: 100%; }
+}

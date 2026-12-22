@@ -115,6 +115,8 @@ def _badge_counts(user):
     chat_count = Notification.objects.filter(
         target=user, content_type=chat_ct,
     ).count()
+    from chat.group_models import unread_group_count
+    chat_count += unread_group_count(user)
 
     return {'general': general_count, 'chat': chat_count}
 

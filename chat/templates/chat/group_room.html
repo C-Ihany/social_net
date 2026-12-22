@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ group.name }} — Vazimba{% endblock %}
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/11.0.1/markdown-it.min.js" integrity="sha512-hW0KbtvDnXCHbh2UCNP/6R+oXxCKiOfm9ciuUekdGBCQF1+57bGqZAk3sAFir7PMQstyRW0UecsSc2HQotH2vg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/chat-room.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/chat-group.css' %}">
+
+<div class="chat-page chat-in-convo gc-page" data-vz-no-ptr>
+
+    <!-- Liste des conversations (ordinateur) -->
+    <aside class="chat-sidebar" id="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <div class="gc-side-head">
+                <h2>{% trans "Messages" %}</h2>
+                <a class="vz-icon-btn gc-new-btn" href="{% url 'chat:group-new' %}" title="{% trans 'Nouveau groupe' %}" aria-label="{% trans 'Nouveau groupe' %}">
+                    <span class="material-icons" aria-hidden="true">group_add</span>
+                </a>
+            </div>
+        </div>
+        <div class="friends-list-container">
+            {% for c in conversations %}
+            <a class="friend-container{% if c.group_id == group.pk %} active{% endif %}" href="{{ c.url }}">
+                <div class="friend-avatar-wrap">
+                    {% if c.image %}<img src="{{ c.image }}" alt="" onerror="this.onerror=null;this.src='{% static 'images/profile_pic.png' %}'">
+                    {% elif c.group_id %}<span class="gc-avatar" aria-hidden="true"><span class="material-icons">groups</span></span>
+                    {% else %}<img src="{% static 'images/profile_pic.png' %}" alt="">{% endif %}
+                </div>
+                <div class="friend-info">
+                    <div class="friend-top">
+                        <span class="friend-name">{{ c.name }}</span>
+                        <span class="friend-time">{{ c.time }}</span>
+                    </div>
+                    <div class="friend-preview">{{ c.message|truncatechars:30 }}</div>
+                </div>
+                <span class="friend-unread{% if c.unread and c.group_id != group.pk %} has-unread{% endif %}">{% if c.unread and c.group_id != group.pk %}{{ c.unread }}{% endif %}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <div class="chat-main" id="chat-main">
+
+        <!-- En-tête -->
+        <div id="id_room_title">
+            <a class="vz-icon-btn chat-header-btn chat-back-btn" href="{% url 'chat:private-chat-room' %}" title="{% trans 'Conversations' %}" aria-label="{% trans 'Conversations' %}">
+                <span class="material-icons" aria-hidden="true">arrow_back</span>
+            </a>
+            <button type="button" class="gc-head-id" id="gc-info-open" aria-haspopup="dialog">
+                {% if group.image_url %}<img class="gc-head-img" src="{{ group.image_url }}" alt="">
+                {% else %}<span class="gc-avatar gc-avatar--head" aria-hidden="true"><span class="material-icons">groups</span></span>{% endif %}
+                <span class="chat-header-id">
+                    <span id="id_other_username" class="gc-head-name">{{ group.name }}</span>
+                    <span class="chat-header-status gc-head-sub">{% blocktrans count n=members|length %}{{ n }} membre{% plural %}{{ n }} membres{% endblocktrans %}</span>
+                </span>
+            </button>
+            <span class="ws-dot" id="ws-status-dot" role="status" hidden></span>
+            <div class="chat-header-actions">
+                <button class="vz-icon-btn chat-header-btn" id="gc-call-btn" title="{% trans 'Appel vocal de groupe' %}" aria-label="{% trans 'Appel vocal de groupe' %}" type="button">
+                    <span class="material-icons" aria-hidden="true">call</span>
+                </button>
+                <button class="vz-icon-btn chat-header-btn" id="gc-info-btn" title="{% trans 'Infos du groupe' %}" aria-label="{% trans 'Infos du groupe' %}" type="button">
+                    <span class="material-icons" aria-hidden="true">info</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Appel vocal en cours dans le groupe (quand on n'y est pas) -->
+        <div class="gc-call-banner" id="gc-call-banner" hidden>
+            <span class="material-icons" aria-hidden="true">call</span>
+            <span class="gc-call-banner-text" id="gc-call-banner-text"></span>
+            <button type="button" class="vz-btn vz-btn--primary vz-btn--sm" id="gc-call-join">{% trans "Rejoindre" %}</button>
+        </div>
+        <!-- Appel réduit : on y est toujours, on lit les messages -->
+        <button type="button" class="gc-call-banner gc-call-banner--live" id="gc-call-mini" hidden>
+            <span class="material-icons" aria-hidden="true">graphic_eq</span>
+            <span class="gc-call-banner-text">{% trans "Appel vocal en cours — toucher pour revenir" %}</span>
+            <span class="gc-call-mini-time" id="gc-call-mini-time">00:00</span>
+        </button>
+
+        <div id="id_chat_log_container">
+            <div id="id_chat_log" aria-live="polite"></div>
+
+            <div id="file-preview-container">
+                <div class="file-preview-item">
+                    <span class="material-icons" aria-hidden="true">attach_file</span>
+                    <span class="file-preview-name" id="file-preview-name"></span>
+                    <button class="vz-tap file-preview-remove" id="gc-file-clear" title="{% trans 'Retirer le fichier' %}" aria-label="{% trans 'Retirer le fichier' %}" type="button">
+                        <span class="material-icons" aria-hidden="true">close</span>
+                    </button>
+                </div>
+            </div>
+            <div id="chat-upload-progress">
+                <span class="material-icons" aria-hidden="true">upload</span>
+                <span>{% trans "Envoi…" %}</span>
+                <div class="progress"><div id="chat-upload-bar"></div></div>
+                <span id="upload-progress-pct">0%</span>
+            </div>
+
+            <div class="chat-input-bar">
+                <div id="chat-typing-indicator">
+                    <div class="typing-dots"><span></span><span></span><span></span></div>
+                    <span id="chat-typing-text"></span>
+                </div>
+                <div id="reply-preview">
+                    <div id="reply-preview-inner">
+                        <span id="reply-preview-author"></span>
+                        <div id="reply-preview-body"></div>
+                    </div>
+                    <button class="vz-tap" id="reply-cancel-btn" title="{% trans 'Annuler' %}" aria-label="{% trans 'Annuler' %}" type="button"><span class="material-icons" aria-hidden="true">close</span></button>
+                </div>
+                <div class="chat-input-inner">
+                    <input type="file" id="chat-file-input" hidden
+                           accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar,.7z,.txt,.csv">
+                    <button type="button" class="vz-icon-btn chat-attach-btn" id="chat-attach-btn" title="{% trans 'Joindre un fichier' %}" aria-label="{% trans 'Joindre un fichier' %}">
+                        <span class="material-icons" aria-hidden="true">attach_file</span>
+                    </button>
+                    <textarea id="id_chat_message_input" placeholder="{% trans 'Écrire un message…' %}" aria-label="{% trans 'Écrire un message…' %}" rows="1" inputmode="text" enterkeyhint="enter" maxlength="4000"></textarea>
+                    <button type="button" id="id_chat_message_submit" class="vz-btn vz-btn--primary vz-btn--icon chat-send-btn" title="{% trans 'Envoyer (Entrée)' %}" aria-label="{% trans 'Envoyer' %}">
+                        <span class="material-icons" aria-hidden="true">send</span>
+                    </button>
+                </div>
+                <div class="input-hint">{% trans "Entrée pour envoyer · Maj+Entrée pour aller à la ligne" %}</div>
+            </div>
+        </div>
+
+        <!-- ── Appel vocal de groupe ─────────────────────────────── -->
+        <div class="gc-call" id="gc-call" role="dialog" aria-modal="true" aria-label="{% trans 'Appel vocal de groupe' %}" hidden>
+            <div class="gc-call-top">
+                <button type="button" class="gc-call-min" id="gc-call-min" title="{% trans 'Réduire' %}" aria-label="{% trans 'Réduire' %}">
+                    <span class="material-icons" aria-hidden="true">expand_more</span>
+                </button>
+                <div class="gc-call-title">
+                    <div class="gc-call-name">{{ group.name }}</div>
+                    <div class="gc-call-sub"><span id="gc-call-status">{% trans "Connexion…" %}</span> · <span id="gc-call-time">00:00</span></div>
+                </div>
+            </div>
+            <div class="gc-call-grid" id="gc-call-grid"></div>
+            <div class="gc-call-audio" id="gc-call-audio" hidden></div>
+            <div class="call-ctrl-row gc-call-ctrl">
+                <div class="call-ctrl-wrap">
+                    <button class="call-ctrl-btn" id="gc-call-mic" title="{% trans 'Micro' %}" aria-label="{% trans 'Micro' %}" aria-pressed="false" type="button">
+                        <span class="material-icons" aria-hidden="true">mic</span>
+                    </button>
+                    <span class="call-ctrl-lbl">{% trans "Micro" %}</span>
+                </div>
+                <div class="call-ctrl-wrap">
+                    <button class="call-ctrl-btn call-ctrl-hangup" id="gc-call-hangup" title="{% trans 'Quitter l’appel' %}" aria-label="{% trans 'Quitter l’appel' %}" type="button">
+                        <span class="material-icons" aria-hidden="true">call_end</span>
+                    </button>
+                    <span class="call-ctrl-lbl">{% trans "Quitter" %}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Infos du groupe ─────────────────────────────────────────── -->
+<div class="gc-info-overlay" id="gc-info" hidden>
+    <div class="gc-info" role="dialog" aria-modal="true" aria-labelledby="gc-info-title">
+        <div class="gc-info-head">
+            <h2 id="gc-info-title">{% trans "Infos du groupe" %}</h2>
+            <button type="button" class="vz-icon-btn" id="gc-info-close" title="{% trans 'Fermer' %}" aria-label="{% trans 'Fermer' %}"><span class="material-icons" aria-hidden="true">close</span></button>
+        </div>
+        <div class="gc-info-body">
+            <div class="gc-info-id">
+                {% if group.image_url %}<img class="gc-info-img" src="{{ group.image_url }}" alt="">
+                {% else %}<span class="gc-avatar gc-avatar--big" aria-hidden="true"><span class="material-icons">groups</span></span>{% endif %}
+                <div class="gc-info-name">{{ group.name }}</div>
+            </div>
+
+            {% if me.is_admin %}
+            <details class="gc-info-block">
+                <summary><span class="material-icons" aria-hidden="true">edit</span>{% trans "Modifier le nom ou la photo" %}</summary>
+                <form method="post" enctype="multipart/form-data" action="{% url 'chat:group-update' group.pk %}">
+                    {% csrf_token %}
+                    <div class="vz-field">
+                        <label for="gc-edit-name">{% trans "Nom du groupe" %}</label>
+                        <input type="text" id="gc-edit-name" name="name" maxlength="{{ name_max }}" required value="{{ group.name }}">
+                    </div>
+                    <div class="vz-field">
+                        <label for="gc-edit-image">{% trans "Nouvelle photo (facultatif)" %}</label>
+                        <input type="file" id="gc-edit-image" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
+                    </div>
+                    <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm">{% trans "Enregistrer" %}</button>
+                </form>
+            </details>
+            {% endif %}
+
+            <h3 class="gc-info-section">{% blocktrans with n=members|length max=max_members %}Membres · {{ n }} / {{ max }}{% endblocktrans %}</h3>
+            <ul class="gc-members">
+                {% for m in members %}
+                <li class="gc-member">
+                    <a class="gc-member-id" href="{% url 'account:view' user_id=m.user_id %}">
+                        <img src="{{ m.user.profile_image.url }}" alt="" onerror="this.onerror=null;this.src='{% static 'images/profile_pic.png' %}'">
+                        <span class="gc-member-name">{{ m.user.username }}{% if m.user_id == request.user.pk %} <span class="gc-member-you">({% trans "vous" %})</span>{% endif %}</span>
+                    </a>
+                    {% if m.is_admin %}<span class="gc-badge">{% trans "Admin" %}</span>{% endif %}
+                    {% if me.is_admin and m.user_id != request.user.pk %}
+                    <form method="post" action="{% url 'chat:group-toggle-admin' group.pk m.user_id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="vz-icon-btn" title="{% if m.is_admin %}{% trans 'Retirer le rôle d’administrateur' %}{% else %}{% trans 'Nommer administrateur' %}{% endif %}" aria-label="{% if m.is_admin %}{% trans 'Retirer le rôle d’administrateur' %}{% else %}{% trans 'Nommer administrateur' %}{% endif %}">
+                            <span class="material-icons" aria-hidden="true">{% if m.is_admin %}remove_moderator{% else %}add_moderator{% endif %}</span>
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'chat:group-remove-member' group.pk m.user_id %}" data-vz-danger
+                          data-vz-confirm="{% blocktrans with name=m.user.username %}Retirer {{ name }} du groupe ?{% endblocktrans %}">
+                        {% csrf_token %}
+                        <button type="submit" class="vz-icon-btn gc-danger" title="{% trans 'Retirer du groupe' %}" aria-label="{% trans 'Retirer du groupe' %}">
+                            <span class="material-icons" aria-hidden="true">person_remove</span>
+                        </button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+
+            {% if can_add %}
+            <details class="gc-info-block">
+                <summary><span class="material-icons" aria-hidden="true">person_add</span>{% trans "Ajouter des membres" %}</summary>
+                {% if addable %}
+                <form method="post" action="{% url 'chat:group-add-members' group.pk %}">
+                    {% csrf_token %}
+                    <div class="gc-pick-head">
+                        <span class="gc-pick-title">{% trans "Vos amis" %}</span>
+                        <span class="gc-pick-count" data-max="{{ places }}"></span>
+                    </div>
+                    <label class="sb-search gc-pick-search">
+                        <span class="material-icons" aria-hidden="true">search</span>
+                        <input type="search" placeholder="{% trans 'Rechercher…' %}" aria-label="{% trans 'Rechercher parmi vos amis' %}">
+                    </label>
+                    <div class="gc-pick-list">
+                        {% for f in addable %}
+                        <label class="gc-pick-row" data-name="{{ f.username|lower }}">
+                            <img src="{{ f.profile_image.url }}" alt="" onerror="this.onerror=null;this.src='{% static 'images/profile_pic.png' %}'">
+                            <span class="gc-pick-name">{{ f.username }}</span>
+                            <input type="checkbox" name="members" value="{{ f.pk }}">
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm">{% trans "Ajouter" %}</button>
+                </form>
+                {% else %}
+                <p class="gc-info-note">{% trans "Tous vos amis sont déjà dans ce groupe." %}</p>
+                {% endif %}
+            </details>
+            {% else %}
+            <p class="gc-info-note">{% blocktrans with n=max_members %}Le groupe est complet ({{ n }} personnes).{% endblocktrans %}</p>
+            {% endif %}
+
+            <form method="post" action="{% url 'chat:group-leave' group.pk %}" class="gc-leave" data-vz-danger
+                  data-vz-confirm="{% trans 'Quitter ce groupe ? Vous ne recevrez plus ses messages.' %}" data-vz-confirm-label="{% trans 'Quitter' %}">
+                {% csrf_token %}
+                <button type="submit" class="vz-btn vz-btn--secondary gc-danger">
+                    <span class="material-icons" aria-hidden="true">logout</span>{% trans "Quitter le groupe" %}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="chat-lightbox" role="dialog" aria-modal="true" aria-label="{% trans 'Image agrandie' %}" hidden>
+    <img id="chat-lightbox-img" src="" alt="">
+</div>
+
+{% trans "{a} a créé le groupe" as s_created %}
+{% trans "{a} a ajouté {t}" as s_added %}
+{% trans "{a} a retiré {t}" as s_removed %}
+{% trans "{a} a quitté le groupe" as s_left %}
+{% trans "{a} a renommé le groupe : {x}" as s_renamed %}
+{% trans "{a} a démarré un appel vocal" as s_call_started %}
+{% trans "Appel vocal terminé" as s_call_ended %}
+{% trans "Message supprimé" as t_deleted %}
+{% trans "Aujourd'hui" as t_today %}
+{% trans "Hier" as t_yesterday %}
+{% trans "Répondre" as t_reply %}
+{% trans "Supprimer" as t_delete %}
+{% trans "Copier le texte" as t_copy %}
+{% trans "Texte copié" as t_copied %}
+{% trans "Plus d’actions" as t_more %}
+{% trans "Supprimer ce message pour tout le monde ?" as t_delete_q %}
+{% trans "Télécharger" as t_download %}
+{% trans "Fichier" as t_file %}
+{% trans "Message vocal" as t_voice %}
+{% trans "écrit…" as t_typing %}
+{% trans "Aucun message pour l'instant. Écrivez le premier !" as t_empty %}
+{% trans "Envoi impossible. Vérifiez votre connexion." as t_send_fail %}
+{% trans "Connexion perdue, reconnexion…" as t_offline %}
+{% trans "Vous ne faites plus partie de ce groupe." as t_removed %}
+{% trans "Appel vocal en cours" as t_call_on %}
+{% trans "{n} dans l'appel" as t_call_count %}
+{% trans "Micro indisponible : autorisez le micro pour rejoindre l'appel." as t_call_nomic %}
+{% trans "L'appel est complet." as t_call_full %}
+{% trans "L'appel continue sur votre autre appareil." as t_call_replaced %}
+{% trans "En attente des autres…" as t_call_waiting %}
+{% trans "Connecté" as t_call_connected %}
+{% trans "Connexion…" as t_call_connecting %}
+{% trans "Vous" as t_you %}
+{% trans "Connexion difficile" as t_call_bad %}
+{% trans "Micro coupé" as t_call_muted %}
+<script type="application/json" id="gc-config">{
+ "groupId": {{ group.pk }},
+ "userId": {{ request.user.pk }},
+ "username": "{{ request.user.username|escapejs }}",
+ "userImage": "{% if request.user.profile_image %}{{ request.user.profile_image.url|escapejs }}{% endif %}",
+ "messagesUrl": "{% url 'chat:group-messages' group.pk %}",
+ "uploadUrl": "{% url 'chat:group-upload' group.pk %}",
+ "iceUrl": "{% url 'chat:ice-servers' %}",
+ "listUrl": "{% url 'chat:private-chat-room' %}",
+ "defaultAvatar": "{% static 'images/profile_pic.png' %}",
+ "autoCall": {% if auto_call %}true{% else %}false{% endif %},
+ "openInfo": {% if request.GET.infos %}true{% else %}false{% endif %},
+ "t": {
+  "sys": {"created": "{{ s_created|escapejs }}", "added": "{{ s_added|escapejs }}", "removed": "{{ s_removed|escapejs }}", "left": "{{ s_left|escapejs }}", "renamed": "{{ s_renamed|escapejs }}", "call_started": "{{ s_call_started|escapejs }}", "call_ended": "{{ s_call_ended|escapejs }}"},
+  "deleted": "{{ t_deleted|escapejs }}", "today": "{{ t_today|escapejs }}", "yesterday": "{{ t_yesterday|escapejs }}",
+  "reply": "{{ t_reply|escapejs }}", "copy": "{{ t_copy|escapejs }}", "copied": "{{ t_copied|escapejs }}", "more": "{{ t_more|escapejs }}", "del": "{{ t_delete|escapejs }}", "delQ": "{{ t_delete_q|escapejs }}",
+  "download": "{{ t_download|escapejs }}", "file": "{{ t_file|escapejs }}", "voice": "{{ t_voice|escapejs }}",
+  "typing": "{{ t_typing|escapejs }}", "empty": "{{ t_empty|escapejs }}", "sendFail": "{{ t_send_fail|escapejs }}",
+  "offline": "{{ t_offline|escapejs }}", "removed": "{{ t_removed|escapejs }}",
+  "callOn": "{{ t_call_on|escapejs }}", "callCount": "{{ t_call_count|escapejs }}", "callNoMic": "{{ t_call_nomic|escapejs }}",
+  "callFull": "{{ t_call_full|escapejs }}", "callReplaced": "{{ t_call_replaced|escapejs }}", "callWaiting": "{{ t_call_waiting|escapejs }}",
+  "callConnected": "{{ t_call_connected|escapejs }}", "callConnecting": "{{ t_call_connecting|escapejs }}", "you": "{{ t_you|escapejs }}",
+  "callBad": "{{ t_call_bad|escapejs }}", "callMuted": "{{ t_call_muted|escapejs }}"
+ }
+}</script>
+<script>window.VZ_GROUP_ID = {{ group.pk }};</script>
+<script src="{% static 'js/chat-group-pick.js' %}"></script>
+<script src="{% static 'js/chat-group.js' %}"></script>
+{% endblock %}

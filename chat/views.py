@@ -62,6 +62,77 @@ def _list_time(ts):
 		return date_format(local, 'D')
 	return local.strftime('%d/%m/%y') if local.year != now.year else local.strftime('%d/%m')
 
+def _private_rows(user):
+	"""Les conversations à deux de `user` pour la liste « Messages » (non triées)."""
+	# 1. Toutes les conversations de l'utilisateur, avec les deux participants
+	#    (select_related évite une requête par conversation pour l'avatar/nom)
+	rooms = list(
+		PrivateChatRoom.objects
+		.filter(Q(user1=user) | Q(user2=user), is_active=True)
+		.select_related('user1', 'user2')
+		.annotate(last_ts=Max('roomchatmessage__timestamp'))
+	)
+
+	"""
+	m_and_f:
+		[{"message": "hey", "friend": "Mitch"}, {"message": "You there?", "friend": "Blake"},]
+	Where message = The most recent message
+	"""
+	# 2. Dernier message de chaque conversation et compteurs de non-lus :
+	#    deux requêtes en tout, quel que soit le nombre de conversations
+	#    (auparavant ~3 requêtes par conversation).
+	last_msgs = {}
+	with_msgs = [r for r in rooms if r.last_ts is not None]
+	if with_msgs:
+		pairs = Q()
+		for r in with_msgs:
+			pairs |= Q(room_id=r.pk, timestamp=r.last_ts)
+		for m in RoomChatMessage.objects.filter(pairs).order_by('-id'):
+			last_msgs.setdefault(m.room_id, m)
+	unread_by_room = dict(
+		UnreadChatRoomMessages.objects.filter(user=user, room__in=rooms).values_list('room_id', 'count')
+	)
+
+	m_and_f_raw = []
+	for room in rooms:
+		friend = room.user2 if room.user1_id == user.id else room.user1
+		last_msg_obj = last_msgs.get(room.pk)
+		m_and_f_raw.append({
+			'message': _list_preview(last_msg_obj),
+			'friend':  friend,
+			'unread':  unread_by_room.get(room.pk, 0),
+			# Rooms sans message → en dernier, mais type cohérent (datetime) pour le tri
+			'_ts':     room.last_ts or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
+			'time':    _list_time(room.last_ts),
+			'room_id': room.pk,
+		})
+
+	return m_and_f_raw
+
+
+def conversation_rows(user):
+	"""Toutes les conversations de `user` (à deux et de groupe), la plus récente d'abord, sous une
+	forme commune pour la liste de la page d'un groupe : des liens."""
+	from chat.group_views import group_rows
+	rows = []
+	for r in _private_rows(user):
+		friend = r['friend']
+		try:
+			image = friend.profile_image.url if friend.profile_image else ''
+		except ValueError:
+			image = ''
+		rows.append({'url': reverse('chat:private-chat-room') + f"?room_id={r['room_id']}", 'name': friend.username,
+		             'image': image, 'message': r['message'], 'unread': r['unread'], '_ts': r['_ts'],
+		             'time': r['time'], 'group_id': None})
+	for g in group_rows(user):
+		rows.append({'url': g['group'].get_absolute_url(), 'name': g['group'].name, 'image': g['group'].image_url,
+		             'message': g['message'], 'unread': g['unread'], '_ts': g['_ts'],
+		             'time': _list_time(g['_ts']), 'group_id': g['group'].pk})
+	rows.sort(key=lambda x: x['_ts'], reverse=True)
+	return rows
+
+
+
 
 def private_chat_room_view(request, *args, **kwargs):
 	user = request.user
@@ -121,60 +192,25 @@ def private_chat_room_view(request, *args, **kwargs):
 	if story_reply_msg:
 		context['story_reply_msg'] = story_reply_msg
 
-	# 1. Toutes les conversations de l'utilisateur, avec les deux participants
-	#    (select_related évite une requête par conversation pour l'avatar/nom)
-	rooms = list(
-		PrivateChatRoom.objects
-		.filter(Q(user1=user) | Q(user2=user), is_active=True)
-		.select_related('user1', 'user2')
-		.annotate(last_ts=Max('roomchatmessage__timestamp'))
-	)
-
-	"""
-	m_and_f:
-		[{"message": "hey", "friend": "Mitch"}, {"message": "You there?", "friend": "Blake"},]
-	Where message = The most recent message
-	"""
-	# 2. Dernier message de chaque conversation et compteurs de non-lus :
-	#    deux requêtes en tout, quel que soit le nombre de conversations
-	#    (auparavant ~3 requêtes par conversation).
-	last_msgs = {}
-	with_msgs = [r for r in rooms if r.last_ts is not None]
-	if with_msgs:
-		pairs = Q()
-		for r in with_msgs:
-			pairs |= Q(room_id=r.pk, timestamp=r.last_ts)
-		for m in RoomChatMessage.objects.filter(pairs).order_by('-id'):
-			last_msgs.setdefault(m.room_id, m)
-	unread_by_room = dict(
-		UnreadChatRoomMessages.objects.filter(user=user, room__in=rooms).values_list('room_id', 'count')
-	)
-
-	m_and_f_raw = []
-	for room in rooms:
-		friend = room.user2 if room.user1_id == user.id else room.user1
-		last_msg_obj = last_msgs.get(room.pk)
-		m_and_f_raw.append({
-			'message': _list_preview(last_msg_obj),
-			'friend':  friend,
-			'unread':  unread_by_room.get(room.pk, 0),
-			# Rooms sans message → en dernier, mais type cohérent (datetime) pour le tri
-			'_ts':     room.last_ts or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
-			'time':    _list_time(room.last_ts),
-		})
+	m_and_f_raw = _private_rows(user)
+	# Conversations de groupe : dans la même liste, classées avec les autres par date
+	from chat.group_views import group_rows
+	for g in group_rows(user):
+		m_and_f_raw.append({'group': g['group'], 'message': g['message'], 'unread': g['unread'],
+		                    '_ts': g['_ts'], 'time': _list_time(g['_ts'])})
 
 	# Tri : conversation la plus récente en premier
 	m_and_f_raw.sort(key=lambda x: x['_ts'], reverse=True)
 	# La conversation ouverte n'a pas encore de message (elle n'est donc pas « active ») : on la
 	# montre quand même en tête de liste, sinon on écrit à quelqu'un qui n'apparaît nulle part.
 	opened = context.get("room")
-	if opened is not None and all(r.pk != opened.pk for r in rooms):
+	if opened is not None and all(r.get('room_id') != opened.pk for r in m_and_f_raw):
 		m_and_f_raw.insert(0, {
 			'message': '', 'unread': 0, '_ts': None, 'time': '',
 			'friend': opened.user2 if opened.user1_id == user.id else opened.user1,
 		})
-	context['m_and_f'] = [{'message': e['message'], 'friend': e['friend'], 'unread': e['unread'], 'time': e['time']}
-	                       for e in m_and_f_raw]
+	context['m_and_f'] = m_and_f_raw
+	context['first_friend_id'] = next((r['friend'].id for r in m_and_f_raw if r.get('friend')), None)
 
 	context['debug'] = DEBUG
 	context['debug_mode'] = settings.DEBUG
