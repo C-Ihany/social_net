@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Vazimba — Normes de sécurité des enfants / Child Safety Standards{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/legal-cgu_fr.css' %}">
+
+<div class="legal-page">
+
+    <a href="{% url 'landing' %}" class="legal-logo">
+        <img src="{% static 'logo/vazimba_v2_full.png' %}" alt="Vazimba">
+    </a>
+
+    <div class="legal-hero">
+        <h1>Normes de sécurité des enfants</h1>
+        <p>Règles de Vazimba contre l'exploitation et les abus sexuels sur mineurs (CSAE).</p>
+    </div>
+
+    <div class="legal-meta">
+        <span class="legal-meta-chip">
+            <span class="material-icons">event</span>
+            Dernière mise à jour : décembre 2026
+        </span>
+        <span class="legal-meta-chip">
+            <span class="material-icons">language</span>
+            Application Vazimba et www.vazimba.io
+        </span>
+        <a class="legal-meta-chip" href="#english">
+            <span class="material-icons">translate</span>
+            English version
+        </a>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">shield</span> 1. Notre engagement</h2>
+        <p>
+            Ces normes s'appliquent à l'application <strong>Vazimba</strong> (Android et iPhone)
+            et au site <strong>www.vazimba.io</strong>. Vazimba applique une
+            <strong>tolérance zéro</strong> envers l'exploitation et les abus sexuels sur mineurs
+            (CSAE, <em>Child Sexual Abuse and Exploitation</em>) et envers tout contenu d'abus
+            sexuels sur mineurs (CSAM, <em>Child Sexual Abuse Material</em>).
+        </p>
+        <p>
+            Vazimba est réservé aux personnes âgées de <strong>18 ans ou plus</strong>.
+            Un compte dont le titulaire s'avère mineur est fermé.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">block</span> 2. Ce qui est strictement interdit</h2>
+        <div class="legal-warn">
+            <strong>🚫 Sur Vazimba, il est interdit de :</strong>
+            <ul>
+                <li>publier, envoyer, partager, demander ou stocker tout contenu sexualisant un mineur,
+                    qu'il s'agisse de photos, vidéos, dessins, images générées ou textes ;</li>
+                <li>chercher à entrer en contact avec un mineur à des fins sexuelles
+                    (sollicitation, « grooming ») ;</li>
+                <li>faire chanter ou menacer un mineur à partir d'images intimes (« sextorsion ») ;</li>
+                <li>organiser, promouvoir ou faciliter la traite ou l'exploitation d'enfants ;</li>
+                <li>glorifier, banaliser ou encourager les abus sur mineurs ;</li>
+                <li>diffuser des liens ou des indications menant à de tels contenus.</li>
+            </ul>
+        </div>
+        <p>
+            Ces interdictions valent partout : publications, commentaires, stories, vidéos, diffusions
+            en direct, messages privés, groupes, annonces et profils.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">flag</span> 3. Signaler dans l'application</h2>
+        <p>
+            Tout membre peut signaler un contenu ou un compte directement dans l'application,
+            sans la quitter : menu <strong>« ⋯ »</strong> d'une publication, d'une story,
+            d'une annonce, d'un groupe ou d'un profil, puis <strong>« Signaler »</strong>.
+            Il peut aussi <strong>bloquer</strong> immédiatement un autre membre.
+        </p>
+        <p>
+            Les signalements peuvent aussi être envoyés, par toute personne membre ou non, à
+            <a href="mailto:contact@vazimba.io"><strong>contact@vazimba.io</strong></a>.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">gavel</span> 4. Ce que nous faisons</h2>
+        <ul>
+            <li>Chaque signalement est examiné <strong>dans les 24 heures</strong> ; ceux qui concernent
+                la sécurité d'un enfant sont traités en priorité.</li>
+            <li>Tout contenu d'abus sexuels sur mineurs dont nous avons connaissance est
+                <strong>retiré immédiatement</strong>.</li>
+            <li>Le compte concerné est <strong>exclu définitivement</strong> de Vazimba.</li>
+            <li>Les faits sont <strong>signalés aux autorités compétentes</strong>, conformément aux
+                lois applicables, et les éléments utiles à l'enquête sont conservés à leur intention.</li>
+        </ul>
+        <p>
+            Vazimba respecte les lois applicables en matière de protection de l'enfance.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">mail_outline</span> 5. Personne-ressource</h2>
+        <p>
+            Pour toute question sur ces normes ou sur la sécurité des enfants sur Vazimba,
+            y compris de la part des autorités ou des plateformes de distribution :
+            <a href="mailto:contact@vazimba.io"><strong>contact@vazimba.io</strong></a>
+        </p>
+        <p>
+            Si un enfant est en danger immédiat, contactez d'abord les services d'urgence
+            de votre pays.
+        </p>
+    </div>
+
+    <!-- English -->
+    <div class="legal-hero" id="english" lang="en">
+        <h1>Child Safety Standards</h1>
+        <p>Vazimba's rules against child sexual abuse and exploitation (CSAE).</p>
+    </div>
+
+    <div class="legal-section" lang="en">
+        <h2><span class="material-icons">shield</span> 1. Our commitment</h2>
+        <p>
+            These standards apply to the <strong>Vazimba</strong> app (Android and iPhone) and to
+            the website <strong>www.vazimba.io</strong>. Vazimba has <strong>zero tolerance</strong>
+            for child sexual abuse and exploitation (CSAE) and for child sexual abuse material (CSAM).
+        </p>
+        <p>
+            Vazimba is only for people aged <strong>18 or older</strong>. An account found to belong
+            to a minor is closed.
+        </p>
+    </div>
+
+    <div class="legal-section" lang="en">
+        <h2><span class="material-icons">block</span> 2. What is strictly prohibited</h2>
+        <div class="legal-warn">
+            <strong>🚫 On Vazimba, it is forbidden to:</strong>
+            <ul>
+                <li>post, send, share, request or store any content that sexualises a minor,
+                    whether photos, videos, drawings, generated images or text;</li>
+                <li>try to contact a minor for sexual purposes (solicitation, grooming);</li>
+                <li>blackmail or threaten a minor using intimate images (sextortion);</li>
+                <li>organise, promote or facilitate child trafficking or exploitation;</li>
+                <li>glorify, trivialise or encourage the abuse of minors;</li>
+                <li>share links or directions leading to such content.</li>
+            </ul>
+        </div>
+        <p>
+            These rules apply everywhere: posts, comments, stories, videos, live streams,
+            private messages, groups, listings and profiles.
+        </p>
+    </div>
+
+    <div class="legal-section" lang="en">
+        <h2><span class="material-icons">flag</span> 3. Reporting inside the app</h2>
+        <p>
+            Any member can report content or an account directly inside the app, without leaving it:
+            open the <strong>“⋯”</strong> menu of a post, story, listing, group or profile, then choose
+            <strong>“Report”</strong>. Members can also <strong>block</strong> another member at once.
+        </p>
+        <p>
+            Anyone, member or not, can also send a report to
+            <a href="mailto:contact@vazimba.io"><strong>contact@vazimba.io</strong></a>.
+        </p>
+    </div>
+
+    <div class="legal-section" lang="en">
+        <h2><span class="material-icons">gavel</span> 4. What we do</h2>
+        <ul>
+            <li>Every report is reviewed <strong>within 24 hours</strong>; reports about a child's
+                safety are handled first.</li>
+            <li>Any child sexual abuse material we become aware of is
+                <strong>removed immediately</strong>.</li>
+            <li>The account involved is <strong>permanently banned</strong> from Vazimba.</li>
+            <li>The facts are <strong>reported to the competent authorities</strong>, in line with
+                applicable laws, and the relevant evidence is kept for them.</li>
+        </ul>
+        <p>Vazimba complies with applicable child protection laws.</p>
+    </div>
+
+    <div class="legal-section" lang="en">
+        <h2><span class="material-icons">mail_outline</span> 5. Point of contact</h2>
+        <p>
+            For any question about these standards or about child safety on Vazimba, including from
+            authorities or app stores:
+            <a href="mailto:contact@vazimba.io"><strong>contact@vazimba.io</strong></a>
+        </p>
+        <p>If a child is in immediate danger, contact your local emergency services first.</p>
+    </div>
+
+    <p class="legal-foot">
+        © 2026 VAZIMBA · Réseau social · Tous droits réservés
+    </p>
+</div>
+{% endblock content %}

@@ -128,3 +128,17 @@ class RulesPageTests(TestCase):
         html = self.client.get(reverse('legal:cgu')).content.decode()
         self.assertIn('Règles et signalement', html)
         self.assertIn('Nous contacter', html)
+
+
+class ChildSafetyStandardsTests(TestCase):
+    """Page publique exigée par Google Play (normes contre l'exploitation des mineurs)."""
+
+    def test_page_publique_sans_compte(self):
+        for url in ('/legal/securite-enfants/', '/legal/child-safety/'):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            html = r.content.decode()
+            self.assertIn('Vazimba', html)
+            self.assertIn('CSAE', html)
+            self.assertIn('Child Safety Standards', html)
+            self.assertIn('mailto:contact@vazimba.io', html)

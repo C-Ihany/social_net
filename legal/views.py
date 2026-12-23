@@ -29,3 +29,9 @@ def confidentialite_view(request):
         'mg': 'legal/confidentialite_mg.html',
     }
     return render(request, templates[lang])
+
+
+def securite_enfants_view(request):
+    """Normes publiques contre l'exploitation des mineurs (exigées par Google Play).
+    Une seule page, en français puis en anglais, lisible sans compte."""
+    return render(request, 'legal/securite_enfants.html')
