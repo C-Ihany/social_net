@@ -104,7 +104,7 @@ def _forget_access_token():
         _access.update(token=None, until=0.0)
 
 
-def build_message(token, data):
+def build_message(token, data, badge=None):
     """Message FCM à partir des données déjà préparées pour le Web Push (title, body, url, type…).
     L'adresse à ouvrir voyage dans `data.url` (toutes les valeurs de `data` sont des textes)."""
     is_call = data.get('type') == 'incoming_call'
@@ -112,6 +112,10 @@ def build_message(token, data):
     for key in ('type', 'room_id', 'call_mode'):
         if data.get(key):
             extra[key] = str(data[key])
+    android_notification = {'channel_id': CHANNEL_ID, 'sound': 'default'}
+    if badge:
+        # Nombre affiché sur l'icône par les écrans d'accueil qui savent le faire
+        android_notification['notification_count'] = int(badge)
     return {'message': {
         'token': token,
         'notification': {'title': str(data.get('title') or 'Vazimba'), 'body': str(data.get('body') or '')},
@@ -120,12 +124,12 @@ def build_message(token, data):
             'priority': 'HIGH',
             # Un appel qui sonne 30 s plus tard ne sert à rien ; le reste attend jusqu'à un jour
             'ttl': '30s' if is_call else '86400s',
-            'notification': {'channel_id': CHANNEL_ID, 'sound': 'default'},
+            'notification': android_notification,
         },
     }}
 
 
-def send(devices, data, client=None):
+def send(devices, data, badge=None, client=None):
     """Envoie `data` à chaque appareil Android (objets DeviceToken). Renvoie le nombre d'envois
     acceptés. Un jeton que Google ne reconnaît plus est supprimé."""
     devices = list(devices)
@@ -148,7 +152,7 @@ def send(devices, data, client=None):
             if not token:
                 break
             try:
-                response = client.post(url, json=build_message(device.token, data),
+                response = client.post(url, json=build_message(device.token, data, badge),
                                        headers={'authorization': 'Bearer ' + token})
             except Exception as exc:
                 logger.warning('[FCM] envoi impossible : %s', exc)

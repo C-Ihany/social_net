@@ -134,6 +134,12 @@ class SendTests(TestCase):
         self.assertEqual(fcm.send([self.device], {'title': 't'}, client=client), 0)
         self.assertTrue(DeviceToken.objects.exists())
 
+    def test_nombre_sur_l_icone(self):
+        msg = fcm.build_message(TOKEN, {'title': 't'}, badge=4)
+        self.assertEqual(msg['message']['android']['notification']['notification_count'], 4)
+        msg = fcm.build_message(TOKEN, {'title': 't'})
+        self.assertNotIn('notification_count', msg['message']['android']['notification'])
+
     def test_call_expires_quickly(self):
         msg = fcm.build_message(TOKEN, {'type': 'incoming_call', 'title': 'awa', 'room_id': 3, 'call_mode': 'audio'})
         self.assertEqual(msg['message']['android']['ttl'], '30s')

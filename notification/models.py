@@ -234,7 +234,7 @@ class DeviceToken(models.Model):
                 logging.getLogger(__name__).exception('[APNs] échec de l\'envoi')
         if androids and fcm.is_configured():
             try:
-                sent += fcm.send(androids, data)
+                sent += fcm.send(androids, data, badge=cls.badge_for(user_id))
             except Exception:
                 logging.getLogger(__name__).exception('[FCM] échec de l\'envoi')
         return sent
