@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block page_title %}{% trans "Avant de continuer" %} — {% trans "Santé" %} — Vazimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sn-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'sante:home' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Santé" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">verified_user</span>{% trans "Avant de continuer" %}</h1>
+            <p class="vz-page-sub">{% trans "La section Santé traite des informations sensibles. Prenez un instant pour lire ses deux textes." %}</p>
+        </div>
+    </div>
+
+    <section class="vz-card vz-card--panel sn-block">
+        <ul class="sn-points">
+            <li><span class="material-icons" aria-hidden="true">emergency</span><span>{% trans "Vazimba met en relation et ne donne pas d'avis médical. En cas d'urgence, appelez les secours de votre pays." %}</span></li>
+            <li><span class="material-icons" aria-hidden="true">lock</span><span>{% trans "Un dossier n'est lisible que par le professionnel qui le tient. Les textes médicaux sont chiffrés." %}</span></li>
+            <li><span class="material-icons" aria-hidden="true">public</span><span>{% trans "Europe, États-Unis et pays dotés d'un service officiel reconnu par l'État : Vazimba n'y garantit pas encore la conformité aux règles locales. Mieux vaut continuer à utiliser le service officiel." %}</span></li>
+            <li><span class="material-icons" aria-hidden="true">campaign</span><span>{% trans "Aucune donnée de santé n'est vendue ni utilisée pour la publicité." %}</span></li>
+        </ul>
+
+        <div class="sn-docs">
+            <div class="sn-doc">
+                <span class="material-icons sn-doc__icon" aria-hidden="true">gavel</span>
+                <span class="sn-doc__title">{% trans "Conditions d'utilisation de Vazimba Santé" %}</span>
+                <span class="sn-doc__actions">
+                    <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'sante:conditions' %}" target="_blank" rel="noopener"><span class="material-icons" aria-hidden="true">open_in_new</span>{% trans "Lire" %}</a>
+                    <a class="vz-btn vz-btn--sm vz-btn--ghost" href="{% url 'sante:legal_pdf' 'conditions' %}" target="_blank" rel="noopener"><span class="material-icons" aria-hidden="true">picture_as_pdf</span>PDF</a>
+                </span>
+            </div>
+            <div class="sn-doc">
+                <span class="material-icons sn-doc__icon" aria-hidden="true">policy</span>
+                <span class="sn-doc__title">{% trans "Politique de confidentialité des données de santé" %}</span>
+                <span class="sn-doc__actions">
+                    <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'sante:confidentialite' %}" target="_blank" rel="noopener"><span class="material-icons" aria-hidden="true">open_in_new</span>{% trans "Lire" %}</a>
+                    <a class="vz-btn vz-btn--sm vz-btn--ghost" href="{% url 'sante:legal_pdf' 'confidentialite' %}" target="_blank" rel="noopener"><span class="material-icons" aria-hidden="true">picture_as_pdf</span>PDF</a>
+                </span>
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'sante:accepter' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% if error %}<div class="sn-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ error }}</div>{% endif %}
+            {% include 'sante/_accept.html' %}
+            <div class="vz-actions">
+                <a class="vz-btn vz-btn--muted" href="{% url 'sante:home' %}">{% trans "Retour à l'annuaire" %}</a>
+                <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">check</span>{% trans "Accepter et continuer" %}</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

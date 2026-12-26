@@ -13,10 +13,16 @@
     </a>
 
     <!-- Retour -->
+    <div class="legal-tools">
     <a href="javascript:history.back()" class="legal-back">
         <span class="material-icons">arrow_back</span>
         Retour
     </a>
+    <a href="{% url 'legal:pdf' 'confidentialite' %}" class="legal-pdf" target="_blank" rel="noopener">
+        <span class="material-icons">picture_as_pdf</span>
+        Télécharger en PDF
+    </a>
+    </div>
 
     <!-- Hero -->
     <div class="legal-hero">

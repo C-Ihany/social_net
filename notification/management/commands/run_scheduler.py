@@ -11,6 +11,7 @@ Railway : ajouter ce worker comme service séparé dans le dashboard
 Tâches planifiées :
     - send_daily_digest  : tous les jours à 08h00 (heure serveur = UTC)
     - backup_db          : tous les jours à 01h30 UTC, si un seau privé est configuré
+    - rappels santé      : toutes les 30 minutes (rendez-vous du lendemain)
 """
 
 import logging
@@ -46,6 +47,17 @@ def _run_backup():
         backup_log.exception("[scheduler] La sauvegarde de la base a échoué : %s", exc)
 
 
+def _run_sante_reminders():
+    """Rappels des rendez-vous Santé qui ont lieu dans les 24 heures."""
+    try:
+        from sante.reminders import send_reminders
+        sent = send_reminders()
+        if sent:
+            logger.info("[scheduler] Rappels santé envoyés : %s", sent)
+    except Exception as exc:
+        logger.exception("[scheduler] Erreur lors des rappels santé : %s", exc)
+
+
 class Command(BaseCommand):
     help = "Démarre le scheduler APScheduler (tâches périodiques)."
 
@@ -70,6 +82,15 @@ class Command(BaseCommand):
             trigger=CronTrigger(hour=1, minute=30),
             id="backup_db",
             name="Sauvegarde de la base",
+            replace_existing=True,
+        )
+
+        # ── Rappels des rendez-vous Santé, toutes les 30 minutes ─────────────
+        scheduler.add_job(
+            _run_sante_reminders,
+            trigger=CronTrigger(minute='5,35'),
+            id="sante_reminders",
+            name="Rappels de rendez-vous Santé",
             replace_existing=True,
         )
 

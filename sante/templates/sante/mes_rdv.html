@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static i18n tz %}
+
+{% block page_title %}{% trans "Mes rendez-vous santé" %} — Vazimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sn-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'sante:home' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Santé" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">event</span>{% trans "Mes rendez-vous santé" %}</h1>
+        </div>
+        <div class="vz-page-head__actions">
+            <a class="vz-btn vz-btn--primary vz-btn--sm" href="{% url 'sante:home' %}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Prendre rendez-vous" %}</a>
+        </div>
+    </div>
+
+    {% for a in upcoming %}
+    {% timezone a.practitioner.tz %}
+    <article class="vz-card vz-card--panel sn-rdv">
+        <div class="sn-rdv__date" aria-hidden="true">
+            <span class="sn-rdv__day">{{ a.start|date:"j" }}</span>
+            <span class="sn-rdv__month">{{ a.start|date:"M" }}</span>
+        </div>
+        <div class="sn-rdv__main">
+            <h2 class="sn-rdv__title">{{ a.start|date:"l j F"|capfirst }} · {{ a.start|time:"H:i" }}</h2>
+            <p class="sn-rdv__sub"><a href="{{ a.practitioner.get_absolute_url }}">{{ a.practitioner.display_name }}</a> — {{ a.practitioner.speciality_label }}</p>
+            <p class="sn-rdv__meta">
+                <span><span class="material-icons" aria-hidden="true">{{ a.mode_icon }}</span>{{ a.get_mode_display }}</span>
+                {% if a.mode == 'cabinet' and a.practitioner.address %}<span><span class="material-icons" aria-hidden="true">place</span>{{ a.practitioner.address }}{% if a.practitioner.city %}, {{ a.practitioner.city }}{% endif %}</span>{% endif %}
+                <span><span class="material-icons" aria-hidden="true">schedule</span>{% blocktrans with tz=a.practitioner.timezone %}Heure du cabinet ({{ tz }}){% endblocktrans %}</span>
+            </p>
+            <div class="sn-rdv__foot">
+                <span class="sn-status sn-status--{{ a.status }}">{{ a.get_status_display }}</span>
+                {% if a.can_cancel %}
+                <form method="post" action="{% url 'sante:rdv_cancel' a.pk %}" data-vz-confirm="{% trans 'Annuler ce rendez-vous ?' %}" data-vz-danger>
+                    {% csrf_token %}
+                    <button type="submit" class="vz-btn vz-btn--sm vz-btn--danger-soft">{% trans "Annuler" %}</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endtimezone %}
+    {% empty %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">event_available</span>
+        <div class="vz-empty-title">{% trans "Aucun rendez-vous à venir" %}</div>
+        <p class="vz-empty-text">{% trans "Trouvez un professionnel et réservez un créneau en quelques secondes." %}</p>
+        <a class="vz-btn vz-btn--primary" href="{% url 'sante:home' %}">{% trans "Trouver un professionnel" %}</a>
+    </div>
+    {% endfor %}
+
+    {% if prescriptions %}
+    <h2 class="sn-section" id="ordonnances">{% trans "Mes ordonnances" %}</h2>
+    <div class="vz-card vz-card--panel sn-rows">
+        {% for c in prescriptions %}
+        <a class="sn-row" href="{% url 'sante:ordonnance' c.pk %}" target="_blank" rel="noopener">
+            <span class="material-icons" aria-hidden="true">picture_as_pdf</span>
+            <span class="sn-row__main">
+                <span class="sn-row__title">{% trans "Ordonnance" %} · {{ c.date|date:"j M Y" }}</span>
+                <span class="sn-row__sub">{{ c.patient.practitioner.display_name }} · {{ c.patient.practitioner.speciality_label }}</span>
+            </span>
+            <span class="material-icons sn-row__go" aria-hidden="true">open_in_new</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if documents %}
+    <h2 class="sn-section" id="documents">{% trans "Documents partagés avec moi" %}</h2>
+    <div class="vz-card vz-card--panel sn-rows">
+        {% for d in documents %}
+        <a class="sn-row" href="{% url 'sante:document' d.pk %}" target="_blank" rel="noopener">
+            <span class="material-icons" aria-hidden="true">{% if d.is_pdf %}picture_as_pdf{% else %}image{% endif %}</span>
+            <span class="sn-row__main">
+                <span class="sn-row__title">{{ d.title }}</span>
+                <span class="sn-row__sub">{{ d.get_kind_display }} · {{ d.patient.practitioner.display_name }} · {{ d.created_at|date:"j M Y" }}</span>
+            </span>
+            <span class="material-icons sn-row__go" aria-hidden="true">open_in_new</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if past %}
+    <h2 class="sn-section">{% trans "Historique" %}</h2>
+    <div class="vz-card vz-card--panel sn-rows">
+        {% for a in past %}
+        {% timezone a.practitioner.tz %}
+        <div class="sn-row">
+            <span class="material-icons" aria-hidden="true">history</span>
+            <span class="sn-row__main">
+                <span class="sn-row__title">{{ a.start|date:"j M Y" }} · {{ a.start|time:"H:i" }} — <a href="{{ a.practitioner.get_absolute_url }}">{{ a.practitioner.display_name }}</a></span>
+                <span class="sn-row__sub">{{ a.practitioner.speciality_label }} · {{ a.get_mode_display }}</span>
+            </span>
+            <span class="sn-status sn-status--{{ a.status }}">{{ a.get_status_display }}</span>
+        </div>
+        {% endtimezone %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if my_pro %}
+    <p class="sn-muted sn-center"><a href="{% url 'sante:dashboard' %}">{% trans "Aller à mon espace professionnel" %}</a></p>
+    {% endif %}
+    {% include 'sante/_legal_links.html' %}
+</div>
+{% endblock %}

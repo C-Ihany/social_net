@@ -1,0 +1,20 @@
+{% load i18n %}{% comment %}En-tête et onglets de l'espace professionnel. `tab` : onglet courant.{% endcomment %}
+<div class="vz-page-head sn-noprint">
+    <div class="vz-page-head__main">
+        <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">medical_services</span>{% trans "Espace professionnel" %}</h1>
+        <p class="vz-page-sub">{{ pro.display_name }} — {{ pro.speciality_label }}
+            {% if pro.is_verified %}<span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><span class="material-icons" aria-hidden="true">verified</span>{% trans "Vérifié" %}</span>
+            {% else %}<span class="vz-chip vz-chip--sm vz-chip--warning vz-chip--static"><span class="material-icons" aria-hidden="true">hourglass_top</span>{% trans "Vérification en cours" %}</span>{% endif %}
+        </p>
+    </div>
+    <div class="vz-page-head__actions">
+        <a class="vz-btn vz-btn--sm vz-btn--ghost" href="{{ pro.get_absolute_url }}"><span class="material-icons" aria-hidden="true">visibility</span>{% trans "Voir ma fiche" %}</a>
+    </div>
+</div>
+<nav class="vz-segmented vz-segmented--block sn-tabs sn-noprint" aria-label="{% trans 'Espace professionnel' %}">
+    <a class="vz-seg{% if tab == 'dashboard' %} active{% endif %}" href="{% url 'sante:dashboard' %}"{% if tab == 'dashboard' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">dashboard</span>{% trans "Aujourd'hui" %}</a>
+    <a class="vz-seg{% if tab == 'agenda' %} active{% endif %}" href="{% url 'sante:agenda' %}"{% if tab == 'agenda' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">date_range</span>{% trans "Agenda" %}</a>
+    <a class="vz-seg{% if tab == 'patients' %} active{% endif %}" href="{% url 'sante:patients' %}"{% if tab == 'patients' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">folder_shared</span>{% trans "Patients" %}</a>
+    <a class="vz-seg{% if tab == 'horaires' %} active{% endif %}" href="{% url 'sante:horaires' %}"{% if tab == 'horaires' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">schedule</span>{% trans "Horaires" %}</a>
+    <a class="vz-seg{% if tab == 'fiche' %} active{% endif %}" href="{% url 'sante:pro_register' %}"{% if tab == 'fiche' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">badge</span>{% trans "Ma fiche" %}</a>
+</nav>

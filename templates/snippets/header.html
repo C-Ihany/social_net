@@ -63,6 +63,11 @@
             <span class="material-icons">map</span>
             <span>{% trans "Tourisme" %}</span>
         </a>
+        <a href="{% url 'sante:home' %}"
+           class="zoot-nav-link {% if request.resolver_match.namespace == 'sante' %}active{% endif %}">
+            <span class="material-icons">medical_services</span>
+            <span>{% trans "Santé" %}</span>
+        </a>
         <a href="{% url 'group:list' %}"
            class="zoot-nav-link {% if request.resolver_match.namespace == 'group' %}active{% endif %}">
             <span class="material-icons">groups</span>
@@ -75,7 +80,7 @@
         {% if request.user.is_authenticated %}
         <div class="zoot-nav-more dropdown">
             <button class="zoot-nav-link zoot-nav-more-btn
-                {% if request.resolver_match.namespace == 'tourisme' or request.resolver_match.namespace == 'group' or request.resolver_match.namespace == 'video' or request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'tendances' or request.resolver_match.url_name == 'kabary-create' or request.resolver_match.url_name == 'vintana-create' or request.resolver_match.url_name == 'live-list' %}active{% endif %}"
+                {% if request.resolver_match.namespace == 'tourisme' or request.resolver_match.namespace == 'sante' or request.resolver_match.namespace == 'group' or request.resolver_match.namespace == 'video' or request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'tendances' or request.resolver_match.url_name == 'kabary-create' or request.resolver_match.url_name == 'vintana-create' or request.resolver_match.url_name == 'live-list' %}active{% endif %}"
                 id="zoot-nav-more-toggle"
                 data-toggle="dropdown" data-display="static"
                 aria-haspopup="true" aria-expanded="false"
@@ -95,6 +100,9 @@
                 </a>
                 <a class="dropdown-item" href="{% url 'tourisme:home' %}">
                     <span class="material-icons">map</span> {% trans "Tourisme" %}
+                </a>
+                <a class="dropdown-item" href="{% url 'sante:home' %}">
+                    <span class="material-icons">medical_services</span> {% trans "Santé" %}
                 </a>
 
                 <div class="dropdown-divider"></div>
@@ -275,6 +283,9 @@
                 <a class="dropdown-item" href="{% url 'tourisme:home' %}">
                     <span class="material-icons">map</span> {% trans "Tourisme" %}
                 </a>
+                <a class="dropdown-item" href="{% url 'sante:home' %}">
+                    <span class="material-icons">medical_services</span> {% trans "Santé" %}
+                </a>
                 <a class="dropdown-item" href="{% url 'friend:friend-requests' user_id=request.user.id %}">
                     <span class="material-icons">person_add_alt</span> {% trans "Friend requests" %}
                 </a>
@@ -407,6 +418,9 @@
     <a href="{% url 'tourisme:home' %}" class="zoot-mobile-link">
         <span class="material-icons">map</span> {% trans "Tourisme" %}
     </a>
+    <a href="{% url 'sante:home' %}" class="zoot-mobile-link">
+        <span class="material-icons">medical_services</span> {% trans "Santé" %}
+    </a>
 
     <div class="zoot-mobile-sep"></div>
     <p class="zoot-mobile-label">{% trans "Communauté" %}</p>
@@ -446,6 +460,9 @@
     </a>
     <a href="{% url 'tourisme:home' %}" class="zoot-mobile-link">
         <span class="material-icons">map</span> {% trans "Tourisme" %}
+    </a>
+    <a href="{% url 'sante:home' %}" class="zoot-mobile-link">
+        <span class="material-icons">medical_services</span> {% trans "Santé" %}
     </a>
     <a href="{% url 'group:list' %}" class="zoot-mobile-link">
         <span class="material-icons">groups</span> {% trans "Groupes" %}

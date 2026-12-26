@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Espace professionnel" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap sn-wrap--wide">
+    {% include 'sante/pro/_nav.html' %}
+
+    {% if not pro.is_verified %}
+    <div class="sn-banner sn-banner--warn" role="status">
+        <span class="material-icons" aria-hidden="true">hourglass_top</span>
+        <span>{% trans "Votre fiche attend la vérification de l'équipe Vazimba avant d'apparaître dans l'annuaire. En attendant, tout votre espace de travail est utilisable." %}
+        {% if not pro.licence_document %}<strong>{% trans "Ajoutez un justificatif professionnel pour accélérer la vérification." %}</strong>{% endif %}</span>
+        <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'sante:pro_register' %}">{% trans "Ma fiche" %}</a>
+    </div>
+    {% endif %}
+    {% if not has_hours %}
+    <div class="sn-banner" role="status">
+        <span class="material-icons" aria-hidden="true">schedule</span>
+        <span>{% trans "Vous n'avez pas encore d'horaires : aucun créneau n'est proposé en ligne." %}</span>
+        <a class="vz-btn vz-btn--sm vz-btn--primary" href="{% url 'sante:horaires' %}">{% trans "Régler mes horaires" %}</a>
+    </div>
+    {% endif %}
+
+    <div class="sn-stats">
+        <div class="vz-card vz-card--panel sn-stat"><span class="sn-stat__num">{{ stats.today }}</span><span class="sn-stat__label">{% trans "Rendez-vous aujourd'hui" %}</span></div>
+        <div class="vz-card vz-card--panel sn-stat"><span class="sn-stat__num">{{ stats.week }}</span><span class="sn-stat__label">{% trans "Encore à venir cette semaine" %}</span></div>
+        <div class="vz-card vz-card--panel sn-stat"><span class="sn-stat__num">{{ stats.patients }}</span><span class="sn-stat__label">{% trans "Patients suivis" %}</span></div>
+        <div class="vz-card vz-card--panel sn-stat"><span class="sn-stat__num">{{ stats.done_month }}</span><span class="sn-stat__label">{% trans "Consultations ce mois-ci" %}{% if stats.noshow_month %} · {% blocktrans count n=stats.noshow_month %}{{ n }} absence{% plural %}{{ n }} absences{% endblocktrans %}{% endif %}</span></div>
+    </div>
+
+    <div class="vz-btn-row sn-quick">
+        <a class="vz-btn vz-btn--primary" href="{% url 'sante:rdv_new' %}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Nouveau rendez-vous" %}</a>
+        <a class="vz-btn vz-btn--secondary" href="{% url 'sante:patient_new' %}"><span class="material-icons" aria-hidden="true">person_add</span>{% trans "Nouveau patient" %}</a>
+    </div>
+
+    {% if pending %}
+    <section class="vz-card vz-card--panel sn-block">
+        <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">pending_actions</span>{% trans "Demandes à confirmer" %} <span class="sn-count">{{ pending|length }}</span></h2>
+        {% for a in pending %}{% include 'sante/pro/_rdv.html' with a=a next=request.path show_date=True %}{% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="vz-card vz-card--panel sn-block">
+        <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">today</span>{{ today|date:"l j F"|capfirst }}</h2>
+        {% for a in todays %}{% include 'sante/pro/_rdv.html' with a=a next=request.path %}
+        {% empty %}
+        <p class="sn-muted">{% trans "Aucun rendez-vous aujourd'hui." %}</p>
+        {% endfor %}
+    </section>
+
+    {% if upcoming %}
+    <section class="vz-card vz-card--panel sn-block">
+        <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">event_note</span>{% trans "Prochains rendez-vous" %}</h2>
+        {% for a in upcoming %}{% include 'sante/pro/_rdv.html' with a=a next=request.path show_date=True %}{% endfor %}
+        <a class="sn-more" href="{% url 'sante:agenda' %}">{% trans "Tout l'agenda" %}<span class="material-icons" aria-hidden="true">arrow_forward</span></a>
+    </section>
+    {% endif %}
+    {% include 'sante/_legal_links.html' %}
+</div>
+{% endblock %}

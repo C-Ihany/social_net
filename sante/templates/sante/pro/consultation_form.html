@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static i18n l10n %}
+{% block page_title %}{% trans "Consultation" %} — {{ patient.full_name }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{{ patient.get_absolute_url }}"><span class="material-icons" aria-hidden="true">arrow_back</span>{{ patient.full_name }}</a>
+        <div class="vz-page-head__main"><h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">note_add</span>{% if is_new %}{% trans "Nouvelle consultation" %}{% else %}{% trans "Modifier la consultation" %}{% endif %}</h1></div>
+    </div>
+    {% if error %}<div class="sn-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ error }}</div>{% endif %}
+    {% if patient.allergies %}<div class="sn-banner sn-banner--danger"><span class="material-icons" aria-hidden="true">warning</span><span><strong>{% trans "Allergies" %} :</strong> {{ patient.allergies }}</span></div>{% endif %}
+
+    <form method="post" autocomplete="off">
+        {% csrf_token %}
+        {% if rdv %}<input type="hidden" name="rdv" value="{{ rdv.pk }}">{% endif %}
+        <section class="vz-card vz-card--panel sn-block">
+            <div class="vz-field"><label for="c-date">{% trans "Date" %}</label><input type="date" id="c-date" name="date" value="{% if c %}{{ c.date|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}" required></div>
+            <div class="vz-field"><label for="c-reason">{% trans "Motif" %}</label><textarea id="c-reason" name="reason" rows="2" maxlength="2000">{{ c.reason|default:'' }}</textarea></div>
+            <div class="vz-field"><label for="c-obs">{% trans "Observations" %}</label><textarea id="c-obs" name="observations" rows="6" maxlength="10000">{{ c.observations|default:'' }}</textarea></div>
+            <div class="vz-field"><label for="c-diag">{% trans "Diagnostic" %}</label><textarea id="c-diag" name="diagnosis" rows="3" maxlength="4000">{{ c.diagnosis|default:'' }}</textarea></div>
+            <div class="vz-field"><label for="c-presc">{% trans "Prescription et conduite à tenir" %}</label><textarea id="c-presc" name="prescription" rows="4" maxlength="6000">{{ c.prescription|default:'' }}</textarea></div>
+        </section>
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">favorite_border</span>{% trans "Constantes" %}</h2>
+            {% localize off %}
+            <div class="sn-row3">
+                <div class="vz-field"><label for="c-weight">{% trans "Poids (kg)" %}</label><input type="number" id="c-weight" name="weight_kg" step="0.1" min="0" max="500" inputmode="decimal" value="{{ c.weight_kg|default_if_none:'' }}"></div>
+                <div class="vz-field"><label for="c-height">{% trans "Taille (cm)" %}</label><input type="number" id="c-height" name="height_cm" step="0.1" min="0" max="280" inputmode="decimal" value="{{ c.height_cm|default_if_none:'' }}"></div>
+                <div class="vz-field"><label for="c-temp">{% trans "Température (°C)" %}</label><input type="number" id="c-temp" name="temperature" step="0.1" min="25" max="45" inputmode="decimal" value="{{ c.temperature|default_if_none:'' }}"></div>
+            </div>
+            <div class="sn-row3">
+                <div class="vz-field"><label for="c-sys">{% trans "Tension systolique" %}</label><input type="number" id="c-sys" name="bp_systolic" min="30" max="300" inputmode="numeric" value="{{ c.bp_systolic|default_if_none:'' }}"></div>
+                <div class="vz-field"><label for="c-dia">{% trans "Tension diastolique" %}</label><input type="number" id="c-dia" name="bp_diastolic" min="20" max="200" inputmode="numeric" value="{{ c.bp_diastolic|default_if_none:'' }}"></div>
+                <div class="vz-field"><label for="c-hr">{% trans "Pouls (bpm)" %}</label><input type="number" id="c-hr" name="heart_rate" min="20" max="300" inputmode="numeric" value="{{ c.heart_rate|default_if_none:'' }}"></div>
+            </div>
+            {% endlocalize %}
+        </section>
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--muted" href="{{ patient.get_absolute_url }}">{% trans "Annuler" %}</a>
+            <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">save</span>{% trans "Enregistrer" %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -6854,3 +6854,1072 @@ msgid "%(n)s membre"
 msgid_plural "%(n)s membres"
 msgstr[0] "Mpikambana %(n)s"
 msgstr[1] "Mpikambana %(n)s"
+
+# ── Santé (annuaire, rendez-vous, espace professionnel) ──
+msgid "Santé"
+msgstr "Fahasalamana"
+
+msgid "Trouvez un professionnel de santé vérifié et prenez rendez-vous en ligne, au cabinet, à domicile ou à distance."
+msgstr "Mitadiava mpiasan'ny fahasalamana voamarina ary makà fotoana an-tserasera, any amin'ny toeram-pitsaboana, any an-trano na lavitra."
+
+msgid "Prenez rendez-vous avec un professionnel de santé"
+msgstr "Makà fotoana amin'ny mpiasan'ny fahasalamana"
+
+msgid "Des professionnels vérifiés, leurs disponibilités en direct, une confirmation immédiate."
+msgstr "Mpiasan'ny fahasalamana voamarina, ny fotoana malalaka hita mivantana, fanamafisana avy hatrany."
+
+msgid "Mon espace pro"
+msgstr "Ny toeram-piasako"
+
+msgid "Nom, ville ou mot-clé"
+msgstr "Anarana, tanàna na teny fototra"
+
+msgid "Ex. : pédiatre, Dr Rakoto, Lyon…"
+msgstr "Oh. : mpitsabo zaza, Dr Rakoto, Lyon…"
+
+msgid "Spécialité"
+msgstr "Taranja"
+
+msgid "Toutes"
+msgstr "Rehetra"
+
+msgid "Consultation"
+msgstr "Fizahana"
+
+msgid "À distance"
+msgstr "Lavitra"
+
+msgid "À domicile"
+msgstr "Any an-trano"
+
+msgid "Aucun professionnel ne correspond"
+msgstr "Tsy misy mpiasan'ny fahasalamana mifanaraka"
+
+msgid "Élargissez la recherche : retirez un filtre ou changez de pays."
+msgstr "Halalaho ny fikarohana : esory ny sivana iray na ovay ny firenena."
+
+msgid "Tout afficher"
+msgstr "Asehoy daholo"
+
+msgid "L'annuaire s'ouvre"
+msgstr "Misokatra ny lisitra"
+
+msgid "Les premiers professionnels vérifiés apparaîtront ici."
+msgstr "Hiseho eto ireo mpiasan'ny fahasalamana voamarina voalohany."
+
+msgid "Vous êtes professionnel de santé ?"
+msgstr "Mpiasan'ny fahasalamana ve ianao ?"
+
+msgid "Agenda en ligne, rappels automatiques, dossiers patients chiffrés, ordonnances partagées : un espace de travail complet, sans installation."
+msgstr "Fandaharam-potoana an-tserasera, fampahatsiahivana mandeha ho azy, antontan-taratasin'ny marary voaaro, taratasim-panafody zaraina : toeram-piasana feno, tsy mila fametrahana."
+
+msgid "Créer ma fiche professionnelle"
+msgstr "Hamorona ny takelako maha-matihanina"
+
+msgid "En cas d'urgence, appelez les secours de votre pays. Vazimba met en relation et ne donne pas d'avis médical."
+msgstr "Raha misy vonjy taitra, antsoy ny vonjy maika ao amin'ny firenenao. Mampifandray fotsiny i Vazimba fa tsy manome torohevitra ara-pitsaboana."
+
+msgid "Aperçu de votre fiche. Elle sera publiée dans l'annuaire après vérification par l'équipe Vazimba."
+msgstr "Topimaso amin'ny takelakao. Havoaka ao amin'ny lisitra izy rehefa voamarin'ny ekipan'i Vazimba."
+
+msgid "Votre fiche est masquée : personne ne peut la voir ni prendre rendez-vous."
+msgstr "Miafina ny takelakao : tsy misy afaka mahita azy na maka fotoana."
+
+msgid "Voici votre fiche telle que les patients la voient."
+msgstr "Ity ny takelakao araka ny fahitan'ny marary azy."
+
+msgid "Tarif indicatif"
+msgstr "Sarany tombanana"
+
+msgid "Prendre rendez-vous"
+msgstr "Haka fotoana"
+
+msgid "La prise de rendez-vous en ligne s'ouvrira à la publication de la fiche."
+msgstr "Hisokatra ny fakana fotoana an-tserasera rehefa mivoaka ny takelaka."
+
+msgid "Aucun créneau disponible"
+msgstr "Tsy misy fotoana malalaka"
+
+msgid "Tous les créneaux des prochaines semaines sont pris. Revenez plus tard ou contactez le cabinet."
+msgstr "Efa lany daholo ny fotoana amin'ireo herinandro ho avy. Miverena any aoriana na mifandraisa amin'ny toeram-pitsaboana."
+
+msgid "Ce professionnel n'a pas encore ouvert son agenda en ligne."
+msgstr "Mbola tsy nanokatra ny fandaharam-potoanany an-tserasera ity mpiasan'ny fahasalamana ity."
+
+msgid "Premières dates"
+msgstr "Daty voalohany"
+
+msgid "Dates suivantes"
+msgstr "Daty manaraka"
+
+msgid "Vous ne pouvez pas prendre rendez-vous avec vous-même : ceci est l'aperçu de vos créneaux."
+msgstr "Tsy afaka maka fotoana amin'ny tenanao ianao : topimaso amin'ny fotoananao ity."
+
+msgid "Connectez-vous pour réserver un créneau."
+msgstr "Midira mba hamandrihana fotoana."
+
+msgid "Ce professionnel n'accepte pas de nouveaux patients pour le moment."
+msgstr "Tsy mandray marary vaovao aloha ity mpiasan'ny fahasalamana ity."
+
+msgid "Type de consultation"
+msgstr "Karazana fizahana"
+
+msgid "Prénom"
+msgstr "Fanampin'anarana"
+
+msgid "Date de naissance"
+msgstr "Daty nahaterahana"
+
+msgid "Motif de la consultation"
+msgstr "Anton'ny fizahana"
+
+msgid "Facultatif. Seul ce professionnel le lira."
+msgstr "Tsy voatery. Ity mpiasan'ny fahasalamana ity ihany no hamaky azy."
+
+msgid "Ces informations ne sont transmises qu'à ce professionnel. Le motif est chiffré."
+msgstr "Ity mpiasan'ny fahasalamana ity ihany no andefasana ireo vaovao ireo. Voaaro amin'ny kaody ny antony."
+
+msgid "Confirmer le rendez-vous"
+msgstr "Hanamafy ny fotoana"
+
+msgid "Demander ce rendez-vous"
+msgstr "Hangataka ity fotoana ity"
+
+#, python-format
+msgid "Heures du cabinet (%(tz)s)"
+msgstr "Oran'ny toeram-pitsaboana (%(tz)s)"
+
+#, python-format
+msgid "Rendez-vous pour %(name)s"
+msgstr "Fotoana ho an'i %(name)s"
+
+msgid "Mes rendez-vous santé"
+msgstr "Ny fotoako ara-pahasalamana"
+
+msgid "Trouvez un professionnel et réservez un créneau en quelques secondes."
+msgstr "Mitadiava mpiasan'ny fahasalamana ary mamandriha fotoana ao anatin'ny segondra vitsy."
+
+msgid "Trouver un professionnel"
+msgstr "Hitady mpiasan'ny fahasalamana"
+
+msgid "Documents partagés avec moi"
+msgstr "Taratasy nozaraina tamiko"
+
+msgid "Aller à mon espace professionnel"
+msgstr "Ho any amin'ny toeram-piasako"
+
+#, python-format
+msgid "Heure du cabinet (%(tz)s)"
+msgstr "Oran'ny toeram-pitsaboana (%(tz)s)"
+
+msgid "Nouveau patient"
+msgstr "Marary vaovao"
+
+msgid "Modifier le dossier"
+msgstr "Hanova ny antontan-taratasy"
+
+msgid "Patients"
+msgstr "Marary"
+
+msgid "Dossier"
+msgstr "Antontan-taratasy"
+
+msgid "Sexe"
+msgstr "Lahy sa vavy"
+
+msgid "Groupe sanguin"
+msgstr "Sokajin-dra"
+
+msgid "Coordonnées"
+msgstr "Fifandraisana"
+
+msgid "E-mail"
+msgstr "Mailaka"
+
+msgid "Personne à prévenir"
+msgstr "Olona hampandrenesina"
+
+msgid "Nom, lien, téléphone"
+msgstr "Anarana, fifandraisana, finday"
+
+msgid "Informations médicales"
+msgstr "Vaovao ara-pitsaboana"
+
+msgid "Ces champs sont chiffrés : vous seul les lisez."
+msgstr "Voaaro amin'ny kaody ireo saha ireo : ianao irery no mamaky azy."
+
+msgid "Allergies"
+msgstr "Tsy fahazakana (allergies)"
+
+msgid "Antécédents"
+msgstr "Tantara ara-pahasalamana"
+
+msgid "Traitements en cours"
+msgstr "Fitsaboana arahina ankehitriny"
+
+msgid "Notes"
+msgstr "Naoty"
+
+msgid "Horaires de consultation"
+msgstr "Ora fizahana"
+
+msgid "Début de la première plage"
+msgstr "Fiandohan'ny fe-potoana voalohany"
+
+msgid "Fin de la première plage"
+msgstr "Fiafaran'ny fe-potoana voalohany"
+
+msgid "Début de la seconde plage"
+msgstr "Fiandohan'ny fe-potoana faharoa"
+
+msgid "Fin de la seconde plage"
+msgstr "Fiafaran'ny fe-potoana faharoa"
+
+msgid "Réservation en ligne"
+msgstr "Famandrihana an-tserasera"
+
+msgid "Durée d'un rendez-vous"
+msgstr "Faharetan'ny fotoana iray"
+
+msgid "Réservation ouverte sur (jours)"
+msgstr "Famandrihana misokatra mandritra ny (andro)"
+
+msgid "Confirmer automatiquement"
+msgstr "Hamafisina ho azy"
+
+msgid "Sinon chaque demande attend votre accord."
+msgstr "Raha tsy izany dia miandry ny faneken'ianao ny fangatahana tsirairay."
+
+msgid "Accepter de nouveaux patients"
+msgstr "Mandray marary vaovao"
+
+msgid "Décoché : seuls vos patients déjà suivis peuvent réserver en ligne."
+msgstr "Tsy voamarika : ireo marary efa arahinao ihany no afaka mamandrika an-tserasera."
+
+msgid "Congés et absences"
+msgstr "Fialan-tsasatra sy tsy fahatongavana"
+
+msgid "Supprimer ce congé ?"
+msgstr "Hofafana ve ity fialan-tsasatra ity ?"
+
+msgid "Aucun congé prévu."
+msgstr "Tsy misy fialan-tsasatra voalahatra."
+
+msgid "Premier jour"
+msgstr "Andro voalohany"
+
+msgid "Dernier jour"
+msgstr "Andro farany"
+
+msgid "Libellé (facultatif)"
+msgstr "Lohateny (tsy voatery)"
+
+msgid "Ajouter un congé"
+msgstr "Hanampy fialan-tsasatra"
+
+#, python-format
+msgid "Deux plages par jour au plus (matin, après-midi). Laissez vide un jour fermé. Heures du cabinet (%(tz)s)."
+msgstr "Fe-potoana roa isan'andro farafahabetsany (maraina, tolakandro). Avelao ho foana ny andro mihidy. Oran'ny toeram-pitsaboana (%(tz)s)."
+
+#, python-format
+msgid "Du %(a)s au %(b)s"
+msgstr "%(a)s ka hatramin'ny %(b)s"
+
+msgid "Ma fiche professionnelle"
+msgstr "Ny takelako maha-matihanina"
+
+msgid "Votre espace de travail s'ouvre tout de suite. La fiche publique paraît après vérification par l'équipe Vazimba."
+msgstr "Misokatra avy hatrany ny toeram-piasanao. Mivoaka ny takelaka ho an'ny besinimaro rehefa voamarin'ny ekipan'i Vazimba."
+
+msgid "Identité professionnelle"
+msgstr "Maha-matihanina"
+
+msgid "Nom d'exercice"
+msgstr "Anarana ampiasaina amin'ny asa"
+
+msgid "Ex. : Dr Hanta Rabe"
+msgstr "Oh. : Dr Hanta Rabe"
+
+msgid "Précision"
+msgstr "Fanazavana fanampiny"
+
+msgid "Ex. : médecine du sport"
+msgstr "Oh. : fitsaboana ara-panatanjahantena"
+
+msgid "Numéro d'inscription professionnelle"
+msgstr "Laharana fisoratana anarana maha-matihanina"
+
+msgid "Ordre, registre ou autorité de votre pays."
+msgstr "Holafitra, rejisitra na manampahefana ao amin'ny firenenao."
+
+msgid "Justificatif (PDF ou image)"
+msgstr "Taratasy fanamarinana (PDF na sary)"
+
+msgid "Justificatif déjà envoyé"
+msgstr "Efa nalefa ny taratasy fanamarinana"
+
+msgid "Diplôme ou carte professionnelle. Vu uniquement par l'équipe de vérification."
+msgstr "Diplaoma na karatra maha-matihanina. Ny ekipa mpanamarina ihany no mahita azy."
+
+msgid "Parcours, actes pratiqués, public reçu…"
+msgstr "Lalana nodiavina, asa atao, olona raisina…"
+
+msgid "Français, Anglais"
+msgstr "Frantsay, Anglisy"
+
+msgid "Cabinet"
+msgstr "Toeram-pitsaboana"
+
+msgid "Ville"
+msgstr "Tanàna"
+
+msgid "Adresse du cabinet"
+msgstr "Adiresin'ny toeram-pitsaboana"
+
+msgid "Téléphone du cabinet"
+msgstr "Findain'ny toeram-pitsaboana"
+
+msgid "Fuseau horaire du cabinet"
+msgstr "Faritr'oran'ny toeram-pitsaboana"
+
+msgid "Vos horaires et vos rendez-vous s'affichent à cette heure-là."
+msgstr "Amin'io ora io no aseho ny ora fiasanao sy ny fotoananao."
+
+msgid "Consultations"
+msgstr "Fizahana"
+
+msgid "Au cabinet"
+msgstr "Any amin'ny toeram-pitsaboana"
+
+msgid "À distance (appel ou visio par la messagerie Vazimba)"
+msgstr "Lavitra (antso na video amin'ny hafatra Vazimba)"
+
+msgid "Je certifie être autorisé à exercer cette profession de santé et je m'engage à respecter le secret professionnel et la réglementation applicable aux données de mes patients."
+msgstr "Manamarina aho fa nahazo alalana hanao ity asa ara-pahasalamana ity, ary manaiky hanaja ny tsiambaratelon'ny asa sy ny lalàna mifehy ny angon-drakitry ny marariko."
+
+msgid "Fiche visible et réservable"
+msgstr "Takelaka hita sy azo andraisana fotoana"
+
+msgid "Décochez pour suspendre la prise de rendez-vous en ligne (vacances longues, arrêt d'activité)."
+msgstr "Esory ny marika raha hampiato ny fakana fotoana an-tserasera (fialan-tsasatra lava, fijanonan'ny asa)."
+
+msgid "Créer ma fiche"
+msgstr "Hamorona ny takelako"
+
+msgid "Nouvelle consultation"
+msgstr "Fizahana vaovao"
+
+msgid "Modifier la consultation"
+msgstr "Hanova ny fizahana"
+
+msgid "Observations"
+msgstr "Fanamarihana"
+
+msgid "Diagnostic"
+msgstr "Aretina hita"
+
+msgid "Prescription et conduite à tenir"
+msgstr "Fanafody sy toromarika harahina"
+
+msgid "Constantes"
+msgstr "Mari-pahasalamana"
+
+msgid "Poids (kg)"
+msgstr "Lanja (kg)"
+
+msgid "Taille (cm)"
+msgstr "Haavo (cm)"
+
+msgid "Température (°C)"
+msgstr "Hafanana (°C)"
+
+msgid "Tension systolique"
+msgstr "Tosidra ambony"
+
+msgid "Tension diastolique"
+msgstr "Tosidra ambany"
+
+msgid "Pouls (bpm)"
+msgstr "Fitempon'ny fo (bpm)"
+
+msgid "Espace professionnel"
+msgstr "Toeram-piasan'ny matihanina"
+
+msgid "Votre fiche attend la vérification de l'équipe Vazimba avant d'apparaître dans l'annuaire. En attendant, tout votre espace de travail est utilisable."
+msgstr "Miandry ny fanamarinan'ny ekipan'i Vazimba ny takelakao vao hiseho ao amin'ny lisitra. Mandra-pahatongan'izany dia azo ampiasaina daholo ny toeram-piasanao."
+
+msgid "Ajoutez un justificatif professionnel pour accélérer la vérification."
+msgstr "Ampio taratasy fanamarinana maha-matihanina mba hanafainganana ny fanamarinana."
+
+msgid "Ma fiche"
+msgstr "Ny takelako"
+
+msgid "Vous n'avez pas encore d'horaires : aucun créneau n'est proposé en ligne."
+msgstr "Mbola tsy manana ora fiasana ianao : tsy misy fotoana atolotra an-tserasera."
+
+msgid "Régler mes horaires"
+msgstr "Handamina ny ora fiasako"
+
+msgid "Rendez-vous aujourd'hui"
+msgstr "Fotoana anio"
+
+msgid "Encore à venir cette semaine"
+msgstr "Mbola ho avy amin'ity herinandro ity"
+
+msgid "Patients suivis"
+msgstr "Marary arahina"
+
+msgid "Consultations ce mois-ci"
+msgstr "Fizahana tamin'ity volana ity"
+
+msgid "Nouveau rendez-vous"
+msgstr "Fotoana vaovao"
+
+msgid "Demandes à confirmer"
+msgstr "Fangatahana hohamafisina"
+
+msgid "Aucun rendez-vous aujourd'hui."
+msgstr "Tsy misy fotoana anio."
+
+msgid "Prochains rendez-vous"
+msgstr "Fotoana manaraka"
+
+msgid "Tout l'agenda"
+msgstr "Ny fandaharam-potoana manontolo"
+
+#, python-format
+msgid "%(n)s absence"
+msgid_plural "%(n)s absences"
+msgstr[0] "Tsy tonga %(n)s"
+msgstr[1] "Tsy tonga %(n)s"
+
+msgid "Archivé"
+msgstr "Voatahiry"
+
+msgid "Compte Vazimba"
+msgstr "Kaonty Vazimba"
+
+msgid "Imprimer"
+msgstr "Hanonta"
+
+msgid "Aucun rendez-vous."
+msgstr "Tsy misy fotoana."
+
+msgid "Supprimer cette consultation ?"
+msgstr "Hofafana ve ity fizahana ity ?"
+
+msgid "Aucune consultation enregistrée."
+msgstr "Tsy misy fizahana voarakitra."
+
+msgid "Documents"
+msgstr "Taratasy"
+
+msgid "visible par le patient"
+msgstr "hitan'ny marary"
+
+msgid "Ne plus partager"
+msgstr "Tsy hozaraina intsony"
+
+msgid "Supprimer ce document ?"
+msgstr "Hofafana ve ity taratasy ity ?"
+
+msgid "Aucun document."
+msgstr "Tsy misy taratasy."
+
+msgid "Fichier (PDF ou image, 10 Mo)"
+msgstr "Rakitra (PDF na sary, 10 Mo)"
+
+msgid "Type"
+msgstr "Karazana"
+
+msgid "Partager avec le patient (il le verra dans « Mes rendez-vous santé »)"
+msgstr "Zaraina amin'ny marary (ho hitany ao amin'ny « Ny fotoako ara-pahasalamana »)"
+
+msgid "Ajouter le document"
+msgstr "Hanampy ny taratasy"
+
+msgid "Journal d'accès"
+msgstr "Diarin'ny fidirana"
+
+msgid "Archiver ou supprimer"
+msgstr "Hitahiry na hamafa"
+
+msgid "Rétablir le dossier"
+msgstr "Haverina ny antontan-taratasy"
+
+msgid "Archiver le dossier"
+msgstr "Hotahirizina ny antontan-taratasy"
+
+msgid "Supprimer définitivement ce dossier"
+msgstr "Hofafana tanteraka ity antontan-taratasy ity"
+
+msgid "Le dossier, ses consultations, ses documents et ses rendez-vous seront effacés. Vérifiez d'abord la durée de conservation que la loi vous impose."
+msgstr "Hofafana ny antontan-taratasy, ny fizahana, ny taratasy ary ny fotoana rehetra ao aminy. Hamarino aloha ny faharetan'ny fitahirizana takian'ny lalàna aminao."
+
+msgid "Recopiez le mot SUPPRIMER pour confirmer."
+msgstr "Soraty ny teny hoe SUPPRIMER mba hanamafisana."
+
+#, python-format
+msgid "%(n)s an"
+msgid_plural "%(n)s ans"
+msgstr[0] "%(n)s taona"
+msgstr[1] "%(n)s taona"
+
+msgid "Agenda"
+msgstr "Fandaharam-potoana"
+
+msgid "Semaine précédente"
+msgstr "Herinandro teo aloha"
+
+msgid "Semaine suivante"
+msgstr "Herinandro manaraka"
+
+msgid "Cette semaine"
+msgstr "Ity herinandro ity"
+
+msgid "Masquer les annulés"
+msgstr "Afeno ny nofoanana"
+
+msgid "Ajouter un rendez-vous ce jour"
+msgstr "Hanampy fotoana amin'ity andro ity"
+
+msgid "Congé"
+msgstr "Fialan-tsasatra"
+
+msgid "Aucun rendez-vous"
+msgstr "Tsy misy fotoana"
+
+#, python-format
+msgid "Voir %(n)s annulé"
+msgid_plural "Voir %(n)s annulés"
+msgstr[0] "Hijery ny nofoanana %(n)s"
+msgstr[1] "Hijery ny nofoanana %(n)s"
+
+msgid "Vérification en cours"
+msgstr "Eo am-panamarinana"
+
+msgid "Voir ma fiche"
+msgstr "Hijery ny takelako"
+
+msgid "par le patient"
+msgstr "nataon'ny marary"
+
+msgid "Absent"
+msgstr "Tsy tonga"
+
+msgid "Annuler ce rendez-vous ? Le patient sera prévenu."
+msgstr "Hofoanana ve ity fotoana ity ? Hampandrenesina ny marary."
+
+msgid "Chercher un patient"
+msgstr "Hitady marary"
+
+msgid "Nom, prénom ou téléphone"
+msgstr "Anarana, fanampin'anarana na finday"
+
+msgid "Suivis"
+msgstr "Arahina"
+
+msgid "Archivés"
+msgstr "Voatahiry"
+
+msgid "compte Vazimba"
+msgstr "kaonty Vazimba"
+
+msgid "Aucun patient trouvé"
+msgstr "Tsy nahitana marary"
+
+msgid "Aucun dossier archivé"
+msgstr "Tsy misy antontan-taratasy voatahiry"
+
+msgid "Aucun dossier pour l'instant"
+msgstr "Mbola tsy misy antontan-taratasy"
+
+msgid "Un dossier se crée tout seul quand un patient réserve en ligne. Vous pouvez aussi en créer un à la main."
+msgstr "Miforona ho azy ny antontan-taratasy rehefa mamandrika an-tserasera ny marary. Azonao atao koa ny mamorona iray amin'ny tanana."
+
+msgid "Vos dossiers ne sont visibles que par vous. Les informations médicales sont chiffrées et chaque accès est journalisé."
+msgstr "Ianao irery no mahita ny antontan-taratasinao. Voaaro amin'ny kaody ny vaovao ara-pitsaboana ary voarakitra ny fidirana tsirairay."
+
+msgid "Créez d'abord le dossier du patient"
+msgstr "Foronina aloha ny antontan-taratasin'ny marary"
+
+msgid "Patient"
+msgstr "Marary"
+
+msgid "Le patient n'est pas dans la liste : créer son dossier"
+msgstr "Tsy ao anaty lisitra ny marary : hamorona ny antontan-taratasiny"
+
+msgid "Durée"
+msgstr "Faharetana"
+
+msgid "Espace professionnels de santé"
+msgstr "Toeram-piasan'ny mpiasan'ny fahasalamana"
+
+msgid "Vazimba Santé"
+msgstr "Vazimba Fahasalamana"
+
+#, python-format
+msgid "%(day)s à %(time)s"
+msgstr "%(day)s amin'ny %(time)s"
+
+#, python-format
+msgid "Le fichier dépasse %(mb)d Mo."
+msgstr "Mihoatra ny %(mb)d Mo ny rakitra."
+
+msgid "Format refusé : envoyez un PDF ou une image (JPG, PNG, WebP, HEIC)."
+msgstr "Endrika tsy ekena : mandefasa PDF na sary (JPG, PNG, WebP, HEIC)."
+
+msgid "Médecine générale"
+msgstr "Fitsaboana ankapobeny"
+
+msgid "Pédiatrie"
+msgstr "Fitsaboana zaza"
+
+msgid "Gynécologie"
+msgstr "Fitsaboana vehivavy"
+
+msgid "Sage-femme"
+msgstr "Mpampivelona"
+
+msgid "Chirurgie dentaire"
+msgstr "Fitsaboana nify"
+
+msgid "Cardiologie"
+msgstr "Fitsaboana fo"
+
+msgid "Dermatologie"
+msgstr "Fitsaboana hoditra"
+
+msgid "Ophtalmologie"
+msgstr "Fitsaboana maso"
+
+msgid "ORL"
+msgstr "Sofina, orona, tenda"
+
+msgid "Psychiatrie"
+msgstr "Fitsaboana aretin-tsaina"
+
+msgid "Psychologie"
+msgstr "Psikolojia"
+
+msgid "Kinésithérapie"
+msgstr "Fanarenana ara-batana"
+
+msgid "Soins infirmiers"
+msgstr "Fikarakarana ataon'ny mpitsabo mpanampy"
+
+msgid "Pharmacie"
+msgstr "Farmasia"
+
+msgid "Nutrition et diététique"
+msgstr "Fahasalamana ara-tsakafo"
+
+msgid "Orthophonie"
+msgstr "Fanarenana fitenenana"
+
+msgid "Ostéopathie"
+msgstr "Osteopatia"
+
+msgid "Chirurgie"
+msgstr "Fandidiana"
+
+msgid "Radiologie et imagerie"
+msgstr "Radiolojia sy sary ara-pitsaboana"
+
+msgid "Analyses et biologie médicale"
+msgstr "Fitiliana sy biolojia ara-pitsaboana"
+
+msgid "Autre profession de santé"
+msgstr "Asa ara-pahasalamana hafa"
+
+msgid "Lundi"
+msgstr "Alatsinainy"
+
+msgid "Mardi"
+msgstr "Talata"
+
+msgid "Mercredi"
+msgstr "Alarobia"
+
+msgid "Jeudi"
+msgstr "Alakamisy"
+
+msgid "Vendredi"
+msgstr "Zoma"
+
+msgid "Samedi"
+msgstr "Sabotsy"
+
+msgid "Dimanche"
+msgstr "Alahady"
+
+msgid "Membre"
+msgstr "Mpikambana"
+
+msgid "Justificatif"
+msgstr "Taratasy fanamarinana"
+
+msgid "Consulte au cabinet"
+msgstr "Mizaha any amin'ny toeram-pitsaboana"
+
+msgid "Consulte à distance"
+msgstr "Mizaha lavitra"
+
+msgid "Se déplace à domicile"
+msgstr "Mandeha any an-trano"
+
+msgid "Accepte de nouveaux patients"
+msgstr "Mandray marary vaovao"
+
+msgid "Visible et réservable"
+msgstr "Hita sy azo andraisana fotoana"
+
+msgid "Professionnel de santé"
+msgstr "Mpiasan'ny fahasalamana"
+
+msgid "Professionnels de santé"
+msgstr "Mpiasan'ny fahasalamana"
+
+msgid "Femme"
+msgstr "Vavy"
+
+msgid "Homme"
+msgstr "Lahy"
+
+msgid "Confirmé"
+msgstr "Voamafy"
+
+msgid "Ordonnance"
+msgstr "Taratasim-panafody"
+
+msgid "Résultat d'analyse"
+msgstr "Valim-pitiliana"
+
+msgid "Imagerie"
+msgstr "Sary ara-pitsaboana"
+
+msgid "Certificat"
+msgstr "Taratasy fanamarinana ara-pitsaboana"
+
+msgid "Courrier"
+msgstr "Taratasy"
+
+msgid "Dossier ouvert"
+msgstr "Nosokafana ny antontan-taratasy"
+
+msgid "Dossier créé"
+msgstr "Noforonina ny antontan-taratasy"
+
+msgid "Dossier modifié"
+msgstr "Novaina ny antontan-taratasy"
+
+msgid "Consultation enregistrée"
+msgstr "Voarakitra ny fizahana"
+
+msgid "Document ajouté"
+msgstr "Nampiana taratasy"
+
+msgid "Document ouvert"
+msgstr "Nosokafana ny taratasy"
+
+msgid "Document supprimé"
+msgstr "Voafafa ny taratasy"
+
+msgid "Partage du document modifié"
+msgstr "Novaina ny fizarana ny taratasy"
+
+msgid "Dossier imprimé"
+msgstr "Natonta ny antontan-taratasy"
+
+#, python-format
+msgid "Rappel : rendez-vous avec %(pro)s, %(when)s."
+msgstr "Fampahatsiahivana : fotoana miaraka amin'i %(pro)s, %(when)s."
+
+msgid "Indiquez votre nom d'exercice."
+msgstr "Soraty ny anarana ampiasainao amin'ny asa."
+
+msgid "Choisissez une spécialité dans la liste."
+msgstr "Misafidiana taranja ao amin'ny lisitra."
+
+msgid "Choisissez un fuseau horaire dans la liste."
+msgstr "Misafidiana faritr'ora ao amin'ny lisitra."
+
+msgid "Cochez au moins une façon de consulter."
+msgstr "Mariho farafahakeliny fomba fizahana iray."
+
+msgid "Confirmez que vous êtes autorisé à exercer cette profession."
+msgstr "Hamafiso fa nahazo alalana hanao ity asa ity ianao."
+
+msgid "Fiche créée. Réglez maintenant vos horaires pour proposer des rendez-vous."
+msgstr "Voaforona ny takelaka. Alamino izao ny ora fiasanao mba hanolorana fotoana."
+
+msgid "Fiche enregistrée."
+msgstr "Voatahiry ny takelaka."
+
+msgid "Choisissez un patient."
+msgstr "Misafidiana marary."
+
+msgid "Indiquez la date et l'heure."
+msgstr "Soraty ny daty sy ny ora."
+
+msgid "Choisissez le type de consultation."
+msgstr "Safidio ny karazana fizahana."
+
+msgid "Un autre rendez-vous occupe déjà cette heure."
+msgstr "Efa misy fotoana hafa amin'io ora io."
+
+#, python-format
+msgid "%(pro)s vous a fixé un rendez-vous : %(when)s."
+msgstr "Nanome fotoana anao i %(pro)s : %(when)s."
+
+msgid "Rendez-vous enregistré."
+msgstr "Voarakitra ny fotoana."
+
+#, python-format
+msgid "%(pro)s a confirmé votre rendez-vous : %(when)s."
+msgstr "Nohamafisin'i %(pro)s ny fotoananao : %(when)s."
+
+#, python-format
+msgid "%(pro)s a annulé votre rendez-vous : %(when)s."
+msgstr "Nofoanan'i %(pro)s ny fotoananao : %(when)s."
+
+msgid "Action impossible sur ce rendez-vous."
+msgstr "Tsy azo atao amin'ity fotoana ity izany."
+
+msgid "Rendez-vous mis à jour."
+msgstr "Nohavaozina ny fotoana."
+
+msgid "Vérifiez les horaires : l'heure de fin doit suivre l'heure de début."
+msgstr "Hamarino ny ora : tokony ho aorian'ny ora fiandohana ny ora fiafarana."
+
+msgid "Deux plages d'un même jour se chevauchent."
+msgstr "Misy fe-potoana roa mifanindry amin'ny andro iray."
+
+msgid "Horaires enregistrés."
+msgstr "Voatahiry ny ora fiasana."
+
+msgid "Vérifiez les dates du congé."
+msgstr "Hamarino ny datin'ny fialan-tsasatra."
+
+msgid "Un congé dure au plus un an."
+msgstr "Herintaona farafahabetsany ny fialan-tsasatra."
+
+#, python-format
+msgid "Congé enregistré. %(n)d rendez-vous déjà pris tombent sur cette période : pensez à les déplacer ou à les annuler."
+msgstr "Voarakitra ny fialan-tsasatra. Misy fotoana %(n)d efa voaray ao anatin'io fe-potoana io : aza adino ny mamindra na manafoana azy."
+
+msgid "Congé enregistré."
+msgstr "Voarakitra ny fialan-tsasatra."
+
+msgid "Congé supprimé."
+msgstr "Voafafa ny fialan-tsasatra."
+
+msgid "Indiquez au moins le prénom du patient."
+msgstr "Soraty farafahakeliny ny fanampin'anaran'ny marary."
+
+msgid "La date de naissance est dans le futur."
+msgstr "Any amin'ny ho avy ny daty nahaterahana."
+
+msgid "Dossier enregistré."
+msgstr "Voatahiry ny antontan-taratasy."
+
+msgid "Dossier archivé."
+msgstr "Voatahiry ho arsiva ny antontan-taratasy."
+
+msgid "Dossier rétabli."
+msgstr "Naverina ny antontan-taratasy."
+
+msgid "Dossier supprimé définitivement."
+msgstr "Voafafa tanteraka ny antontan-taratasy."
+
+msgid "La consultation est vide : écrivez au moins une ligne."
+msgstr "Foana ny fizahana : manorata andalana iray farafahakeliny."
+
+msgid "Consultation enregistrée."
+msgstr "Voarakitra ny fizahana."
+
+msgid "Consultation supprimée."
+msgstr "Voafafa ny fizahana."
+
+#, python-format
+msgid "%(pro)s a partagé un document avec vous."
+msgstr "Nizara taratasy taminao i %(pro)s."
+
+msgid "Document ajouté."
+msgstr "Nampiana ny taratasy."
+
+msgid "Document supprimé."
+msgstr "Voafafa ny taratasy."
+
+msgid "Document partagé avec le patient."
+msgstr "Nozaraina tamin'ny marary ny taratasy."
+
+msgid "Le patient ne voit plus ce document."
+msgstr "Tsy hitan'ny marary intsony ity taratasy ity."
+
+msgid "Votre fiche professionnelle est vérifiée : elle est visible dans l'annuaire Santé et ouverte aux rendez-vous."
+msgstr "Voamarina ny takelakao maha-matihanina : hita ao amin'ny lisitra Fahasalamana izy ary misokatra ho an'ny fotoana."
+
+msgid "Choisissez un créneau."
+msgstr "Misafidiana fotoana."
+
+msgid "Indiquez votre prénom et votre nom."
+msgstr "Soraty ny anaranao sy ny fanampin'anaranao."
+
+#, python-format
+msgid "Vous avez déjà %(n)d rendez-vous à venir avec ce professionnel."
+msgstr "Efa manana fotoana %(n)d ho avy amin'ity mpiasan'ny fahasalamana ity ianao."
+
+msgid "Ce créneau n'est plus disponible. Choisissez-en un autre."
+msgstr "Tsy malalaka intsony io fotoana io. Misafidiana hafa."
+
+msgid "Ce créneau vient d'être pris. Choisissez-en un autre."
+msgstr "Vao avy nisy naka io fotoana io. Misafidiana hafa."
+
+#, python-format
+msgid "Nouveau rendez-vous : %(name)s, %(when)s."
+msgstr "Fotoana vaovao : %(name)s, %(when)s."
+
+#, python-format
+msgid "Demande de rendez-vous à confirmer : %(name)s, %(when)s."
+msgstr "Fangatahana fotoana hohamafisina : %(name)s, %(when)s."
+
+#, python-format
+msgid "Rendez-vous enregistré : %(when)s."
+msgstr "Voarakitra ny fotoana : %(when)s."
+
+#, python-format
+msgid "Demande envoyée : %(when)s. Vous serez prévenu dès sa confirmation."
+msgstr "Lasa ny fangatahana : %(when)s. Hampandrenesina ianao raha vao voamafy."
+
+msgid "Ce rendez-vous ne peut plus être annulé."
+msgstr "Tsy azo foanana intsony ity fotoana ity."
+
+#, python-format
+msgid "Rendez-vous annulé par le patient : %(name)s, %(when)s."
+msgstr "Nofoanan'ny marary ny fotoana : %(name)s, %(when)s."
+
+msgid "Rendez-vous annulé."
+msgstr "Nofoanana ny fotoana."
+
+msgid "Rendez-vous du patient"
+msgstr "Fotoan'ny marary"
+
+# ── Santé : conditions, acceptation, ordonnance PDF (2026-12-26) ──
+
+msgid "Avant de continuer"
+msgstr "Alohan'ny hanohizana"
+
+msgid "La section Santé traite des informations sensibles. Prenez un instant pour lire ses deux textes."
+msgstr "Mikarakara vaovao saro-pady ny sokajy Fahasalamana. Makà fotoana kely hamakiana ireo lahatsoratra roa."
+
+msgid "Vazimba met en relation et ne donne pas d'avis médical. En cas d'urgence, appelez les secours de votre pays."
+msgstr "Mampifandray fotsiny ny Vazimba fa tsy manome torohevitra ara-pitsaboana. Raha misy vonjy taitra, antsoy ny vonjy taitra ao amin'ny firenenao."
+
+msgid "Un dossier n'est lisible que par le professionnel qui le tient. Les textes médicaux sont chiffrés."
+msgstr "Ny matihanina mitazona azy ihany no afaka mamaky antontan-taratasy iray. Voaafina amin'ny kaody ny lahatsoratra ara-pitsaboana."
+
+msgid "Aucune donnée de santé n'est vendue ni utilisée pour la publicité."
+msgstr "Tsy misy angona ara-pahasalamana amidy na ampiasaina amin'ny dokam-barotra."
+
+msgid "Conditions d'utilisation de Vazimba Santé"
+msgstr "Fepetra fampiasana ny Vazimba Fahasalamana"
+
+msgid "Lire"
+msgstr "Vakio"
+
+msgid "Politique de confidentialité des données de santé"
+msgstr "Politikan'ny tsiambaratelon'ny angona ara-pahasalamana"
+
+msgid "Retour à l'annuaire"
+msgstr "Hiverina any amin'ny lisitra"
+
+msgid "Accepter et continuer"
+msgstr "Ekena ary tohizana"
+
+msgid "J'ai lu et j'accepte les <a href=\"%(cgu_url)s\" target=\"_blank\" rel=\"noopener\">Conditions d'utilisation de Vazimba Santé</a> et la <a href=\"%(conf_url)s\" target=\"_blank\" rel=\"noopener\">Politique de confidentialité des données de santé</a>."
+msgstr "Novakiako ary ekeko ny <a href=\"%(cgu_url)s\" target=\"_blank\" rel=\"noopener\">Fepetra fampiasana ny Vazimba Fahasalamana</a> sy ny <a href=\"%(conf_url)s\" target=\"_blank\" rel=\"noopener\">Politikan'ny tsiambaratelon'ny angona ara-pahasalamana</a>."
+
+msgid "Mes ordonnances"
+msgstr "Ny taratasim-panafodiko"
+
+msgid "Conditions d'utilisation Santé"
+msgstr "Fepetra fampiasana Fahasalamana"
+
+msgid "Confidentialité des données de santé"
+msgstr "Tsiambaratelon'ny angona ara-pahasalamana"
+
+msgid "Ordonnance PDF"
+msgstr "Taratasim-panafody PDF"
+
+msgid "Partager avec le patient"
+msgstr "Zaraina amin'ny marary"
+
+msgid "Visible du patient"
+msgstr "Hitan'ny marary"
+
+msgid "Télécharger en PDF"
+msgstr "Alaina ho PDF"
+
+msgid "Section Santé de www.vazimba.io"
+msgstr "Sokajy Fahasalamana ao amin'ny www.vazimba.io"
+
+msgid "CGU de Vazimba"
+msgstr "Fepetra ankapoben'ny Vazimba"
+
+msgid "Confidentialité de Vazimba"
+msgstr "Tsiambaratelon'ny Vazimba"
+
+msgid "Dernière mise à jour : %(updated)s"
+msgstr "Fanavaozana farany: %(updated)s"
+
+msgid "Ordonnance ouverte"
+msgstr "Taratasim-panafody nosokafana"
+
+msgid "Partage de l'ordonnance modifié"
+msgstr "Niova ny fizarana ny taratasim-panafody"
+
+msgid "Document généré avec Vazimba"
+msgstr "Antontan-taratasy noforonina tamin'ny Vazimba"
+
+msgid "N° d'inscription : %(n)s"
+msgstr "Laharana fisoratana anarana: %(n)s"
+
+msgid "%(city)s, le %(date)s"
+msgstr "%(city)s, %(date)s"
+
+msgid "Le %(date)s"
+msgstr "%(date)s"
+
+msgid "Né(e) le %(date)s (%(age)d ans)"
+msgstr "Teraka ny %(date)s (%(age)d taona)"
+
+msgid "Poids : %(kg)s kg"
+msgstr "Lanja: %(kg)s kg"
+
+msgid "Signature et cachet"
+msgstr "Sonia sy fitomboka"
+
+msgid "Cochez la case d'acceptation des Conditions et de la Politique de confidentialité de Vazimba Santé."
+msgstr "Mariho ny boaty fanekena ny Fepetra sy ny Politikan'ny tsiambaratelon'ny Vazimba Fahasalamana."
+
+msgid "%(pro)s a partagé une ordonnance avec vous."
+msgstr "%(pro)s dia nizara taratasim-panafody taminao."
+
+msgid "Ordonnance partagée avec le patient."
+msgstr "Nozaraina tamin'ny marary ny taratasim-panafody."
+
+msgid "Le patient ne voit plus cette ordonnance."
+msgstr "Tsy hitan'ny marary intsony ity taratasim-panafody ity."
+
+msgid "Pour prendre rendez-vous, cochez la case d'acceptation des Conditions et de la Politique de confidentialité de Vazimba Santé."
+msgstr "Mba hahazoana fotoana, mariho ny boaty fanekena ny Fepetra sy ny Politikan'ny tsiambaratelon'ny Vazimba Fahasalamana."
+
+msgid "Cochez la case pour continuer."
+msgstr "Mariho ny boaty raha hanohy."
+
+msgid "Europe, États-Unis et pays dotés d'un service officiel reconnu par l'État : Vazimba n'y garantit pas encore la conformité aux règles locales. Mieux vaut continuer à utiliser le service officiel."
+msgstr "Eoropa, Etazonia ary firenena manana tolotra ofisialy eken'ny fanjakana: tsy mbola miantoka ny fanarahana ny fitsipika any an-toerana ny Vazimba. Aleo tohizana ny fampiasana ny tolotra ofisialy."
+
+msgid "L'envoi de documents n'est pas encore ouvert sur Vazimba Santé."
+msgstr "Tsy mbola misokatra ny fandefasana antontan-taratasy ao amin'ny Vazimba Fahasalamana."

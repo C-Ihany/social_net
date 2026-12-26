@@ -6769,3 +6769,1072 @@ msgid "%(n)s membre"
 msgid_plural "%(n)s membres"
 msgstr[0] "%(n)s member"
 msgstr[1] "%(n)s members"
+
+# ── Santé (annuaire, rendez-vous, espace professionnel) ──
+msgid "Santé"
+msgstr "Health"
+
+msgid "Trouvez un professionnel de santé vérifié et prenez rendez-vous en ligne, au cabinet, à domicile ou à distance."
+msgstr "Find a verified health professional and book an appointment online, at the practice, at home or remotely."
+
+msgid "Prenez rendez-vous avec un professionnel de santé"
+msgstr "Book an appointment with a health professional"
+
+msgid "Des professionnels vérifiés, leurs disponibilités en direct, une confirmation immédiate."
+msgstr "Verified professionals, their live availability, instant confirmation."
+
+msgid "Mon espace pro"
+msgstr "My professional space"
+
+msgid "Nom, ville ou mot-clé"
+msgstr "Name, city or keyword"
+
+msgid "Ex. : pédiatre, Dr Rakoto, Lyon…"
+msgstr "E.g. paediatrician, Dr Rakoto, Lyon…"
+
+msgid "Spécialité"
+msgstr "Speciality"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid "Consultation"
+msgstr "Consultation"
+
+msgid "À distance"
+msgstr "Remote"
+
+msgid "À domicile"
+msgstr "Home visit"
+
+msgid "Aucun professionnel ne correspond"
+msgstr "No professional matches"
+
+msgid "Élargissez la recherche : retirez un filtre ou changez de pays."
+msgstr "Widen your search: remove a filter or change country."
+
+msgid "Tout afficher"
+msgstr "Show all"
+
+msgid "L'annuaire s'ouvre"
+msgstr "The directory is opening"
+
+msgid "Les premiers professionnels vérifiés apparaîtront ici."
+msgstr "The first verified professionals will appear here."
+
+msgid "Vous êtes professionnel de santé ?"
+msgstr "Are you a health professional?"
+
+msgid "Agenda en ligne, rappels automatiques, dossiers patients chiffrés, ordonnances partagées : un espace de travail complet, sans installation."
+msgstr "Online calendar, automatic reminders, encrypted patient records, shared prescriptions: a complete workspace, nothing to install."
+
+msgid "Créer ma fiche professionnelle"
+msgstr "Create my professional profile"
+
+msgid "En cas d'urgence, appelez les secours de votre pays. Vazimba met en relation et ne donne pas d'avis médical."
+msgstr "In an emergency, call your country's emergency services. Vazimba connects people and does not give medical advice."
+
+msgid "Aperçu de votre fiche. Elle sera publiée dans l'annuaire après vérification par l'équipe Vazimba."
+msgstr "Preview of your profile. It will be published in the directory once the Vazimba team has verified it."
+
+msgid "Votre fiche est masquée : personne ne peut la voir ni prendre rendez-vous."
+msgstr "Your profile is hidden: nobody can see it or book an appointment."
+
+msgid "Voici votre fiche telle que les patients la voient."
+msgstr "This is your profile as patients see it."
+
+msgid "Tarif indicatif"
+msgstr "Indicative fee"
+
+msgid "Prendre rendez-vous"
+msgstr "Book an appointment"
+
+msgid "La prise de rendez-vous en ligne s'ouvrira à la publication de la fiche."
+msgstr "Online booking will open when the profile is published."
+
+msgid "Aucun créneau disponible"
+msgstr "No slot available"
+
+msgid "Tous les créneaux des prochaines semaines sont pris. Revenez plus tard ou contactez le cabinet."
+msgstr "All slots for the coming weeks are taken. Come back later or contact the practice."
+
+msgid "Ce professionnel n'a pas encore ouvert son agenda en ligne."
+msgstr "This professional has not opened their online calendar yet."
+
+msgid "Premières dates"
+msgstr "First dates"
+
+msgid "Dates suivantes"
+msgstr "Next dates"
+
+msgid "Vous ne pouvez pas prendre rendez-vous avec vous-même : ceci est l'aperçu de vos créneaux."
+msgstr "You cannot book an appointment with yourself: this is a preview of your slots."
+
+msgid "Connectez-vous pour réserver un créneau."
+msgstr "Log in to book a slot."
+
+msgid "Ce professionnel n'accepte pas de nouveaux patients pour le moment."
+msgstr "This professional is not accepting new patients at the moment."
+
+msgid "Type de consultation"
+msgstr "Type of consultation"
+
+msgid "Prénom"
+msgstr "First name"
+
+msgid "Date de naissance"
+msgstr "Date of birth"
+
+msgid "Motif de la consultation"
+msgstr "Reason for the consultation"
+
+msgid "Facultatif. Seul ce professionnel le lira."
+msgstr "Optional. Only this professional will read it."
+
+msgid "Ces informations ne sont transmises qu'à ce professionnel. Le motif est chiffré."
+msgstr "This information is sent to this professional only. The reason is encrypted."
+
+msgid "Confirmer le rendez-vous"
+msgstr "Confirm the appointment"
+
+msgid "Demander ce rendez-vous"
+msgstr "Request this appointment"
+
+#, python-format
+msgid "Heures du cabinet (%(tz)s)"
+msgstr "Practice local time (%(tz)s)"
+
+#, python-format
+msgid "Rendez-vous pour %(name)s"
+msgstr "Appointment for %(name)s"
+
+msgid "Mes rendez-vous santé"
+msgstr "My health appointments"
+
+msgid "Trouvez un professionnel et réservez un créneau en quelques secondes."
+msgstr "Find a professional and book a slot in seconds."
+
+msgid "Trouver un professionnel"
+msgstr "Find a professional"
+
+msgid "Documents partagés avec moi"
+msgstr "Documents shared with me"
+
+msgid "Aller à mon espace professionnel"
+msgstr "Go to my professional space"
+
+#, python-format
+msgid "Heure du cabinet (%(tz)s)"
+msgstr "Practice local time (%(tz)s)"
+
+msgid "Nouveau patient"
+msgstr "New patient"
+
+msgid "Modifier le dossier"
+msgstr "Edit the record"
+
+msgid "Patients"
+msgstr "Patients"
+
+msgid "Dossier"
+msgstr "Record"
+
+msgid "Sexe"
+msgstr "Sex"
+
+msgid "Groupe sanguin"
+msgstr "Blood group"
+
+msgid "Coordonnées"
+msgstr "Contact details"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Personne à prévenir"
+msgstr "Emergency contact"
+
+msgid "Nom, lien, téléphone"
+msgstr "Name, relationship, phone"
+
+msgid "Informations médicales"
+msgstr "Medical information"
+
+msgid "Ces champs sont chiffrés : vous seul les lisez."
+msgstr "These fields are encrypted: only you can read them."
+
+msgid "Allergies"
+msgstr "Allergies"
+
+msgid "Antécédents"
+msgstr "Medical history"
+
+msgid "Traitements en cours"
+msgstr "Current treatments"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Horaires de consultation"
+msgstr "Consultation hours"
+
+msgid "Début de la première plage"
+msgstr "Start of the first period"
+
+msgid "Fin de la première plage"
+msgstr "End of the first period"
+
+msgid "Début de la seconde plage"
+msgstr "Start of the second period"
+
+msgid "Fin de la seconde plage"
+msgstr "End of the second period"
+
+msgid "Réservation en ligne"
+msgstr "Online booking"
+
+msgid "Durée d'un rendez-vous"
+msgstr "Appointment length"
+
+msgid "Réservation ouverte sur (jours)"
+msgstr "Booking open for (days)"
+
+msgid "Confirmer automatiquement"
+msgstr "Confirm automatically"
+
+msgid "Sinon chaque demande attend votre accord."
+msgstr "Otherwise each request waits for your approval."
+
+msgid "Accepter de nouveaux patients"
+msgstr "Accept new patients"
+
+msgid "Décoché : seuls vos patients déjà suivis peuvent réserver en ligne."
+msgstr "Unchecked: only patients you already follow can book online."
+
+msgid "Congés et absences"
+msgstr "Leave and absences"
+
+msgid "Supprimer ce congé ?"
+msgstr "Delete this leave?"
+
+msgid "Aucun congé prévu."
+msgstr "No leave planned."
+
+msgid "Premier jour"
+msgstr "First day"
+
+msgid "Dernier jour"
+msgstr "Last day"
+
+msgid "Libellé (facultatif)"
+msgstr "Label (optional)"
+
+msgid "Ajouter un congé"
+msgstr "Add leave"
+
+#, python-format
+msgid "Deux plages par jour au plus (matin, après-midi). Laissez vide un jour fermé. Heures du cabinet (%(tz)s)."
+msgstr "Two periods a day at most (morning, afternoon). Leave a closed day empty. Practice local time (%(tz)s)."
+
+#, python-format
+msgid "Du %(a)s au %(b)s"
+msgstr "From %(a)s to %(b)s"
+
+msgid "Ma fiche professionnelle"
+msgstr "My professional profile"
+
+msgid "Votre espace de travail s'ouvre tout de suite. La fiche publique paraît après vérification par l'équipe Vazimba."
+msgstr "Your workspace opens right away. The public profile appears once the Vazimba team has verified it."
+
+msgid "Identité professionnelle"
+msgstr "Professional identity"
+
+msgid "Nom d'exercice"
+msgstr "Practising name"
+
+msgid "Ex. : Dr Hanta Rabe"
+msgstr "E.g. Dr Hanta Rabe"
+
+msgid "Précision"
+msgstr "Detail"
+
+msgid "Ex. : médecine du sport"
+msgstr "E.g. sports medicine"
+
+msgid "Numéro d'inscription professionnelle"
+msgstr "Professional registration number"
+
+msgid "Ordre, registre ou autorité de votre pays."
+msgstr "Board, register or authority of your country."
+
+msgid "Justificatif (PDF ou image)"
+msgstr "Supporting document (PDF or image)"
+
+msgid "Justificatif déjà envoyé"
+msgstr "Document already sent"
+
+msgid "Diplôme ou carte professionnelle. Vu uniquement par l'équipe de vérification."
+msgstr "Diploma or professional card. Seen only by the verification team."
+
+msgid "Parcours, actes pratiqués, public reçu…"
+msgstr "Background, procedures, patients received…"
+
+msgid "Français, Anglais"
+msgstr "French, English"
+
+msgid "Cabinet"
+msgstr "Practice"
+
+msgid "Ville"
+msgstr "City"
+
+msgid "Adresse du cabinet"
+msgstr "Practice address"
+
+msgid "Téléphone du cabinet"
+msgstr "Practice phone"
+
+msgid "Fuseau horaire du cabinet"
+msgstr "Practice time zone"
+
+msgid "Vos horaires et vos rendez-vous s'affichent à cette heure-là."
+msgstr "Your hours and appointments are shown in this time."
+
+msgid "Consultations"
+msgstr "Consultations"
+
+msgid "Au cabinet"
+msgstr "At the practice"
+
+msgid "À distance (appel ou visio par la messagerie Vazimba)"
+msgstr "Remote (voice or video call through Vazimba messaging)"
+
+msgid "Je certifie être autorisé à exercer cette profession de santé et je m'engage à respecter le secret professionnel et la réglementation applicable aux données de mes patients."
+msgstr "I certify that I am authorised to practise this health profession and I undertake to respect professional secrecy and the regulations that apply to my patients' data."
+
+msgid "Fiche visible et réservable"
+msgstr "Profile visible and bookable"
+
+msgid "Décochez pour suspendre la prise de rendez-vous en ligne (vacances longues, arrêt d'activité)."
+msgstr "Uncheck to pause online booking (long holidays, end of activity)."
+
+msgid "Créer ma fiche"
+msgstr "Create my profile"
+
+msgid "Nouvelle consultation"
+msgstr "New consultation"
+
+msgid "Modifier la consultation"
+msgstr "Edit the consultation"
+
+msgid "Observations"
+msgstr "Observations"
+
+msgid "Diagnostic"
+msgstr "Diagnosis"
+
+msgid "Prescription et conduite à tenir"
+msgstr "Prescription and care plan"
+
+msgid "Constantes"
+msgstr "Vital signs"
+
+msgid "Poids (kg)"
+msgstr "Weight (kg)"
+
+msgid "Taille (cm)"
+msgstr "Height (cm)"
+
+msgid "Température (°C)"
+msgstr "Temperature (°C)"
+
+msgid "Tension systolique"
+msgstr "Systolic pressure"
+
+msgid "Tension diastolique"
+msgstr "Diastolic pressure"
+
+msgid "Pouls (bpm)"
+msgstr "Pulse (bpm)"
+
+msgid "Espace professionnel"
+msgstr "Professional space"
+
+msgid "Votre fiche attend la vérification de l'équipe Vazimba avant d'apparaître dans l'annuaire. En attendant, tout votre espace de travail est utilisable."
+msgstr "Your profile is waiting for verification by the Vazimba team before it appears in the directory. Meanwhile, your whole workspace can be used."
+
+msgid "Ajoutez un justificatif professionnel pour accélérer la vérification."
+msgstr "Add a professional supporting document to speed up verification."
+
+msgid "Ma fiche"
+msgstr "My profile"
+
+msgid "Vous n'avez pas encore d'horaires : aucun créneau n'est proposé en ligne."
+msgstr "You have no hours yet: no slot is offered online."
+
+msgid "Régler mes horaires"
+msgstr "Set my hours"
+
+msgid "Rendez-vous aujourd'hui"
+msgstr "Appointments today"
+
+msgid "Encore à venir cette semaine"
+msgstr "Still to come this week"
+
+msgid "Patients suivis"
+msgstr "Patients followed"
+
+msgid "Consultations ce mois-ci"
+msgstr "Consultations this month"
+
+msgid "Nouveau rendez-vous"
+msgstr "New appointment"
+
+msgid "Demandes à confirmer"
+msgstr "Requests to confirm"
+
+msgid "Aucun rendez-vous aujourd'hui."
+msgstr "No appointments today."
+
+msgid "Prochains rendez-vous"
+msgstr "Upcoming appointments"
+
+msgid "Tout l'agenda"
+msgstr "Full calendar"
+
+#, python-format
+msgid "%(n)s absence"
+msgid_plural "%(n)s absences"
+msgstr[0] "%(n)s no-show"
+msgstr[1] "%(n)s no-shows"
+
+msgid "Archivé"
+msgstr "Archived"
+
+msgid "Compte Vazimba"
+msgstr "Vazimba account"
+
+msgid "Imprimer"
+msgstr "Print"
+
+msgid "Aucun rendez-vous."
+msgstr "No appointments."
+
+msgid "Supprimer cette consultation ?"
+msgstr "Delete this consultation?"
+
+msgid "Aucune consultation enregistrée."
+msgstr "No consultation recorded."
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "visible par le patient"
+msgstr "visible to the patient"
+
+msgid "Ne plus partager"
+msgstr "Stop sharing"
+
+msgid "Supprimer ce document ?"
+msgstr "Delete this document?"
+
+msgid "Aucun document."
+msgstr "No documents."
+
+msgid "Fichier (PDF ou image, 10 Mo)"
+msgstr "File (PDF or image, 10 MB)"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Partager avec le patient (il le verra dans « Mes rendez-vous santé »)"
+msgstr "Share with the patient (they will see it in “My health appointments”)"
+
+msgid "Ajouter le document"
+msgstr "Add the document"
+
+msgid "Journal d'accès"
+msgstr "Access log"
+
+msgid "Archiver ou supprimer"
+msgstr "Archive or delete"
+
+msgid "Rétablir le dossier"
+msgstr "Restore the record"
+
+msgid "Archiver le dossier"
+msgstr "Archive the record"
+
+msgid "Supprimer définitivement ce dossier"
+msgstr "Permanently delete this record"
+
+msgid "Le dossier, ses consultations, ses documents et ses rendez-vous seront effacés. Vérifiez d'abord la durée de conservation que la loi vous impose."
+msgstr "The record, its consultations, documents and appointments will be erased. First check the retention period the law requires of you."
+
+msgid "Recopiez le mot SUPPRIMER pour confirmer."
+msgstr "Type the word SUPPRIMER to confirm."
+
+#, python-format
+msgid "%(n)s an"
+msgid_plural "%(n)s ans"
+msgstr[0] "%(n)s year old"
+msgstr[1] "%(n)s years old"
+
+msgid "Agenda"
+msgstr "Calendar"
+
+msgid "Semaine précédente"
+msgstr "Previous week"
+
+msgid "Semaine suivante"
+msgstr "Next week"
+
+msgid "Cette semaine"
+msgstr "This week"
+
+msgid "Masquer les annulés"
+msgstr "Hide cancelled"
+
+msgid "Ajouter un rendez-vous ce jour"
+msgstr "Add an appointment on this day"
+
+msgid "Congé"
+msgstr "Leave"
+
+msgid "Aucun rendez-vous"
+msgstr "No appointments"
+
+#, python-format
+msgid "Voir %(n)s annulé"
+msgid_plural "Voir %(n)s annulés"
+msgstr[0] "Show %(n)s cancelled"
+msgstr[1] "Show %(n)s cancelled"
+
+msgid "Vérification en cours"
+msgstr "Verification in progress"
+
+msgid "Voir ma fiche"
+msgstr "View my profile"
+
+msgid "par le patient"
+msgstr "by the patient"
+
+msgid "Absent"
+msgstr "No-show"
+
+msgid "Annuler ce rendez-vous ? Le patient sera prévenu."
+msgstr "Cancel this appointment? The patient will be notified."
+
+msgid "Chercher un patient"
+msgstr "Search for a patient"
+
+msgid "Nom, prénom ou téléphone"
+msgstr "Last name, first name or phone"
+
+msgid "Suivis"
+msgstr "Followed"
+
+msgid "Archivés"
+msgstr "Archived"
+
+msgid "compte Vazimba"
+msgstr "Vazimba account"
+
+msgid "Aucun patient trouvé"
+msgstr "No patient found"
+
+msgid "Aucun dossier archivé"
+msgstr "No archived records"
+
+msgid "Aucun dossier pour l'instant"
+msgstr "No records yet"
+
+msgid "Un dossier se crée tout seul quand un patient réserve en ligne. Vous pouvez aussi en créer un à la main."
+msgstr "A record is created automatically when a patient books online. You can also create one by hand."
+
+msgid "Vos dossiers ne sont visibles que par vous. Les informations médicales sont chiffrées et chaque accès est journalisé."
+msgstr "Your records are visible only to you. Medical information is encrypted and every access is logged."
+
+msgid "Créez d'abord le dossier du patient"
+msgstr "First create the patient's record"
+
+msgid "Patient"
+msgstr "Patient"
+
+msgid "Le patient n'est pas dans la liste : créer son dossier"
+msgstr "The patient is not in the list: create their record"
+
+msgid "Durée"
+msgstr "Length"
+
+msgid "Espace professionnels de santé"
+msgstr "Health professionals' space"
+
+msgid "Vazimba Santé"
+msgstr "Vazimba Health"
+
+#, python-format
+msgid "%(day)s à %(time)s"
+msgstr "%(day)s at %(time)s"
+
+#, python-format
+msgid "Le fichier dépasse %(mb)d Mo."
+msgstr "The file is larger than %(mb)d MB."
+
+msgid "Format refusé : envoyez un PDF ou une image (JPG, PNG, WebP, HEIC)."
+msgstr "Format rejected: send a PDF or an image (JPG, PNG, WebP, HEIC)."
+
+msgid "Médecine générale"
+msgstr "General practice"
+
+msgid "Pédiatrie"
+msgstr "Paediatrics"
+
+msgid "Gynécologie"
+msgstr "Gynaecology"
+
+msgid "Sage-femme"
+msgstr "Midwife"
+
+msgid "Chirurgie dentaire"
+msgstr "Dentistry"
+
+msgid "Cardiologie"
+msgstr "Cardiology"
+
+msgid "Dermatologie"
+msgstr "Dermatology"
+
+msgid "Ophtalmologie"
+msgstr "Ophthalmology"
+
+msgid "ORL"
+msgstr "ENT"
+
+msgid "Psychiatrie"
+msgstr "Psychiatry"
+
+msgid "Psychologie"
+msgstr "Psychology"
+
+msgid "Kinésithérapie"
+msgstr "Physiotherapy"
+
+msgid "Soins infirmiers"
+msgstr "Nursing"
+
+msgid "Pharmacie"
+msgstr "Pharmacy"
+
+msgid "Nutrition et diététique"
+msgstr "Nutrition and dietetics"
+
+msgid "Orthophonie"
+msgstr "Speech therapy"
+
+msgid "Ostéopathie"
+msgstr "Osteopathy"
+
+msgid "Chirurgie"
+msgstr "Surgery"
+
+msgid "Radiologie et imagerie"
+msgstr "Radiology and imaging"
+
+msgid "Analyses et biologie médicale"
+msgstr "Laboratory and medical biology"
+
+msgid "Autre profession de santé"
+msgstr "Other health profession"
+
+msgid "Lundi"
+msgstr "Monday"
+
+msgid "Mardi"
+msgstr "Tuesday"
+
+msgid "Mercredi"
+msgstr "Wednesday"
+
+msgid "Jeudi"
+msgstr "Thursday"
+
+msgid "Vendredi"
+msgstr "Friday"
+
+msgid "Samedi"
+msgstr "Saturday"
+
+msgid "Dimanche"
+msgstr "Sunday"
+
+msgid "Membre"
+msgstr "Member"
+
+msgid "Justificatif"
+msgstr "Supporting document"
+
+msgid "Consulte au cabinet"
+msgstr "Sees patients at the practice"
+
+msgid "Consulte à distance"
+msgstr "Sees patients remotely"
+
+msgid "Se déplace à domicile"
+msgstr "Makes home visits"
+
+msgid "Accepte de nouveaux patients"
+msgstr "Accepts new patients"
+
+msgid "Visible et réservable"
+msgstr "Visible and bookable"
+
+msgid "Professionnel de santé"
+msgstr "Health professional"
+
+msgid "Professionnels de santé"
+msgstr "Health professionals"
+
+msgid "Femme"
+msgstr "Female"
+
+msgid "Homme"
+msgstr "Male"
+
+msgid "Confirmé"
+msgstr "Confirmed"
+
+msgid "Ordonnance"
+msgstr "Prescription"
+
+msgid "Résultat d'analyse"
+msgstr "Test result"
+
+msgid "Imagerie"
+msgstr "Imaging"
+
+msgid "Certificat"
+msgstr "Certificate"
+
+msgid "Courrier"
+msgstr "Letter"
+
+msgid "Dossier ouvert"
+msgstr "Record opened"
+
+msgid "Dossier créé"
+msgstr "Record created"
+
+msgid "Dossier modifié"
+msgstr "Record edited"
+
+msgid "Consultation enregistrée"
+msgstr "Consultation recorded"
+
+msgid "Document ajouté"
+msgstr "Document added"
+
+msgid "Document ouvert"
+msgstr "Document opened"
+
+msgid "Document supprimé"
+msgstr "Document deleted"
+
+msgid "Partage du document modifié"
+msgstr "Document sharing changed"
+
+msgid "Dossier imprimé"
+msgstr "Record printed"
+
+#, python-format
+msgid "Rappel : rendez-vous avec %(pro)s, %(when)s."
+msgstr "Reminder: appointment with %(pro)s, %(when)s."
+
+msgid "Indiquez votre nom d'exercice."
+msgstr "Enter your practising name."
+
+msgid "Choisissez une spécialité dans la liste."
+msgstr "Choose a speciality from the list."
+
+msgid "Choisissez un fuseau horaire dans la liste."
+msgstr "Choose a time zone from the list."
+
+msgid "Cochez au moins une façon de consulter."
+msgstr "Tick at least one way of consulting."
+
+msgid "Confirmez que vous êtes autorisé à exercer cette profession."
+msgstr "Confirm that you are authorised to practise this profession."
+
+msgid "Fiche créée. Réglez maintenant vos horaires pour proposer des rendez-vous."
+msgstr "Profile created. Now set your hours to offer appointments."
+
+msgid "Fiche enregistrée."
+msgstr "Profile saved."
+
+msgid "Choisissez un patient."
+msgstr "Choose a patient."
+
+msgid "Indiquez la date et l'heure."
+msgstr "Enter the date and time."
+
+msgid "Choisissez le type de consultation."
+msgstr "Choose the type of consultation."
+
+msgid "Un autre rendez-vous occupe déjà cette heure."
+msgstr "Another appointment already takes this time."
+
+#, python-format
+msgid "%(pro)s vous a fixé un rendez-vous : %(when)s."
+msgstr "%(pro)s has scheduled an appointment for you: %(when)s."
+
+msgid "Rendez-vous enregistré."
+msgstr "Appointment saved."
+
+#, python-format
+msgid "%(pro)s a confirmé votre rendez-vous : %(when)s."
+msgstr "%(pro)s confirmed your appointment: %(when)s."
+
+#, python-format
+msgid "%(pro)s a annulé votre rendez-vous : %(when)s."
+msgstr "%(pro)s cancelled your appointment: %(when)s."
+
+msgid "Action impossible sur ce rendez-vous."
+msgstr "This action is not possible on this appointment."
+
+msgid "Rendez-vous mis à jour."
+msgstr "Appointment updated."
+
+msgid "Vérifiez les horaires : l'heure de fin doit suivre l'heure de début."
+msgstr "Check the hours: the end time must come after the start time."
+
+msgid "Deux plages d'un même jour se chevauchent."
+msgstr "Two periods on the same day overlap."
+
+msgid "Horaires enregistrés."
+msgstr "Hours saved."
+
+msgid "Vérifiez les dates du congé."
+msgstr "Check the leave dates."
+
+msgid "Un congé dure au plus un an."
+msgstr "Leave lasts one year at most."
+
+#, python-format
+msgid "Congé enregistré. %(n)d rendez-vous déjà pris tombent sur cette période : pensez à les déplacer ou à les annuler."
+msgstr "Leave saved. %(n)d appointments already booked fall in this period: remember to move or cancel them."
+
+msgid "Congé enregistré."
+msgstr "Leave saved."
+
+msgid "Congé supprimé."
+msgstr "Leave deleted."
+
+msgid "Indiquez au moins le prénom du patient."
+msgstr "Enter at least the patient's first name."
+
+msgid "La date de naissance est dans le futur."
+msgstr "The date of birth is in the future."
+
+msgid "Dossier enregistré."
+msgstr "Record saved."
+
+msgid "Dossier archivé."
+msgstr "Record archived."
+
+msgid "Dossier rétabli."
+msgstr "Record restored."
+
+msgid "Dossier supprimé définitivement."
+msgstr "Record permanently deleted."
+
+msgid "La consultation est vide : écrivez au moins une ligne."
+msgstr "The consultation is empty: write at least one line."
+
+msgid "Consultation enregistrée."
+msgstr "Consultation saved."
+
+msgid "Consultation supprimée."
+msgstr "Consultation deleted."
+
+#, python-format
+msgid "%(pro)s a partagé un document avec vous."
+msgstr "%(pro)s shared a document with you."
+
+msgid "Document ajouté."
+msgstr "Document added."
+
+msgid "Document supprimé."
+msgstr "Document deleted."
+
+msgid "Document partagé avec le patient."
+msgstr "Document shared with the patient."
+
+msgid "Le patient ne voit plus ce document."
+msgstr "The patient no longer sees this document."
+
+msgid "Votre fiche professionnelle est vérifiée : elle est visible dans l'annuaire Santé et ouverte aux rendez-vous."
+msgstr "Your professional profile is verified: it is visible in the Health directory and open for appointments."
+
+msgid "Choisissez un créneau."
+msgstr "Choose a slot."
+
+msgid "Indiquez votre prénom et votre nom."
+msgstr "Enter your first and last name."
+
+#, python-format
+msgid "Vous avez déjà %(n)d rendez-vous à venir avec ce professionnel."
+msgstr "You already have %(n)d upcoming appointments with this professional."
+
+msgid "Ce créneau n'est plus disponible. Choisissez-en un autre."
+msgstr "This slot is no longer available. Choose another one."
+
+msgid "Ce créneau vient d'être pris. Choisissez-en un autre."
+msgstr "This slot has just been taken. Choose another one."
+
+#, python-format
+msgid "Nouveau rendez-vous : %(name)s, %(when)s."
+msgstr "New appointment: %(name)s, %(when)s."
+
+#, python-format
+msgid "Demande de rendez-vous à confirmer : %(name)s, %(when)s."
+msgstr "Appointment request to confirm: %(name)s, %(when)s."
+
+#, python-format
+msgid "Rendez-vous enregistré : %(when)s."
+msgstr "Appointment booked: %(when)s."
+
+#, python-format
+msgid "Demande envoyée : %(when)s. Vous serez prévenu dès sa confirmation."
+msgstr "Request sent: %(when)s. You will be notified as soon as it is confirmed."
+
+msgid "Ce rendez-vous ne peut plus être annulé."
+msgstr "This appointment can no longer be cancelled."
+
+#, python-format
+msgid "Rendez-vous annulé par le patient : %(name)s, %(when)s."
+msgstr "Appointment cancelled by the patient: %(name)s, %(when)s."
+
+msgid "Rendez-vous annulé."
+msgstr "Appointment cancelled."
+
+msgid "Rendez-vous du patient"
+msgstr "Patient's appointments"
+
+# ── Santé : conditions, acceptation, ordonnance PDF (2026-12-26) ──
+
+msgid "Avant de continuer"
+msgstr "Before you continue"
+
+msgid "La section Santé traite des informations sensibles. Prenez un instant pour lire ses deux textes."
+msgstr "The Health section handles sensitive information. Take a moment to read its two texts."
+
+msgid "Vazimba met en relation et ne donne pas d'avis médical. En cas d'urgence, appelez les secours de votre pays."
+msgstr "Vazimba connects people and gives no medical advice. In an emergency, call your country's emergency services."
+
+msgid "Un dossier n'est lisible que par le professionnel qui le tient. Les textes médicaux sont chiffrés."
+msgstr "A record can only be read by the professional who keeps it. Medical text is encrypted."
+
+msgid "Aucune donnée de santé n'est vendue ni utilisée pour la publicité."
+msgstr "No health data is sold or used for advertising."
+
+msgid "Conditions d'utilisation de Vazimba Santé"
+msgstr "Vazimba Health Terms of Use"
+
+msgid "Lire"
+msgstr "Read"
+
+msgid "Politique de confidentialité des données de santé"
+msgstr "Health Data Privacy Policy"
+
+msgid "Retour à l'annuaire"
+msgstr "Back to the directory"
+
+msgid "Accepter et continuer"
+msgstr "Accept and continue"
+
+msgid "J'ai lu et j'accepte les <a href=\"%(cgu_url)s\" target=\"_blank\" rel=\"noopener\">Conditions d'utilisation de Vazimba Santé</a> et la <a href=\"%(conf_url)s\" target=\"_blank\" rel=\"noopener\">Politique de confidentialité des données de santé</a>."
+msgstr "I have read and accept the <a href=\"%(cgu_url)s\" target=\"_blank\" rel=\"noopener\">Vazimba Health Terms of Use</a> and the <a href=\"%(conf_url)s\" target=\"_blank\" rel=\"noopener\">Health Data Privacy Policy</a>."
+
+msgid "Mes ordonnances"
+msgstr "My prescriptions"
+
+msgid "Conditions d'utilisation Santé"
+msgstr "Health Terms of Use"
+
+msgid "Confidentialité des données de santé"
+msgstr "Health data privacy"
+
+msgid "Ordonnance PDF"
+msgstr "Prescription PDF"
+
+msgid "Partager avec le patient"
+msgstr "Share with the patient"
+
+msgid "Visible du patient"
+msgstr "Visible to the patient"
+
+msgid "Télécharger en PDF"
+msgstr "Download as PDF"
+
+msgid "Section Santé de www.vazimba.io"
+msgstr "Health section of www.vazimba.io"
+
+msgid "CGU de Vazimba"
+msgstr "Vazimba Terms of Use"
+
+msgid "Confidentialité de Vazimba"
+msgstr "Vazimba Privacy Policy"
+
+msgid "Dernière mise à jour : %(updated)s"
+msgstr "Last updated: %(updated)s"
+
+msgid "Ordonnance ouverte"
+msgstr "Prescription opened"
+
+msgid "Partage de l'ordonnance modifié"
+msgstr "Prescription sharing changed"
+
+msgid "Document généré avec Vazimba"
+msgstr "Document generated with Vazimba"
+
+msgid "N° d'inscription : %(n)s"
+msgstr "Registration no.: %(n)s"
+
+msgid "%(city)s, le %(date)s"
+msgstr "%(city)s, %(date)s"
+
+msgid "Le %(date)s"
+msgstr "%(date)s"
+
+msgid "Né(e) le %(date)s (%(age)d ans)"
+msgstr "Born %(date)s (%(age)d years old)"
+
+msgid "Poids : %(kg)s kg"
+msgstr "Weight: %(kg)s kg"
+
+msgid "Signature et cachet"
+msgstr "Signature and stamp"
+
+msgid "Cochez la case d'acceptation des Conditions et de la Politique de confidentialité de Vazimba Santé."
+msgstr "Tick the box to accept the Vazimba Health Terms and Privacy Policy."
+
+msgid "%(pro)s a partagé une ordonnance avec vous."
+msgstr "%(pro)s shared a prescription with you."
+
+msgid "Ordonnance partagée avec le patient."
+msgstr "Prescription shared with the patient."
+
+msgid "Le patient ne voit plus cette ordonnance."
+msgstr "The patient can no longer see this prescription."
+
+msgid "Pour prendre rendez-vous, cochez la case d'acceptation des Conditions et de la Politique de confidentialité de Vazimba Santé."
+msgstr "To book an appointment, tick the box to accept the Vazimba Health Terms and Privacy Policy."
+
+msgid "Cochez la case pour continuer."
+msgstr "Tick the box to continue."
+
+msgid "Europe, États-Unis et pays dotés d'un service officiel reconnu par l'État : Vazimba n'y garantit pas encore la conformité aux règles locales. Mieux vaut continuer à utiliser le service officiel."
+msgstr "Europe, the United States and countries with an official state-recognised service: Vazimba does not yet guarantee compliance with local rules there. It is better to keep using the official service."
+
+msgid "L'envoi de documents n'est pas encore ouvert sur Vazimba Santé."
+msgstr "Document upload is not yet open on Vazimba Health."

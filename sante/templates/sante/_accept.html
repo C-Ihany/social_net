@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}Case d'acceptation des textes de la section Santé (dans un formulaire).{% endcomment %}
+{% url 'sante:conditions' as cgu_url %}{% url 'sante:confidentialite' as conf_url %}
+<label class="sn-check sn-check--box sn-accept"><input type="checkbox" name="accept_terms" value="1" required>
+    <span>{% blocktrans %}J'ai lu et j'accepte les <a href="{{ cgu_url }}" target="_blank" rel="noopener">Conditions d'utilisation de Vazimba Santé</a> et la <a href="{{ conf_url }}" target="_blank" rel="noopener">Politique de confidentialité des données de santé</a>.{% endblocktrans %}</span></label>

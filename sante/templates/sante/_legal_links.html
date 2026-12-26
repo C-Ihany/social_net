@@ -1,0 +1,9 @@
+{% load i18n %}{% comment %}Liens vers les deux textes de la section Santé et leur PDF.{% endcomment %}
+{% trans "Conditions d'utilisation Santé" as sn_l1 %}{% trans "Confidentialité des données de santé" as sn_l2 %}
+<p class="sn-legal-links sn-noprint">
+    <a href="{% url 'sante:conditions' %}">{{ sn_l1 }}</a>
+    <a class="sn-legal-links__pdf" href="{% url 'sante:legal_pdf' 'conditions' %}" target="_blank" rel="noopener" aria-label="{{ sn_l1 }} (PDF)"><span class="material-icons" aria-hidden="true">picture_as_pdf</span>PDF</a>
+    <span aria-hidden="true">·</span>
+    <a href="{% url 'sante:confidentialite' %}">{{ sn_l2 }}</a>
+    <a class="sn-legal-links__pdf" href="{% url 'sante:legal_pdf' 'confidentialite' %}" target="_blank" rel="noopener" aria-label="{{ sn_l2 }} (PDF)"><span class="material-icons" aria-hidden="true">picture_as_pdf</span>PDF</a>
+</p>

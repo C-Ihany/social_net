@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Agenda" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap sn-wrap--wide">
+    {% include 'sante/pro/_nav.html' %}
+
+    <div class="sn-weekbar">
+        <div class="vz-btn-row">
+            <a class="vz-icon-btn vz-icon-btn--solid" href="?semaine={{ prev|date:'Y-m-d' }}" aria-label="{% trans 'Semaine précédente' %}"><span class="material-icons" aria-hidden="true">chevron_left</span></a>
+            <a class="vz-icon-btn vz-icon-btn--solid" href="?semaine={{ next|date:'Y-m-d' }}" aria-label="{% trans 'Semaine suivante' %}"><span class="material-icons" aria-hidden="true">chevron_right</span></a>
+            {% if not is_current_week %}<a class="vz-btn vz-btn--sm vz-btn--ghost" href="{% url 'sante:agenda' %}">{% trans "Cette semaine" %}</a>{% endif %}
+        </div>
+        <h2 class="sn-weekbar__title">{% blocktrans with a=monday|date:"j M" b=sunday|date:"j M Y" %}Du {{ a }} au {{ b }}{% endblocktrans %}</h2>
+        <div class="vz-btn-row">
+            {% if cancelled_count %}
+            <a class="vz-btn vz-btn--sm vz-btn--ghost" href="?semaine={{ monday|date:'Y-m-d' }}{% if not show_cancelled %}&amp;annules=1{% endif %}">{% if show_cancelled %}{% trans "Masquer les annulés" %}{% else %}{% blocktrans count n=cancelled_count %}Voir {{ n }} annulé{% plural %}Voir {{ n }} annulés{% endblocktrans %}{% endif %}</a>
+            {% endif %}
+            <a class="vz-btn vz-btn--sm vz-btn--primary" href="{% url 'sante:rdv_new' %}?date={{ monday|date:'Y-m-d' }}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Nouveau rendez-vous" %}</a>
+        </div>
+    </div>
+    <p class="sn-tz"><span class="material-icons" aria-hidden="true">schedule</span>{% blocktrans with tz=pro.timezone %}Heures du cabinet ({{ tz }}){% endblocktrans %}</p>
+
+    <div class="sn-week">
+        {% for d in days %}
+        <section class="vz-card vz-card--panel sn-weekday{% if d.is_today %} sn-weekday--today{% endif %}">
+            <h3 class="sn-weekday__title">
+                <span>{{ d.date|date:"l j"|capfirst }}</span>
+                {% if d.is_today %}<span class="vz-chip vz-chip--sm vz-chip--accent vz-chip--static">{% trans "Aujourd'hui" %}</span>{% endif %}
+                <a class="vz-icon-btn vz-icon-btn--sm sn-weekday__add" href="{% url 'sante:rdv_new' %}?date={{ d.date|date:'Y-m-d' }}" aria-label="{% trans 'Ajouter un rendez-vous ce jour' %}"><span class="material-icons" aria-hidden="true">add</span></a>
+            </h3>
+            {% if d.off %}<p class="sn-weekday__off"><span class="material-icons" aria-hidden="true">beach_access</span>{% trans "Congé" %}{% if d.off.label %} — {{ d.off.label }}{% endif %}</p>{% endif %}
+            {% for a in d.items %}{% include 'sante/pro/_rdv.html' with a=a next=request.get_full_path %}
+            {% empty %}
+            {% if not d.off %}<p class="sn-muted">{% if d.closed %}{% trans "Fermé" %}{% else %}{% trans "Aucun rendez-vous" %}{% endif %}</p>{% endif %}
+            {% endfor %}
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

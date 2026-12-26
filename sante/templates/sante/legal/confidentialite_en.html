@@ -1,0 +1,143 @@
+{% extends 'sante/legal/_page.html' %}
+{% block legal_title %}Health Data Privacy Policy{% endblock %}
+{% block legal_heading %}Health Data Privacy Policy{% endblock %}
+{% block legal_lead %}What data the Health section processes, who can see it, how it is protected, and what your rights are.{% endblock %}
+
+{% block legal_body %}
+    <div class="legal-section">
+        <h2><span class="material-icons">info_outline</span> 1. Scope</h2>
+        <p>
+            This policy supplements the Vazimba Privacy Policy for everything concerning the <strong>Health</strong> section.
+            Health data is sensitive data: here it receives stricter protection than the rest of the social network and
+            <strong>never</strong> appears in the news feed, profiles or messages.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">account_balance</span> 2. Who is responsible for what</h2>
+        <ul>
+            <li><strong>The health professional</strong> decides what goes into their patients' records and is responsible for it, just as for a record kept on paper or in other software.</li>
+            <li><strong>Vazimba</strong> provides the tool, hosts the data and secures it. Vazimba is responsible for accounts, the directory and the operation of appointment booking.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">storage</span> 3. Data processed</h2>
+        <table class="data-table">
+            <thead>
+                <tr><th>Data</th><th>What it is used for</th><th>Retention</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Identity and contact details of the booking patient (first name, last name, date of birth, phone, email)</td><td>Let the professional identify and reach you</td><td>As long as the professional keeps your record</td></tr>
+                <tr><td>Appointments (date, time, mode, status) and reason for the visit</td><td>Keep the calendar, send confirmations and reminders</td><td>As long as the professional keeps your record</td></tr>
+                <tr><td>Record kept by the professional (allergies, history, treatments, notes, consultations, vitals, prescriptions, documents)</td><td>Medical follow-up by that professional</td><td>Until deleted by the professional or until their account is deleted</td></tr>
+                <tr><td>Professional page (professional name, speciality, registration number, contact details, fees, hours)</td><td>Public directory and appointment booking</td><td>Until the page or the account is deleted</td></tr>
+                <tr><td>Proof of professional status</td><td>Checking the right to practise</td><td>As long as the page exists</td></tr>
+                <tr><td>Access log (who, when, what kind of action — never the content)</td><td>Traceability of access to each record</td><td>With the record</td></tr>
+                <tr><td>Acceptance of these texts (date, version)</td><td>Proof of your agreement</td><td>Until the account is deleted</td></tr>
+            </tbody>
+        </table>
+        <p>Technical backups containing this data are purged within 30 days.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">visibility_off</span> 4. Who can see what</h2>
+        <ul>
+            <li><strong>Everyone</strong>: the public page of a verified professional (professional name, speciality, location, fees, free slots).</li>
+            <li><strong>The professional</strong>: only their own patients, their appointments and the records they keep. Another professional can neither search for nor open them.</li>
+            <li><strong>The patient</strong>: their appointments, and the prescriptions and documents the professional has chosen to share with them. The rest of the record is not shown in the app; to obtain a copy, ask the professional.</li>
+            <li><strong>The Vazimba team</strong>: patient records do not appear in the site's administration interface. The team sees professional pages and proof documents, for verification.</li>
+        </ul>
+        <p>
+            Notifications (bell, phone notifications) contain <strong>no medical information</strong>.
+            They may mention the name of the professional or the patient and the time of an appointment.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">lock_outline</span> 5. Security measures</h2>
+        <ul>
+            <li>Encrypted connection (HTTPS) across the whole platform.</li>
+            <li><strong>Encryption of medical text</strong> in the database: reason, allergies, history, treatments, notes, observations, diagnosis, prescription. It is therefore also encrypted in backups.</li>
+            <li>Documents kept in non-public storage and delivered only after a permission check.</li>
+            <li>Access log visible to the professional in each record.</li>
+            <li>Personal pages never kept in the browser or app cache.</li>
+            <li>PDF prescriptions produced on demand, with no copy kept on our servers.</li>
+        </ul>
+        <p>
+            <strong>A limit you should know.</strong> Encryption is performed by our servers, which hold the keys: this is not
+            end-to-end encryption. Technical access by an authorised Vazimba person remains possible when necessary
+            (maintenance, security, legal obligation). It is limited to what is strictly needed.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">dns</span> 6. Hosting and service providers</h2>
+        <p>
+            The application and its database are hosted by <strong>Railway</strong>; files by <strong>Cloudflare (R2)</strong>.
+            Notifications go through the services of Apple, Google or your browser, with no medical content.
+            These servers may be located in a country other than yours.
+        </p>
+        <p>
+            <strong>These providers do not currently hold a certification specific to the hosting of health data</strong>
+            (for example the "HDS" certification required in France). It is up to each professional to check that using the
+            "patient records" area is compatible with the regulations of their country before entering health data in it.
+        </p>
+        <p>
+            <strong>European countries, the United States and countries with an official service.</strong> These countries have
+            their own rules on health data. Vazimba does not yet guarantee, for professionals who practise there and patients
+            who consult there, protection that complies with those rules. If your country has an official, state-recognised
+            website or application, it is better to keep using it.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">do_not_disturb</span> 7. What we do not do</h2>
+        <ul>
+            <li>We neither <strong>sell</strong> nor rent any data from the Health section.</li>
+            <li>We do <strong>not use it for advertising</strong>, nor to suggest content or contacts to you on the social network.</li>
+            <li>We pass it on to a third party only if the law requires us to, or at the request of the person concerned.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">manage_accounts</span> 8. Your rights</h2>
+        <p><strong>If you are a patient:</strong></p>
+        <ul>
+            <li>You can cancel an upcoming appointment from "My health appointments".</li>
+            <li>To view, correct or have your record deleted, first contact the <strong>professional</strong> who keeps it: they can print, edit or delete it. They may be required by law to keep it for a certain time.</li>
+            <li>You can also write to us at <strong>contact@vazimba.io</strong>; we will forward your request to the professional concerned.</li>
+            <li><strong>If you delete your Vazimba account</strong>, your upcoming appointments are no longer attached to an account and the record kept by the professional stays with them, detached from your account: you can no longer reach it from the app.</li>
+        </ul>
+        <p><strong>If you are a professional:</strong></p>
+        <ul>
+            <li>You can edit or suspend your page, archive or delete a record, and print each record.</li>
+            <li><strong>If you delete your Vazimba account</strong>, your page, calendar, patient records and their documents are permanently deleted. Keep a copy beforehand.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">child_care</span> 9. Minors</h2>
+        <p>
+            A Vazimba account is reserved for people aged 18 or over. A professional may keep the record of a minor patient
+            in their care, under their own responsibility and in compliance with their country's rules on the consent of
+            parents or the legal guardian.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">notification_important</span> 10. In the event of an incident</h2>
+        <p>
+            If a security incident affects data in the Health section, we inform the professionals and the people concerned
+            as soon as possible, as well as the authorities where the law so provides.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">mail_outline</span> 11. Changes and contact</h2>
+        <p>
+            Any change of substance to this policy leads to a new acceptance request the next time you enter the Health section.
+        </p>
+        <p>For any question or to exercise your rights: <strong>contact@vazimba.io</strong></p>
+    </div>
+{% endblock %}

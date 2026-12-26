@@ -1,0 +1,37 @@
+{% load i18n %}{% comment %}Un rendez-vous dans l'espace professionnel, avec ses actions.
+  a : le rendez-vous ; next : adresse de retour ; show_date : afficher le jour.{% endcomment %}
+<div class="sn-appt sn-appt--{{ a.status }}">
+    <div class="sn-appt__time">
+        {% if show_date %}<span class="sn-appt__day">{{ a.start|date:"D j M" }}</span>{% endif %}
+        <span class="sn-appt__hour">{{ a.start|time:"H:i" }}</span>
+        <span class="sn-appt__dur">{{ a.duration }} min</span>
+    </div>
+    <div class="sn-appt__main">
+        <a class="sn-appt__name" href="{{ a.patient.get_absolute_url }}">{{ a.patient.full_name }}</a>
+        <span class="sn-appt__meta">
+            <span class="material-icons" aria-hidden="true">{{ a.mode_icon }}</span>{{ a.get_mode_display }}
+            {% if a.patient.phone %} · <a href="tel:{{ a.patient.phone }}">{{ a.patient.phone }}</a>{% endif %}
+        </span>
+        {% if a.reason %}<span class="sn-appt__reason">{{ a.reason|truncatechars:160 }}</span>{% endif %}
+        <span class="sn-status sn-status--{{ a.status }}">{{ a.get_status_display }}{% if a.status == 'cancelled' and a.cancelled_by == 'patient' %} ({% trans "par le patient" %}){% endif %}</span>
+    </div>
+    <div class="sn-appt__actions sn-noprint">
+        {% if a.status == 'pending' %}
+        <form method="post" action="{% url 'sante:rdv_action' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="action" value="confirm">
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--primary"><span class="material-icons" aria-hidden="true">check</span>{% trans "Confirmer" %}</button></form>
+        {% endif %}
+        {% if a.status == 'confirmed' and a.start <= now %}
+        {% if not a.consultation %}
+        <a class="vz-btn vz-btn--sm vz-btn--primary" href="{% url 'sante:consultation_new' a.patient_id %}?rdv={{ a.pk }}"><span class="material-icons" aria-hidden="true">note_add</span>{% trans "Consultation" %}</a>
+        {% endif %}
+        <form method="post" action="{% url 'sante:rdv_action' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="action" value="done">
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--secondary">{% trans "Terminé" %}</button></form>
+        <form method="post" action="{% url 'sante:rdv_action' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="action" value="noshow">
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--muted">{% trans "Absent" %}</button></form>
+        {% endif %}
+        {% if a.is_active and a.start > now %}
+        <form method="post" action="{% url 'sante:rdv_action' a.pk %}" data-vz-confirm="{% trans 'Annuler ce rendez-vous ? Le patient sera prévenu.' %}" data-vz-danger>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><input type="hidden" name="action" value="cancel">
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--danger-soft">{% trans "Annuler" %}</button></form>
+        {% endif %}
+    </div>
+</div>

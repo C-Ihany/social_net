@@ -125,3 +125,15 @@
 .legal-id-key { font-weight: 700; width: 40%; }
 .legal-link { color: var(--accent); }
 .legal-foot { text-align: center; font-size: .78rem; color: var(--text-muted); margin-top: 2rem; }
+
+/* Retour + téléchargement du texte en PDF */
+.legal-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem; }
+.legal-tools .legal-back { margin-bottom: 0; }
+.legal-pdf {
+    display: inline-flex; align-items: center; gap: .4rem;
+    font-size: .85rem; font-weight: 700; text-decoration: none;
+    color: var(--accent); background: var(--btn-bg);
+    border: 1px solid var(--border); border-radius: 999px; padding: .45rem .9rem;
+}
+.legal-pdf:hover { border-color: var(--accent); }
+.legal-pdf .material-icons { font-size: 1.1rem; }

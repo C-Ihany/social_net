@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% comment %}
+Cadre commun des deux textes de la section Santé, dans chaque langue. Les classes legal-hero,
+legal-meta, legal-section et legal-foot servent aussi de repères à legal/pdf.py, qui fabrique
+le PDF à partir de cette même page : ne pas les renommer.
+{% endcomment %}
+
+{% block page_title %}{% block legal_title %}{% endblock %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/legal-confidentialite_fr.css' %}">
+
+<div class="legal-page">
+    <a href="{% url 'sante:home' %}" class="legal-logo">
+        <img src="{% static 'logo/vazimba_v2_full.png' %}" alt="Vazimba">
+    </a>
+
+    <div class="legal-tools">
+        <a href="{% url 'sante:home' %}" class="legal-back">
+            <span class="material-icons">arrow_back</span>
+            {% trans "Santé" %}
+        </a>
+        <a href="{% url 'sante:legal_pdf' doc %}" class="legal-pdf" target="_blank" rel="noopener">
+            <span class="material-icons">picture_as_pdf</span>
+            {% trans "Télécharger en PDF" %}
+        </a>
+    </div>
+
+    <div class="legal-hero">
+        <h1>{% block legal_heading %}{% endblock %}</h1>
+        <p>{% block legal_lead %}{% endblock %}</p>
+    </div>
+
+    <div class="legal-meta">
+        <span class="legal-meta-chip">
+            <span class="material-icons">event</span>
+            {% blocktrans %}Dernière mise à jour : {{ updated }}{% endblocktrans %}
+        </span>
+        <span class="legal-meta-chip">
+            <span class="material-icons">medical_services</span>
+            {% trans "Section Santé de www.vazimba.io" %}
+        </span>
+    </div>
+
+    {% block legal_body %}{% endblock %}
+
+    <p class="legal-foot">
+        {% if doc == 'conditions' %}<a href="{% url 'sante:confidentialite' %}">{% trans "Confidentialité des données de santé" %}</a>{% else %}<a href="{% url 'sante:conditions' %}">{% trans "Conditions d'utilisation Santé" %}</a>{% endif %}
+        · <a href="{% url 'legal:cgu' %}">{% trans "CGU de Vazimba" %}</a>
+        · <a href="{% url 'legal:confidentialite' %}">{% trans "Confidentialité de Vazimba" %}</a>
+    </p>
+</div>
+{% endblock content %}

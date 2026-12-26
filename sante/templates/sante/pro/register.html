@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static i18n l10n %}
+{% block page_title %}{% if is_new %}{% trans "Créer ma fiche professionnelle" %}{% else %}{% trans "Ma fiche professionnelle" %}{% endif %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap{% if not is_new %} sn-wrap--wide{% endif %}">
+    {% if is_new %}
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'sante:home' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Santé" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">medical_services</span>{% trans "Créer ma fiche professionnelle" %}</h1>
+            <p class="vz-page-sub">{% trans "Votre espace de travail s'ouvre tout de suite. La fiche publique paraît après vérification par l'équipe Vazimba." %}</p>
+        </div>
+    </div>
+    {% else %}
+    {% include 'sante/pro/_nav.html' with tab='fiche' %}
+    {% endif %}
+    {% if error %}<div class="sn-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ error }}</div>{% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="sn-form-narrow">
+        {% csrf_token %}
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">badge</span>{% trans "Identité professionnelle" %}</h2>
+            <div class="vz-field">
+                <label for="r-name">{% trans "Nom d'exercice" %}<span class="vz-req" aria-hidden="true">*</span></label>
+                <input type="text" id="r-name" name="display_name" maxlength="120" required value="{% if v %}{{ v.display_name }}{% else %}{{ pro.display_name|default:'' }}{% endif %}" placeholder="{% trans 'Ex. : Dr Hanta Rabe' %}">
+            </div>
+            <div class="sn-row2">
+                <div class="vz-field">
+                    <label for="r-spec">{% trans "Spécialité" %}<span class="vz-req" aria-hidden="true">*</span></label>
+                    <select id="r-spec" name="speciality">{% for code, label in specialities %}<option value="{{ code }}"{% if code == sel_speciality %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </div>
+                <div class="vz-field">
+                    <label for="r-detail">{% trans "Précision" %}</label>
+                    <input type="text" id="r-detail" name="speciality_detail" maxlength="120" value="{% if v %}{{ v.speciality_detail }}{% else %}{{ pro.speciality_detail|default:'' }}{% endif %}" placeholder="{% trans 'Ex. : médecine du sport' %}">
+                </div>
+            </div>
+            <div class="sn-row2">
+                <div class="vz-field">
+                    <label for="r-licence">{% trans "Numéro d'inscription professionnelle" %}</label>
+                    <input type="text" id="r-licence" name="licence_number" maxlength="60" value="{% if v %}{{ v.licence_number }}{% else %}{{ pro.licence_number|default:'' }}{% endif %}">
+                    <span class="vz-field-help">{% trans "Ordre, registre ou autorité de votre pays." %}</span>
+                </div>
+                <div class="vz-field">
+                    <label for="r-doc">{% trans "Justificatif (PDF ou image)" %}</label>
+                    <input type="file" id="r-doc" name="licence_document" class="sn-file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf,.heic,.heif">
+                    <span class="vz-field-help">{% if pro.licence_document %}<a href="{% url 'sante:licence' pro.pk %}" target="_blank" rel="noopener">{% trans "Justificatif déjà envoyé" %}</a> · {% endif %}{% trans "Diplôme ou carte professionnelle. Vu uniquement par l'équipe de vérification." %}</span>
+                </div>
+            </div>
+            <div class="vz-field">
+                <label for="r-photo">{% trans "Photo" %}</label>
+                <input type="file" id="r-photo" name="photo" class="sn-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+            </div>
+            <div class="vz-field">
+                <label for="r-bio">{% trans "Présentation" %}</label>
+                <textarea id="r-bio" name="bio" rows="4" maxlength="4000" placeholder="{% trans 'Parcours, actes pratiqués, public reçu…' %}">{% if v %}{{ v.bio }}{% else %}{{ pro.bio|default:'' }}{% endif %}</textarea>
+            </div>
+            <div class="vz-field">
+                <label for="r-lang">{% trans "Langues parlées" %}</label>
+                <input type="text" id="r-lang" name="languages" maxlength="250" value="{% if v %}{{ v.languages }}{% else %}{{ pro.languages|default:'' }}{% endif %}" placeholder="{% trans 'Français, Anglais' %}">
+            </div>
+        </section>
+
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">place</span>{% trans "Cabinet" %}</h2>
+            <div class="sn-row2">
+                <div class="vz-field">
+                    <label for="r-country">{% trans "Pays" %}</label>
+                    <select id="r-country" name="country"><option value="">—</option>{% for code, label in countries %}<option value="{{ code }}"{% if code == sel_country %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </div>
+                <div class="vz-field">
+                    <label for="r-city">{% trans "Ville" %}</label>
+                    <input type="text" id="r-city" name="city" maxlength="100" value="{% if v %}{{ v.city }}{% else %}{{ pro.city|default:'' }}{% endif %}">
+                </div>
+            </div>
+            <div class="vz-field">
+                <label for="r-address">{% trans "Adresse du cabinet" %}</label>
+                <input type="text" id="r-address" name="address" maxlength="250" value="{% if v %}{{ v.address }}{% else %}{{ pro.address|default:'' }}{% endif %}">
+            </div>
+            <div class="sn-row2">
+                <div class="vz-field">
+                    <label for="r-phone">{% trans "Téléphone du cabinet" %}</label>
+                    <input type="tel" id="r-phone" name="phone" maxlength="30" value="{% if v %}{{ v.phone }}{% else %}{{ pro.phone|default:'' }}{% endif %}" placeholder="+…">
+                </div>
+                <div class="vz-field">
+                    <label for="r-tz">{% trans "Fuseau horaire du cabinet" %}</label>
+                    <select id="r-tz" name="timezone">{% for tz in timezones %}<option value="{{ tz }}"{% if tz == sel_timezone %} selected{% endif %}>{{ tz }}</option>{% endfor %}</select>
+                    <span class="vz-field-help">{% trans "Vos horaires et vos rendez-vous s'affichent à cette heure-là." %}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">medical_services</span>{% trans "Consultations" %}</h2>
+            <label class="sn-check"><input type="checkbox" name="at_office"{% if v %}{% if v.at_office %} checked{% endif %}{% elif not pro or pro.at_office %} checked{% endif %}><span>{% trans "Au cabinet" %}</span></label>
+            <label class="sn-check"><input type="checkbox" name="remote"{% if v %}{% if v.remote %} checked{% endif %}{% elif pro.remote %} checked{% endif %}><span>{% trans "À distance (appel ou visio par la messagerie Vazimba)" %}</span></label>
+            <label class="sn-check"><input type="checkbox" name="home_visits"{% if v %}{% if v.home_visits %} checked{% endif %}{% elif pro.home_visits %} checked{% endif %}><span>{% trans "À domicile" %}</span></label>
+            {% localize off %}
+            <div class="sn-row2">
+                <div class="vz-field">
+                    <label for="r-fee">{% trans "Tarif indicatif" %}</label>
+                    <input type="number" id="r-fee" name="fee" min="0" inputmode="numeric" value="{% if v %}{{ v.fee|default_if_none:'' }}{% else %}{{ pro.fee|default_if_none:'' }}{% endif %}">
+                </div>
+                <div class="vz-field">
+                    <label for="r-cur">{% trans "Devise" %}</label>
+                    <select id="r-cur" name="currency">{% for code, label in currencies %}<option value="{{ code }}"{% if code == sel_currency %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </div>
+            </div>
+            {% endlocalize %}
+        </section>
+
+        {% if is_new %}
+        <label class="sn-check sn-check--box"><input type="checkbox" name="attest" required>
+            <span>{% trans "Je certifie être autorisé à exercer cette profession de santé et je m'engage à respecter le secret professionnel et la réglementation applicable aux données de mes patients." %}</span></label>
+        {% if needs_terms %}{% include 'sante/_accept.html' %}{% endif %}
+        {% else %}
+        <label class="sn-check sn-check--box"><input type="checkbox" name="is_active"{% if pro.is_active %} checked{% endif %}>
+            <span><strong>{% trans "Fiche visible et réservable" %}</strong><br><span class="sn-muted">{% trans "Décochez pour suspendre la prise de rendez-vous en ligne (vacances longues, arrêt d'activité)." %}</span></span></label>
+        {% endif %}
+
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--muted" href="{% if is_new %}{% url 'sante:home' %}{% else %}{% url 'sante:dashboard' %}{% endif %}">{% trans "Annuler" %}</a>
+            <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">save</span>{% if is_new %}{% trans "Créer ma fiche" %}{% else %}{% trans "Enregistrer" %}{% endif %}</button>
+        </div>
+    </form>
+    {% include 'sante/_legal_links.html' %}
+</div>
+{% endblock %}

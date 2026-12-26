@@ -1,0 +1,145 @@
+{% extends 'sante/legal/_page.html' %}
+{% block legal_title %}Politique de confidentialité des données de santé{% endblock %}
+{% block legal_heading %}Politique de confidentialité des données de santé{% endblock %}
+{% block legal_lead %}Quelles données la section Santé traite, qui peut les voir, comment elles sont protégées, et quels sont vos droits.{% endblock %}
+
+{% block legal_body %}
+    <div class="legal-section">
+        <h2><span class="material-icons">info_outline</span> 1. Champ d'application</h2>
+        <p>
+            Cette politique complète la Politique de confidentialité de Vazimba pour tout ce qui concerne la section
+            <strong>Santé</strong>. Les données de santé sont des données sensibles : elles reçoivent ici une protection
+            plus stricte que le reste du réseau social et n'apparaissent <strong>jamais</strong> dans le fil d'actualité,
+            les profils ou les messages.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">account_balance</span> 2. Qui est responsable de quoi</h2>
+        <ul>
+            <li><strong>Le professionnel de santé</strong> décide de ce qu'il inscrit dans les dossiers de ses patients et en est responsable, comme pour un dossier tenu sur papier ou dans un autre logiciel.</li>
+            <li><strong>Vazimba</strong> fournit l'outil, héberge les données et les sécurise. Vazimba est responsable des comptes, de l'annuaire et du fonctionnement de la prise de rendez-vous.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">storage</span> 3. Données traitées</h2>
+        <table class="data-table">
+            <thead>
+                <tr><th>Donnée</th><th>À quoi elle sert</th><th>Conservation</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Identité et contact du patient qui réserve (prénom, nom, date de naissance, téléphone, e-mail)</td><td>Permettre au professionnel de vous identifier et de vous joindre</td><td>Tant que le professionnel conserve votre dossier</td></tr>
+                <tr><td>Rendez-vous (date, heure, mode, état) et motif de consultation</td><td>Tenir l'agenda, envoyer les confirmations et les rappels</td><td>Tant que le professionnel conserve votre dossier</td></tr>
+                <tr><td>Dossier tenu par le professionnel (allergies, antécédents, traitements, notes, consultations, constantes, prescriptions, documents)</td><td>Suivi médical par ce professionnel</td><td>Jusqu'à suppression par le professionnel ou suppression de son compte</td></tr>
+                <tr><td>Fiche du professionnel (nom d'exercice, spécialité, numéro d'inscription, coordonnées, tarifs, horaires)</td><td>Annuaire public et prise de rendez-vous</td><td>Jusqu'à suppression de la fiche ou du compte</td></tr>
+                <tr><td>Justificatif professionnel</td><td>Vérification du droit d'exercer</td><td>Tant que la fiche existe</td></tr>
+                <tr><td>Journal d'accès (qui, quand, quel type d'action — jamais le contenu)</td><td>Traçabilité des accès à chaque dossier</td><td>Avec le dossier</td></tr>
+                <tr><td>Acceptation des présents textes (date, version)</td><td>Preuve de votre accord</td><td>Jusqu'à suppression du compte</td></tr>
+            </tbody>
+        </table>
+        <p>Les sauvegardes techniques contenant ces données sont purgées sous 30 jours.</p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">visibility_off</span> 4. Qui peut voir quoi</h2>
+        <ul>
+            <li><strong>Tout le monde</strong> : la fiche publique d'un professionnel vérifié (nom d'exercice, spécialité, lieu, tarifs, créneaux libres).</li>
+            <li><strong>Le professionnel</strong> : uniquement ses propres patients, leurs rendez-vous et les dossiers qu'il tient. Un autre professionnel ne peut ni les chercher ni les ouvrir.</li>
+            <li><strong>Le patient</strong> : ses rendez-vous, ainsi que les ordonnances et documents que le professionnel a choisi de lui partager. Le reste du dossier n'est pas affiché dans l'application ; pour en obtenir une copie, adressez-vous au professionnel.</li>
+            <li><strong>L'équipe Vazimba</strong> : les dossiers patients ne figurent pas dans l'interface d'administration du site. L'équipe voit les fiches professionnelles et les justificatifs, pour la vérification.</li>
+        </ul>
+        <p>
+            Les notifications (cloche, notifications sur le téléphone) ne contiennent <strong>aucune information médicale</strong>.
+            Elles peuvent mentionner le nom du professionnel ou du patient et l'heure d'un rendez-vous.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">lock_outline</span> 5. Mesures de sécurité</h2>
+        <ul>
+            <li>Connexion chiffrée (HTTPS) sur toute la plateforme.</li>
+            <li><strong>Chiffrement des textes médicaux</strong> dans la base de données : motif, allergies, antécédents, traitements, notes, observations, diagnostic, prescription. Ils sont donc également chiffrés dans les sauvegardes.</li>
+            <li>Documents conservés dans un stockage non public, remis uniquement après contrôle des droits.</li>
+            <li>Journal d'accès visible du professionnel dans chaque dossier.</li>
+            <li>Pages personnelles jamais conservées dans le cache du navigateur ou de l'application.</li>
+            <li>Ordonnances PDF fabriquées à la demande, sans copie conservée sur nos serveurs.</li>
+        </ul>
+        <p>
+            <strong>Limite à connaître.</strong> Le chiffrement est réalisé par nos serveurs, qui détiennent les clés : il ne s'agit pas
+            d'un chiffrement de bout en bout. Un accès technique par une personne habilitée de Vazimba reste possible en cas de
+            nécessité (maintenance, sécurité, obligation légale). Il est limité au strict nécessaire.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">dns</span> 6. Hébergement et prestataires</h2>
+        <p>
+            L'application et sa base de données sont hébergées chez <strong>Railway</strong> ; les fichiers chez
+            <strong>Cloudflare (R2)</strong>. Les notifications passent par les services d'Apple, de Google ou de votre navigateur,
+            sans contenu médical. Ces serveurs peuvent être situés dans un autre pays que le vôtre.
+        </p>
+        <p>
+            <strong>Ces prestataires ne disposent pas, à ce jour, d'une certification propre à l'hébergement de données de santé</strong>
+            (par exemple la certification « HDS » exigée en France). Il appartient à chaque professionnel de vérifier que
+            l'usage de l'espace « dossiers patients » est compatible avec la réglementation de son pays avant d'y inscrire
+            des données de santé.
+        </p>
+        <p>
+            <strong>Pays européens, États-Unis et pays dotés d'un service officiel.</strong> Ces pays ont leurs propres règles sur
+            les données de santé. Vazimba ne garantit pas encore, pour les professionnels qui y exercent et les patients qui y
+            consultent, une protection conforme à ces règles. S'il existe dans votre pays un site ou une application officiels,
+            reconnus par l'État, mieux vaut continuer à l'utiliser.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">do_not_disturb</span> 7. Ce que nous ne faisons pas</h2>
+        <ul>
+            <li>Nous ne <strong>vendons</strong> ni ne louons aucune donnée de la section Santé.</li>
+            <li>Nous ne les utilisons <strong>pas pour la publicité</strong>, ni pour vous suggérer des contenus ou des contacts sur le réseau social.</li>
+            <li>Nous ne les transmettons à un tiers que si la loi nous y oblige, ou à la demande de la personne concernée.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">manage_accounts</span> 8. Vos droits</h2>
+        <p><strong>Si vous êtes patient :</strong></p>
+        <ul>
+            <li>Vous pouvez annuler un rendez-vous à venir depuis « Mes rendez-vous santé ».</li>
+            <li>Pour consulter, faire corriger ou faire supprimer votre dossier, adressez-vous d'abord au <strong>professionnel</strong> qui le tient : il peut l'imprimer, le modifier ou le supprimer. Il peut être tenu par la loi de le conserver un certain temps.</li>
+            <li>Vous pouvez aussi nous écrire à <strong>contact@vazimba.io</strong> ; nous transmettrons votre demande au professionnel concerné.</li>
+            <li><strong>Si vous supprimez votre compte Vazimba</strong>, vos rendez-vous à venir ne sont plus rattachés à un compte et le dossier tenu par le professionnel reste chez lui, détaché de votre compte : vous n'y avez plus accès depuis l'application.</li>
+        </ul>
+        <p><strong>Si vous êtes professionnel :</strong></p>
+        <ul>
+            <li>Vous pouvez modifier ou suspendre votre fiche, archiver ou supprimer un dossier, et imprimer chaque dossier.</li>
+            <li><strong>Si vous supprimez votre compte Vazimba</strong>, votre fiche, votre agenda, vos dossiers patients et leurs documents sont supprimés définitivement. Gardez-en une copie avant.</li>
+        </ul>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">child_care</span> 9. Mineurs</h2>
+        <p>
+            Un compte Vazimba est réservé aux personnes de 18 ans ou plus. Un professionnel peut tenir le dossier d'un patient
+            mineur qu'il suit, sous sa responsabilité et dans le respect des règles de son pays sur l'accord des parents ou du représentant légal.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">notification_important</span> 10. En cas d'incident</h2>
+        <p>
+            Si un incident de sécurité touche des données de la section Santé, nous en informons dans les meilleurs délais
+            les professionnels et les personnes concernées, ainsi que les autorités lorsque la loi le prévoit.
+        </p>
+    </div>
+
+    <div class="legal-section">
+        <h2><span class="material-icons">mail_outline</span> 11. Modifications et contact</h2>
+        <p>
+            Toute modification de fond de cette politique donne lieu à une nouvelle demande d'acceptation à votre prochaine
+            entrée dans la section Santé.
+        </p>
+        <p>Pour toute question ou pour exercer vos droits : <strong>contact@vazimba.io</strong></p>
+    </div>
+{% endblock %}

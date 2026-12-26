@@ -195,6 +195,7 @@ def _queue():
     from post.models import Report
     from resto.models import Courier, Restaurant
     from tourisme.models import GuideTouristique, LieuTouristique
+    from sante.models import Practitioner
 
     queue = [
         {'label': 'Signalements à traiter', 'icon': 'flag', 'urgent': True,
@@ -215,6 +216,9 @@ def _queue():
         {'label': 'Guides à vérifier', 'icon': 'hiking',
          'count': GuideTouristique.objects.filter(is_verified=False).count(),
          'url': _admin_url('tourisme_guidetouristique_changelist', '?is_verified__exact=0')},
+        {'label': 'Professionnels de santé à vérifier', 'icon': 'medical_services',
+         'count': Practitioner.objects.filter(is_verified=False).count(),
+         'url': _admin_url('sante_practitioner_changelist', '?is_verified__exact=0')},
     ]
     return queue
 

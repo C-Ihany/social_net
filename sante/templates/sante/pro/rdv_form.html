@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Nouveau rendez-vous" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'sante:agenda' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Agenda" %}</a>
+        <div class="vz-page-head__main"><h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">event</span>{% trans "Nouveau rendez-vous" %}</h1></div>
+    </div>
+    {% if error %}<div class="sn-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ error }}</div>{% endif %}
+
+    {% if not patients %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">person_add</span>
+        <div class="vz-empty-title">{% trans "Créez d'abord le dossier du patient" %}</div>
+        <a class="vz-btn vz-btn--primary" href="{% url 'sante:patient_new' %}">{% trans "Nouveau patient" %}</a>
+    </div>
+    {% else %}
+    <form method="post" class="vz-card vz-card--panel">
+        {% csrf_token %}
+        <div class="vz-field">
+            <label for="rdv-patient">{% trans "Patient" %}<span class="vz-req" aria-hidden="true">*</span></label>
+            <select id="rdv-patient" name="patient" required>
+                <option value="">{% trans "Choisir…" %}</option>
+                {% for p in patients %}<option value="{{ p.pk }}"{% if selected and selected.pk == p.pk %} selected{% endif %}>{{ p.last_name }} {{ p.first_name }}{% if p.birth_date %} ({{ p.birth_date|date:"Y" }}){% endif %}</option>{% endfor %}
+            </select>
+            <span class="vz-field-help"><a href="{% url 'sante:patient_new' %}">{% trans "Le patient n'est pas dans la liste : créer son dossier" %}</a></span>
+        </div>
+        <div class="sn-row3">
+            <div class="vz-field">
+                <label for="rdv-date">{% trans "Date" %}<span class="vz-req" aria-hidden="true">*</span></label>
+                <input type="date" id="rdv-date" name="date" value="{{ v.date }}" required>
+            </div>
+            <div class="vz-field">
+                <label for="rdv-time">{% trans "Heure" %}<span class="vz-req" aria-hidden="true">*</span></label>
+                <input type="time" id="rdv-time" name="time" value="{{ v.time }}" required>
+            </div>
+            <div class="vz-field">
+                <label for="rdv-duration">{% trans "Durée" %}</label>
+                <select id="rdv-duration" name="duration">
+                    {% for d in durations %}<option value="{{ d }}"{% if d == v.duration %} selected{% endif %}>{{ d }} min</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="vz-field">
+            <label for="rdv-mode">{% trans "Type de consultation" %}</label>
+            <select id="rdv-mode" name="mode">
+                {% for code, label in modes %}<option value="{{ code }}"{% if code == v.mode %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="vz-field">
+            <label for="rdv-reason">{% trans "Motif" %}</label>
+            <textarea id="rdv-reason" name="reason" rows="3" maxlength="1000">{{ v.reason }}</textarea>
+        </div>
+        <p class="sn-tz"><span class="material-icons" aria-hidden="true">schedule</span>{% blocktrans with tz=pro.timezone %}Heures du cabinet ({{ tz }}){% endblocktrans %}</p>
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--muted" href="{% url 'sante:agenda' %}">{% trans "Annuler" %}</a>
+            <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">save</span>{% trans "Enregistrer" %}</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

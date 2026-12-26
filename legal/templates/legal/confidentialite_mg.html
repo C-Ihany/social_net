@@ -8,7 +8,13 @@
     <a href="{% url 'landing' %}" class="legal-logo">
         <img src="{% static 'logo/vazimba_v2_full.png' %}" alt="Vazimba">
     </a>
+    <div class="legal-tools">
     <a href="javascript:history.back()" class="legal-back"><span class="material-icons">arrow_back</span> Hiverina</a>
+    <a href="{% url 'legal:pdf' 'confidentialite' %}" class="legal-pdf" target="_blank" rel="noopener">
+        <span class="material-icons">picture_as_pdf</span>
+        Alaina ho PDF
+    </a>
+    </div>
 
     <div class="legal-hero">
         <h1>Fitsipika Mifehy ny Tsiambaratelon'ny Mpampiasa</h1>

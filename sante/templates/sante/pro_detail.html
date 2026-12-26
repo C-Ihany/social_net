@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block page_title %}{{ pro.display_name }} — {{ pro.speciality_label }} — Vazimba{% endblock %}
+{% block meta_description %}{{ pro.display_name }}, {{ pro.speciality_label }}{% if pro.place %} — {{ pro.place }}{% endif %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sn-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'sante:home' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Santé" %}</a>
+    </div>
+
+    {% if owner %}
+    <div class="sn-banner{% if not pro.is_public %} sn-banner--warn{% endif %}" role="status">
+        <span class="material-icons" aria-hidden="true">{% if pro.is_public %}visibility{% else %}hourglass_top{% endif %}</span>
+        <span>
+            {% if not pro.is_verified %}{% trans "Aperçu de votre fiche. Elle sera publiée dans l'annuaire après vérification par l'équipe Vazimba." %}
+            {% elif not pro.is_active %}{% trans "Votre fiche est masquée : personne ne peut la voir ni prendre rendez-vous." %}
+            {% else %}{% trans "Voici votre fiche telle que les patients la voient." %}{% endif %}
+        </span>
+        <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'sante:dashboard' %}">{% trans "Mon espace pro" %}</a>
+    </div>
+    {% endif %}
+
+    <section class="vz-card vz-card--panel sn-profile">
+        <div class="sn-profile__head">
+            {% if pro.photo %}
+            <img class="sn-avatar sn-avatar--xl" src="{{ pro.photo.url }}" alt="">
+            {% else %}
+            <span class="sn-avatar sn-avatar--xl" aria-hidden="true">{{ pro.initial }}</span>
+            {% endif %}
+            <div class="sn-profile__id">
+                <h1 class="sn-profile__name">{{ pro.display_name }}</h1>
+                <p class="sn-profile__spec"><span class="material-icons" aria-hidden="true">{{ pro.speciality_icon }}</span>{{ pro.speciality_label }}</p>
+                <div class="sn-chips">
+                    {% if pro.is_verified %}<span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><span class="material-icons" aria-hidden="true">verified</span>{% trans "Vérifié" %}</span>{% endif %}
+                    {% for code, label, icon in pro.modes %}<span class="vz-chip vz-chip--sm vz-chip--static"><span class="material-icons" aria-hidden="true">{{ icon }}</span>{{ label }}</span>{% endfor %}
+                </div>
+            </div>
+        </div>
+        <dl class="sn-facts">
+            {% if pro.address or pro.place %}
+            <div><dt><span class="material-icons" aria-hidden="true">place</span>{% trans "Adresse" %}</dt><dd>{% if pro.address %}{{ pro.address }}<br>{% endif %}{{ pro.place }}</dd></div>
+            {% endif %}
+            {% if pro.phone %}
+            <div><dt><span class="material-icons" aria-hidden="true">call</span>{% trans "Téléphone" %}</dt><dd><a href="tel:{{ pro.phone }}">{{ pro.phone }}</a></dd></div>
+            {% endif %}
+            {% if pro.formatted_fee %}
+            <div><dt><span class="material-icons" aria-hidden="true">payments</span>{% trans "Tarif indicatif" %}</dt><dd>{{ pro.formatted_fee }}</dd></div>
+            {% endif %}
+            {% if pro.languages %}
+            <div><dt><span class="material-icons" aria-hidden="true">translate</span>{% trans "Langues" %}</dt><dd>{{ pro.languages }}</dd></div>
+            {% endif %}
+        </dl>
+        {% if pro.bio %}<p class="sn-profile__bio vz-usertext">{{ pro.bio }}</p>{% endif %}
+        {% if user.is_authenticated and not owner %}
+        <div class="vz-btn-row">
+            <button type="button" class="vz-btn vz-btn--secondary vz-btn--sm" onclick="createOrReturnPrivateChat('{{ pro.user_id }}')">
+                <span class="material-icons" aria-hidden="true">chat_bubble_outline</span>{% trans "Envoyer un message" %}
+            </button>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="vz-card vz-card--panel" id="rendez-vous">
+        <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">event_available</span>{% trans "Prendre rendez-vous" %}</h2>
+
+        {% if not pro.is_public %}
+        <p class="sn-muted">{% trans "La prise de rendez-vous en ligne s'ouvrira à la publication de la fiche." %}</p>
+        {% elif not days %}
+        <div class="vz-empty">
+            <span class="material-icons" aria-hidden="true">event_busy</span>
+            <div class="vz-empty-title">{% trans "Aucun créneau disponible" %}</div>
+            <p class="vz-empty-text">{% if has_hours %}{% trans "Tous les créneaux des prochaines semaines sont pris. Revenez plus tard ou contactez le cabinet." %}{% else %}{% trans "Ce professionnel n'a pas encore ouvert son agenda en ligne." %}{% endif %}</p>
+        </div>
+        {% else %}
+        <form method="post" action="{% url 'sante:book' pro.pk %}" id="sn-book">
+            {% csrf_token %}
+            <p class="sn-tz"><span class="material-icons" aria-hidden="true">schedule</span>{% blocktrans with tz=pro.timezone %}Heures du cabinet ({{ tz }}){% endblocktrans %}</p>
+            <div class="sn-days">
+                {% for day, starts in days %}
+                <fieldset class="sn-day">
+                    <legend class="sn-day__title">{{ day|date:"l j F"|capfirst }}</legend>
+                    <div class="sn-slots">
+                        {% for start in starts %}
+                        <label class="sn-slot">
+                            <input type="radio" name="slot" value="{{ start.isoformat }}" required{% if not bookable %} disabled{% endif %}>
+                            <span>{{ start|time:"H:i" }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% endfor %}
+            </div>
+            <div class="vz-btn-row sn-days__nav">
+                {% if from_day %}<a class="vz-btn vz-btn--sm vz-btn--ghost" href="{{ pro.get_absolute_url }}#rendez-vous"><span class="material-icons" aria-hidden="true">first_page</span>{% trans "Premières dates" %}</a>{% endif %}
+                {% if more %}<a class="vz-btn vz-btn--sm vz-btn--secondary" href="?du={{ more|date:'Y-m-d' }}#rendez-vous">{% trans "Dates suivantes" %}<span class="material-icons" aria-hidden="true">chevron_right</span></a>{% endif %}
+            </div>
+
+            {% if owner %}
+            <p class="sn-muted">{% trans "Vous ne pouvez pas prendre rendez-vous avec vous-même : ceci est l'aperçu de vos créneaux." %}</p>
+            {% elif not user.is_authenticated %}
+            <div class="sn-book__login">
+                <p class="sn-muted">{% trans "Connectez-vous pour réserver un créneau." %}</p>
+                <a class="vz-btn vz-btn--primary" href="{% url 'login' %}?next={{ pro.get_absolute_url }}">{% trans "Se connecter" %}</a>
+            </div>
+            {% elif not bookable %}
+            <p class="sn-muted">{% trans "Ce professionnel n'accepte pas de nouveaux patients pour le moment." %}</p>
+            {% else %}
+            <div class="sn-book__fields">
+                {% if pro.modes|length > 1 %}
+                <div class="vz-field">
+                    <span class="vz-label" id="sn-mode-label">{% trans "Type de consultation" %}</span>
+                    <div class="vz-segmented" role="radiogroup" aria-labelledby="sn-mode-label">
+                        {% for code, label, icon in pro.modes %}
+                        <label class="sn-seg"><input type="radio" name="mode" value="{{ code }}"{% if code == default_mode %} checked{% endif %}><span class="vz-seg"><span class="material-icons" aria-hidden="true">{{ icon }}</span>{{ label }}</span></label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <input type="hidden" name="mode" value="{{ default_mode }}">
+                {% endif %}
+
+                {% if dossier %}
+                <p class="sn-muted"><span class="material-icons" aria-hidden="true">person</span>{% blocktrans with name=dossier.full_name %}Rendez-vous pour {{ name }}{% endblocktrans %}</p>
+                {% else %}
+                <div class="sn-row2">
+                    <div class="vz-field">
+                        <label for="sn-first">{% trans "Prénom" %}<span class="vz-req" aria-hidden="true">*</span></label>
+                        <input type="text" id="sn-first" name="first_name" maxlength="80" autocomplete="given-name" required>
+                    </div>
+                    <div class="vz-field">
+                        <label for="sn-last">{% trans "Nom" %}</label>
+                        <input type="text" id="sn-last" name="last_name" maxlength="80" autocomplete="family-name">
+                    </div>
+                </div>
+                <div class="sn-row2">
+                    <div class="vz-field">
+                        <label for="sn-birth">{% trans "Date de naissance" %}</label>
+                        <input type="date" id="sn-birth" name="birth_date" autocomplete="bday">
+                    </div>
+                    <div class="vz-field">
+                        <label for="sn-phone">{% trans "Téléphone" %}</label>
+                        <input type="tel" id="sn-phone" name="phone" maxlength="30" autocomplete="tel" value="{{ user.phone_number }}">
+                    </div>
+                </div>
+                {% endif %}
+                <div class="vz-field">
+                    <label for="sn-reason">{% trans "Motif de la consultation" %}</label>
+                    <textarea id="sn-reason" name="reason" rows="3" maxlength="1000" placeholder="{% trans 'Facultatif. Seul ce professionnel le lira.' %}"></textarea>
+                </div>
+                <p class="sn-privacy"><span class="material-icons" aria-hidden="true">lock</span>{% trans "Ces informations ne sont transmises qu'à ce professionnel. Le motif est chiffré." %}</p>
+                {% if needs_terms %}{% include 'sante/_accept.html' %}{% endif %}
+                <div class="vz-actions">
+                    <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg">
+                        <span class="material-icons" aria-hidden="true">event_available</span>
+                        {% if pro.auto_confirm %}{% trans "Confirmer le rendez-vous" %}{% else %}{% trans "Demander ce rendez-vous" %}{% endif %}
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </form>
+        {% endif %}
+    </section>
+</div>
+{% if user.is_authenticated and not owner %}{% include 'chat/snippets/create_or_return_private_chat.html' %}{% endif %}
+{% endblock %}

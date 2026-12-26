@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% if is_new %}{% trans "Nouveau patient" %}{% else %}{% trans "Modifier le dossier" %}{% endif %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% if is_new %}{% url 'sante:patients' %}{% else %}{{ patient.get_absolute_url }}{% endif %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% if is_new %}{% trans "Patients" %}{% else %}{% trans "Dossier" %}{% endif %}</a>
+        <div class="vz-page-head__main"><h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">folder_shared</span>{% if is_new %}{% trans "Nouveau patient" %}{% else %}{% trans "Modifier le dossier" %}{% endif %}</h1></div>
+    </div>
+    {% if error %}<div class="sn-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ error }}</div>{% endif %}
+
+    <form method="post" autocomplete="off">
+        {% csrf_token %}
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">person</span>{% trans "Identité" %}</h2>
+            <div class="sn-row2">
+                <div class="vz-field"><label for="pf-first">{% trans "Prénom" %}<span class="vz-req" aria-hidden="true">*</span></label><input type="text" id="pf-first" name="first_name" maxlength="80" value="{{ patient.first_name|default:'' }}" required></div>
+                <div class="vz-field"><label for="pf-last">{% trans "Nom" %}</label><input type="text" id="pf-last" name="last_name" maxlength="80" value="{{ patient.last_name|default:'' }}"></div>
+            </div>
+            <div class="sn-row3">
+                <div class="vz-field"><label for="pf-birth">{% trans "Date de naissance" %}</label><input type="date" id="pf-birth" name="birth_date" value="{{ patient.birth_date|date:'Y-m-d' }}"></div>
+                <div class="vz-field"><label for="pf-sex">{% trans "Sexe" %}</label>
+                    <select id="pf-sex" name="sex">{% for code, label in sexes %}<option value="{{ code }}"{% if patient.sex == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="vz-field"><label for="pf-blood">{% trans "Groupe sanguin" %}</label>
+                    <select id="pf-blood" name="blood_group">{% for code, label in blood_groups %}<option value="{{ code }}"{% if patient.blood_group == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            </div>
+        </section>
+
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">call</span>{% trans "Coordonnées" %}</h2>
+            <div class="sn-row2">
+                <div class="vz-field"><label for="pf-phone">{% trans "Téléphone" %}</label><input type="tel" id="pf-phone" name="phone" maxlength="30" value="{{ patient.phone|default:'' }}"></div>
+                <div class="vz-field"><label for="pf-email">{% trans "E-mail" %}</label><input type="email" id="pf-email" name="email" maxlength="120" value="{{ patient.email|default:'' }}"></div>
+            </div>
+            <div class="vz-field"><label for="pf-address">{% trans "Adresse" %}</label><input type="text" id="pf-address" name="address" maxlength="250" value="{{ patient.address|default:'' }}"></div>
+            <div class="vz-field"><label for="pf-emergency">{% trans "Personne à prévenir" %}</label><input type="text" id="pf-emergency" name="emergency_contact" maxlength="160" value="{{ patient.emergency_contact|default:'' }}" placeholder="{% trans 'Nom, lien, téléphone' %}"></div>
+        </section>
+
+        <section class="vz-card vz-card--panel sn-block">
+            <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">lock</span>{% trans "Informations médicales" %}</h2>
+            <p class="sn-muted">{% trans "Ces champs sont chiffrés : vous seul les lisez." %}</p>
+            <div class="vz-field"><label for="pf-allergies">{% trans "Allergies" %}</label><textarea id="pf-allergies" name="allergies" rows="2" maxlength="4000">{{ patient.allergies|default:'' }}</textarea></div>
+            <div class="vz-field"><label for="pf-history">{% trans "Antécédents" %}</label><textarea id="pf-history" name="history" rows="4" maxlength="8000">{{ patient.history|default:'' }}</textarea></div>
+            <div class="vz-field"><label for="pf-treatments">{% trans "Traitements en cours" %}</label><textarea id="pf-treatments" name="treatments" rows="3" maxlength="4000">{{ patient.treatments|default:'' }}</textarea></div>
+            <div class="vz-field"><label for="pf-notes">{% trans "Notes" %}</label><textarea id="pf-notes" name="notes" rows="3" maxlength="8000">{{ patient.notes|default:'' }}</textarea></div>
+        </section>
+
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--muted" href="{% if is_new %}{% url 'sante:patients' %}{% else %}{{ patient.get_absolute_url }}{% endif %}">{% trans "Annuler" %}</a>
+            <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">save</span>{% trans "Enregistrer" %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

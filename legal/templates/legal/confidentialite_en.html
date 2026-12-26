@@ -8,7 +8,13 @@
     <a href="{% url 'landing' %}" class="legal-logo">
         <img src="{% static 'logo/vazimba_v2_full.png' %}" alt="Vazimba">
     </a>
+    <div class="legal-tools">
     <a href="javascript:history.back()" class="legal-back"><span class="material-icons">arrow_back</span> Back</a>
+    <a href="{% url 'legal:pdf' 'confidentialite' %}" class="legal-pdf" target="_blank" rel="noopener">
+        <span class="material-icons">picture_as_pdf</span>
+        Download as PDF
+    </a>
+    </div>
 
     <div class="legal-hero">
         <h1>Privacy Policy</h1>

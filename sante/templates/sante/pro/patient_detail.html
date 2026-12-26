@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ patient.full_name }} — {% trans "Dossier" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap sn-wrap--wide sn-record">
+    <div class="vz-page-head sn-noprint">
+        <a class="vz-back" href="{% url 'sante:patients' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Patients" %}</a>
+    </div>
+
+    <section class="vz-card vz-card--panel sn-block sn-idcard">
+        <span class="sn-avatar sn-avatar--xl" aria-hidden="true">{{ patient.initial }}</span>
+        <div class="sn-idcard__main">
+            <h1 class="sn-profile__name">{{ patient.full_name }}</h1>
+            <p class="sn-muted">
+                {% if patient.birth_date %}{{ patient.birth_date|date:"j F Y" }} ({% blocktrans count n=patient.age %}{{ n }} an{% plural %}{{ n }} ans{% endblocktrans %}){% endif %}
+                {% if patient.sex %} · {{ patient.get_sex_display }}{% endif %}
+                {% if patient.blood_group %} · {% trans "Groupe" %} {{ patient.blood_group }}{% endif %}
+            </p>
+            <div class="sn-chips">
+                {% if patient.is_archived %}<span class="vz-chip vz-chip--sm vz-chip--warning vz-chip--static"><span class="material-icons" aria-hidden="true">archive</span>{% trans "Archivé" %}</span>{% endif %}
+                {% if patient.account_id %}<span class="vz-chip vz-chip--sm vz-chip--static"><span class="material-icons" aria-hidden="true">link</span>{% trans "Compte Vazimba" %} : {{ patient.account.username }}</span>{% endif %}
+                {% if patient.allergies %}<span class="vz-chip vz-chip--sm vz-chip--danger vz-chip--static vz-chip--wrap"><span class="material-icons" aria-hidden="true">warning</span>{% trans "Allergies" %} : {{ patient.allergies|truncatechars:80 }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="vz-btn-row sn-noprint">
+            <a class="vz-btn vz-btn--sm vz-btn--primary" href="{% url 'sante:consultation_new' patient.pk %}"><span class="material-icons" aria-hidden="true">note_add</span>{% trans "Consultation" %}</a>
+            <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'sante:rdv_new' %}?patient={{ patient.pk }}"><span class="material-icons" aria-hidden="true">event</span>{% trans "Nouveau rendez-vous" %}</a>
+            <a class="vz-btn vz-btn--sm vz-btn--ghost" href="{% url 'sante:patient_edit' patient.pk %}"><span class="material-icons" aria-hidden="true">edit</span>{% trans "Modifier" %}</a>
+            <a class="vz-btn vz-btn--sm vz-btn--ghost" href="?imprimer=1"><span class="material-icons" aria-hidden="true">print</span>{% trans "Imprimer" %}</a>
+        </div>
+    </section>
+
+    <div class="sn-cols">
+        <div class="sn-cols__side">
+            <section class="vz-card vz-card--panel sn-block">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">call</span>{% trans "Coordonnées" %}</h2>
+                <dl class="sn-facts sn-facts--stack">
+                    <div><dt>{% trans "Téléphone" %}</dt><dd>{% if patient.phone %}<a href="tel:{{ patient.phone }}">{{ patient.phone }}</a>{% else %}—{% endif %}</dd></div>
+                    <div><dt>{% trans "E-mail" %}</dt><dd>{{ patient.email|default:"—" }}</dd></div>
+                    <div><dt>{% trans "Adresse" %}</dt><dd>{{ patient.address|default:"—" }}</dd></div>
+                    <div><dt>{% trans "Personne à prévenir" %}</dt><dd>{{ patient.emergency_contact|default:"—" }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="vz-card vz-card--panel sn-block">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">assignment</span>{% trans "Informations médicales" %}</h2>
+                <dl class="sn-facts sn-facts--stack">
+                    <div><dt>{% trans "Allergies" %}</dt><dd class="vz-usertext">{{ patient.allergies|default:"—" }}</dd></div>
+                    <div><dt>{% trans "Antécédents" %}</dt><dd class="vz-usertext">{{ patient.history|default:"—" }}</dd></div>
+                    <div><dt>{% trans "Traitements en cours" %}</dt><dd class="vz-usertext">{{ patient.treatments|default:"—" }}</dd></div>
+                    <div><dt>{% trans "Notes" %}</dt><dd class="vz-usertext">{{ patient.notes|default:"—" }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="vz-card vz-card--panel sn-block sn-noprint" id="rendez-vous">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">event</span>{% trans "Rendez-vous du patient" %}</h2>
+                {% for a in upcoming %}{% include 'sante/pro/_rdv.html' with a=a next=request.path show_date=True %}{% endfor %}
+                {% for a in past %}
+                <div class="sn-row">
+                    <span class="material-icons" aria-hidden="true">history</span>
+                    <span class="sn-row__main"><span class="sn-row__title">{{ a.start|date:"j M Y" }} · {{ a.start|time:"H:i" }}</span><span class="sn-row__sub">{{ a.get_mode_display }}</span></span>
+                    <span class="sn-status sn-status--{{ a.status }}">{{ a.get_status_display }}</span>
+                </div>
+                {% endfor %}
+                {% if not upcoming and not past %}<p class="sn-muted">{% trans "Aucun rendez-vous." %}</p>{% endif %}
+            </section>
+        </div>
+
+        <div class="sn-cols__main">
+            <section class="vz-card vz-card--panel sn-block" id="consultations">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">note_add</span>{% trans "Consultations" %} <span class="sn-count">{{ consultations|length }}</span>
+                    <a class="vz-btn vz-btn--sm vz-btn--primary sn-h2__action sn-noprint" href="{% url 'sante:consultation_new' patient.pk %}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Ajouter" %}</a></h2>
+                {% for c in consultations %}
+                <article class="sn-consult">
+                    <header class="sn-consult__head">
+                        <h3 class="sn-consult__date">{{ c.date|date:"j F Y" }}</h3>
+                        <span class="vz-btn-row sn-noprint">
+                            <a class="vz-icon-btn vz-icon-btn--sm" href="{% url 'sante:consultation_edit' patient.pk c.pk %}" aria-label="{% trans 'Modifier' %}"><span class="material-icons" aria-hidden="true">edit</span></a>
+                            <form method="post" action="{% url 'sante:consultation_delete' patient.pk c.pk %}" data-vz-confirm="{% trans 'Supprimer cette consultation ?' %}" data-vz-danger>{% csrf_token %}
+                                <button type="submit" class="vz-icon-btn vz-icon-btn--sm vz-icon-btn--danger" aria-label="{% trans 'Supprimer' %}"><span class="material-icons" aria-hidden="true">delete_outline</span></button></form>
+                        </span>
+                    </header>
+                    {% if c.has_vitals %}
+                    <p class="sn-vitals">
+                        {% if c.weight_kg %}<span>{{ c.weight_kg }} kg</span>{% endif %}
+                        {% if c.height_cm %}<span>{{ c.height_cm }} cm</span>{% endif %}
+                        {% if c.bmi %}<span>IMC {{ c.bmi }}</span>{% endif %}
+                        {% if c.temperature %}<span>{{ c.temperature }} °C</span>{% endif %}
+                        {% if c.bp_systolic %}<span>TA {{ c.bp_systolic }}/{{ c.bp_diastolic|default:"?" }}</span>{% endif %}
+                        {% if c.heart_rate %}<span>{{ c.heart_rate }} bpm</span>{% endif %}
+                    </p>
+                    {% endif %}
+                    <dl class="sn-facts sn-facts--stack">
+                        {% if c.reason %}<div><dt>{% trans "Motif" %}</dt><dd class="vz-usertext">{{ c.reason }}</dd></div>{% endif %}
+                        {% if c.observations %}<div><dt>{% trans "Observations" %}</dt><dd class="vz-usertext">{{ c.observations }}</dd></div>{% endif %}
+                        {% if c.diagnosis %}<div><dt>{% trans "Diagnostic" %}</dt><dd class="vz-usertext">{{ c.diagnosis }}</dd></div>{% endif %}
+                        {% if c.prescription %}<div><dt>{% trans "Prescription et conduite à tenir" %}</dt><dd class="vz-usertext">{{ c.prescription }}</dd></div>{% endif %}
+                    </dl>
+                    {% if c.prescription %}
+                    <div class="sn-rx sn-noprint">
+                        <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'sante:ordonnance' c.pk %}" target="_blank" rel="noopener"><span class="material-icons" aria-hidden="true">picture_as_pdf</span>{% trans "Ordonnance PDF" %}</a>
+                        {% if patient.account_id %}
+                        <form method="post" action="{% url 'sante:ordonnance_share' patient.pk c.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="vz-btn vz-btn--sm vz-btn--ghost"><span class="material-icons" aria-hidden="true">{% if c.prescription_shared %}visibility_off{% else %}share{% endif %}</span>{% if c.prescription_shared %}{% trans "Ne plus partager" %}{% else %}{% trans "Partager avec le patient" %}{% endif %}</button>
+                        </form>
+                        {% if c.prescription_shared %}<span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><span class="material-icons" aria-hidden="true">check</span>{% trans "Visible du patient" %}</span>{% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </article>
+                {% empty %}
+                <p class="sn-muted">{% trans "Aucune consultation enregistrée." %}</p>
+                {% endfor %}
+            </section>
+
+            <section class="vz-card vz-card--panel sn-block sn-noprint" id="documents">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">description</span>{% trans "Documents" %} <span class="sn-count">{{ documents|length }}</span></h2>
+                {% for d in documents %}
+                <div class="sn-row">
+                    <span class="material-icons" aria-hidden="true">{% if d.is_pdf %}picture_as_pdf{% else %}image{% endif %}</span>
+                    <span class="sn-row__main">
+                        <a class="sn-row__title" href="{% url 'sante:document' d.pk %}" target="_blank" rel="noopener">{{ d.title }}</a>
+                        <span class="sn-row__sub">{{ d.get_kind_display }} · {{ d.created_at|date:"j M Y" }}{% if d.shared %} · <span class="sn-linked"><span class="material-icons" aria-hidden="true">visibility</span>{% trans "visible par le patient" %}</span>{% endif %}</span>
+                    </span>
+                    {% if patient.account_id %}
+                    <form method="post" action="{% url 'sante:document_action' patient.pk d.pk %}">{% csrf_token %}<input type="hidden" name="action" value="share">
+                        <button type="submit" class="vz-btn vz-btn--sm {% if d.shared %}vz-btn--muted{% else %}vz-btn--secondary{% endif %}">{% if d.shared %}{% trans "Ne plus partager" %}{% else %}{% trans "Partager" %}{% endif %}</button></form>
+                    {% endif %}
+                    <form method="post" action="{% url 'sante:document_action' patient.pk d.pk %}" data-vz-confirm="{% trans 'Supprimer ce document ?' %}" data-vz-danger>{% csrf_token %}<input type="hidden" name="action" value="delete">
+                        <button type="submit" class="vz-icon-btn vz-icon-btn--sm vz-icon-btn--danger" aria-label="{% trans 'Supprimer' %}"><span class="material-icons" aria-hidden="true">delete_outline</span></button></form>
+                </div>
+                {% empty %}
+                <p class="sn-muted">{% trans "Aucun document." %}</p>
+                {% endfor %}
+                <form method="post" action="{% url 'sante:document_add' patient.pk %}" enctype="multipart/form-data" class="sn-inline-form">
+                    {% csrf_token %}
+                    <div class="sn-row3">
+                        <div class="vz-field"><label for="d-file">{% trans "Fichier (PDF ou image, 10 Mo)" %}</label><input type="file" id="d-file" name="file" class="sn-file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf,.heic,.heif" required></div>
+                        <div class="vz-field"><label for="d-kind">{% trans "Type" %}</label><select id="d-kind" name="kind">{% for code, label in doc_kinds %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></div>
+                        <div class="vz-field"><label for="d-title">{% trans "Titre" %}</label><input type="text" id="d-title" name="title" maxlength="120"></div>
+                    </div>
+                    {% if patient.account_id %}
+                    <label class="sn-check"><input type="checkbox" name="shared"><span>{% trans "Partager avec le patient (il le verra dans « Mes rendez-vous santé »)" %}</span></label>
+                    {% endif %}
+                    <button type="submit" class="vz-btn vz-btn--secondary"><span class="material-icons" aria-hidden="true">upload_file</span>{% trans "Ajouter le document" %}</button>
+                </form>
+            </section>
+
+            <section class="vz-card vz-card--panel sn-block sn-noprint">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">policy</span>{% trans "Journal d'accès" %}</h2>
+                <ul class="sn-log">
+                    {% for l in logs %}<li><span>{{ l.at|date:"j M Y H:i" }}</span><span>{{ l.get_action_display }}</span><span>{{ l.actor.username|default:"—" }}</span></li>{% endfor %}
+                </ul>
+            </section>
+
+            <section class="vz-card vz-card--panel sn-block sn-noprint sn-danger-zone">
+                <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">archive</span>{% trans "Archiver ou supprimer" %}</h2>
+                <form method="post" action="{% url 'sante:patient_archive' patient.pk %}">{% csrf_token %}
+                    <button type="submit" class="vz-btn vz-btn--sm vz-btn--secondary"><span class="material-icons" aria-hidden="true">{% if patient.is_archived %}unarchive{% else %}archive{% endif %}</span>{% if patient.is_archived %}{% trans "Rétablir le dossier" %}{% else %}{% trans "Archiver le dossier" %}{% endif %}</button>
+                </form>
+                <details class="sn-delete">
+                    <summary>{% trans "Supprimer définitivement ce dossier" %}</summary>
+                    <p class="sn-muted">{% trans "Le dossier, ses consultations, ses documents et ses rendez-vous seront effacés. Vérifiez d'abord la durée de conservation que la loi vous impose." %}</p>
+                    <form method="post" action="{% url 'sante:patient_delete' patient.pk %}" class="sn-delete__form">{% csrf_token %}
+                        <label class="vz-sr-only" for="del-confirm">{% trans "Recopiez le mot SUPPRIMER pour confirmer." %}</label>
+                        <input type="text" id="del-confirm" name="confirm" class="vz-input" placeholder="SUPPRIMER" autocomplete="off" required>
+                        <button type="submit" class="vz-btn vz-btn--danger">{% trans "Supprimer" %}</button>
+                    </form>
+                </details>
+            </section>
+        </div>
+    </div>
+    <p class="sn-printfoot">{{ pro.display_name }} — {{ pro.speciality_label }} · {% now "j F Y" %}</p>
+</div>
+{% if printing %}<script>window.addEventListener('load', function () { window.print(); });</script>{% endif %}
+{% endblock %}

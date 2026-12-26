@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Horaires" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap sn-wrap--wide">
+    {% include 'sante/pro/_nav.html' %}
+    {% if error %}<div class="sn-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ error }}</div>{% endif %}
+
+    <form method="post" class="vz-card vz-card--panel sn-block">
+        {% csrf_token %}
+        <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">schedule</span>{% trans "Horaires de consultation" %}</h2>
+        <p class="sn-muted">{% blocktrans with tz=pro.timezone %}Deux plages par jour au plus (matin, après-midi). Laissez vide un jour fermé. Heures du cabinet ({{ tz }}).{% endblocktrans %}</p>
+        <div class="sn-hours">
+            {% for row in rows %}
+            <div class="sn-hours__row" role="group" aria-label="{{ row.label }}">
+                <span class="sn-hours__day">{{ row.label }}</span>
+                <span class="sn-hours__range">
+                    <input type="time" name="d{{ row.weekday }}_a_start" value="{{ row.a.start|time:'H:i' }}" aria-label="{% trans 'Début de la première plage' %}">
+                    <span aria-hidden="true">–</span>
+                    <input type="time" name="d{{ row.weekday }}_a_end" value="{{ row.a.end|time:'H:i' }}" aria-label="{% trans 'Fin de la première plage' %}">
+                </span>
+                <span class="sn-hours__range">
+                    <input type="time" name="d{{ row.weekday }}_b_start" value="{{ row.b.start|time:'H:i' }}" aria-label="{% trans 'Début de la seconde plage' %}">
+                    <span aria-hidden="true">–</span>
+                    <input type="time" name="d{{ row.weekday }}_b_end" value="{{ row.b.end|time:'H:i' }}" aria-label="{% trans 'Fin de la seconde plage' %}">
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="sn-h2 sn-h2--spaced"><span class="material-icons" aria-hidden="true">tune</span>{% trans "Réservation en ligne" %}</h2>
+        <div class="sn-row2">
+            <div class="vz-field">
+                <label for="h-slot">{% trans "Durée d'un rendez-vous" %}</label>
+                <select id="h-slot" name="slot_minutes">
+                    {% for value, label in slot_choices %}<option value="{{ value }}"{% if value == pro.slot_minutes %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="vz-field">
+                <label for="h-horizon">{% trans "Réservation ouverte sur (jours)" %}</label>
+                <input type="number" id="h-horizon" name="horizon_days" min="1" max="120" inputmode="numeric" value="{{ pro.horizon_days }}">
+            </div>
+        </div>
+        <label class="sn-check"><input type="checkbox" name="auto_confirm"{% if pro.auto_confirm %} checked{% endif %}>
+            <span><strong>{% trans "Confirmer automatiquement" %}</strong><br><span class="sn-muted">{% trans "Sinon chaque demande attend votre accord." %}</span></span></label>
+        <label class="sn-check"><input type="checkbox" name="accepts_new"{% if pro.accepts_new %} checked{% endif %}>
+            <span><strong>{% trans "Accepter de nouveaux patients" %}</strong><br><span class="sn-muted">{% trans "Décoché : seuls vos patients déjà suivis peuvent réserver en ligne." %}</span></span></label>
+        <div class="vz-actions">
+            <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">save</span>{% trans "Enregistrer" %}</button>
+        </div>
+    </form>
+
+    <section class="vz-card vz-card--panel sn-block">
+        <h2 class="sn-h2"><span class="material-icons" aria-hidden="true">beach_access</span>{% trans "Congés et absences" %}</h2>
+        {% for o in time_off %}
+        <div class="sn-row">
+            <span class="material-icons" aria-hidden="true">event_busy</span>
+            <span class="sn-row__main">
+                <span class="sn-row__title">{% if o.first_day == o.last_day %}{{ o.first_day|date:"l j F Y"|capfirst }}{% else %}{% blocktrans with a=o.first_day|date:"j M Y" b=o.last_day|date:"j M Y" %}Du {{ a }} au {{ b }}{% endblocktrans %}{% endif %}</span>
+                {% if o.label %}<span class="sn-row__sub">{{ o.label }}</span>{% endif %}
+            </span>
+            <form method="post" action="{% url 'sante:conge_delete' o.pk %}" data-vz-confirm="{% trans 'Supprimer ce congé ?' %}">{% csrf_token %}
+                <button type="submit" class="vz-icon-btn vz-icon-btn--danger" aria-label="{% trans 'Supprimer' %}"><span class="material-icons" aria-hidden="true">delete_outline</span></button></form>
+        </div>
+        {% empty %}
+        <p class="sn-muted">{% trans "Aucun congé prévu." %}</p>
+        {% endfor %}
+        <form method="post" action="{% url 'sante:conge_add' %}" class="sn-inline-form">
+            {% csrf_token %}
+            <div class="sn-row3">
+                <div class="vz-field"><label for="c-first">{% trans "Premier jour" %}</label><input type="date" id="c-first" name="first_day" required></div>
+                <div class="vz-field"><label for="c-last">{% trans "Dernier jour" %}</label><input type="date" id="c-last" name="last_day"></div>
+                <div class="vz-field"><label for="c-label">{% trans "Libellé (facultatif)" %}</label><input type="text" id="c-label" name="label" maxlength="80"></div>
+            </div>
+            <button type="submit" class="vz-btn vz-btn--secondary"><span class="material-icons" aria-hidden="true">add</span>{% trans "Ajouter un congé" %}</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -54,6 +54,9 @@ django-extensions==4.1
 cryptography==46.0.7
 pyOpenSSL==25.3.0    # 25.1.0 exige cryptography<46 → conflit avec le pin ci-dessus
 
+# ── PDF (textes légaux, ordonnances de la section Santé) ─────────────────────
+fpdf2==2.8.3    # Python pur : aucune bibliothèque système à installer (polices dans legal/fonts/)
+
 # ── Web Push Notifications (VAPID) ───────────────────────────────────────────
 pywebpush==2.0.3
 httpx[http2]>=0.27    # Notifications de l'application iPhone : l'API d'Apple (APNs) exige HTTP/2

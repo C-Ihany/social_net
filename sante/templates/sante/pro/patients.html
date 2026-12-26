@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Patients" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="sn-wrap sn-wrap--wide">
+    {% include 'sante/pro/_nav.html' %}
+
+    <div class="sn-toolbar">
+        <form method="get" class="sn-toolbar__search" role="search">
+            {% if archived %}<input type="hidden" name="archives" value="1">{% endif %}
+            <label class="vz-sr-only" for="p-q">{% trans "Chercher un patient" %}</label>
+            <input type="search" id="p-q" name="q" class="vz-input" value="{{ q }}" maxlength="80" placeholder="{% trans 'Nom, prénom ou téléphone' %}">
+            <button type="submit" class="vz-btn vz-btn--secondary" aria-label="{% trans 'Rechercher' %}"><span class="material-icons" aria-hidden="true">search</span></button>
+        </form>
+        <a class="vz-btn vz-btn--primary" href="{% url 'sante:patient_new' %}"><span class="material-icons" aria-hidden="true">person_add</span>{% trans "Nouveau patient" %}</a>
+    </div>
+    <div class="vz-chip-row">
+        <a class="vz-chip{% if not archived %} active{% endif %}" href="{% url 'sante:patients' %}">{% trans "Suivis" %} · {{ total }}</a>
+        {% if archived_count or archived %}<a class="vz-chip{% if archived %} active{% endif %}" href="?archives=1">{% trans "Archivés" %} · {{ archived_count }}</a>{% endif %}
+    </div>
+
+    {% if page_obj.object_list %}
+    <div class="vz-card vz-card--panel sn-rows sn-block">
+        {% for p in page_obj %}
+        <a class="sn-row" href="{{ p.get_absolute_url }}">
+            <span class="sn-avatar" aria-hidden="true">{{ p.initial }}</span>
+            <span class="sn-row__main">
+                <span class="sn-row__title">{{ p.last_name|upper }} {{ p.first_name }}</span>
+                <span class="sn-row__sub">{% if p.age is not None %}{% blocktrans count n=p.age %}{{ n }} an{% plural %}{{ n }} ans{% endblocktrans %}{% endif %}{% if p.age is not None and p.phone %} · {% endif %}{{ p.phone }}{% if p.account_id %} · <span class="sn-linked"><span class="material-icons" aria-hidden="true">link</span>{% trans "compte Vazimba" %}</span>{% endif %}</span>
+            </span>
+            <span class="material-icons sn-row__go" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% include 'tourisme/_pager.html' with page_obj=page_obj filters_qs=filters_qs %}
+    {% else %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">folder_shared</span>
+        {% if q %}
+        <div class="vz-empty-title">{% trans "Aucun patient trouvé" %}</div>
+        <a class="vz-btn vz-btn--secondary" href="{% url 'sante:patients' %}">{% trans "Tout afficher" %}</a>
+        {% elif archived %}
+        <div class="vz-empty-title">{% trans "Aucun dossier archivé" %}</div>
+        {% else %}
+        <div class="vz-empty-title">{% trans "Aucun dossier pour l'instant" %}</div>
+        <p class="vz-empty-text">{% trans "Un dossier se crée tout seul quand un patient réserve en ligne. Vous pouvez aussi en créer un à la main." %}</p>
+        <a class="vz-btn vz-btn--primary" href="{% url 'sante:patient_new' %}">{% trans "Nouveau patient" %}</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    <p class="sn-privacy"><span class="material-icons" aria-hidden="true">lock</span>{% trans "Vos dossiers ne sont visibles que par vous. Les informations médicales sont chiffrées et chaque accès est journalisé." %}</p>
+</div>
+{% endblock %}

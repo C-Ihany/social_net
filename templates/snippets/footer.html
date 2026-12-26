@@ -34,6 +34,7 @@
             <a href="{% url 'bazar:index' %}">{% trans "Bazar" %}</a>
             <a href="{% url 'resto:index' %}">{% trans "Resto" %}</a>
             <a href="{% url 'tourisme:home' %}">{% trans "Tourisme" %}</a>
+            <a href="{% url 'sante:home' %}">{% trans "Santé" %}</a>
         </nav>
 
         <!-- Découvrir -->
@@ -44,6 +45,7 @@
             <a href="{% url 'group:list' %}">{% trans "Groupes" %}</a>
             <a href="{% url 'bazar:create' %}">{% trans "Vendre au Bazar" %}</a>
             <a href="{% url 'resto:vendor_dashboard' %}">{% trans "Ouvrir un Resto" %}</a>
+            <a href="{% url 'sante:pro_register' %}">{% trans "Espace professionnels de santé" %}</a>
 {% if not vz_native %}            <a href="https://apps.apple.com/app/vazimba/id6846164913" target="_blank" rel="noopener">
                 <span class="material-icons" aria-hidden="true">phone_iphone</span>{% trans "Appli iPhone" %}
             </a>

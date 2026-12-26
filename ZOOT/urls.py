@@ -60,6 +60,7 @@ urlpatterns = [
     path('bazar/',    include('bazar.urls', namespace='bazar')),
     path('tourisme/', include('tourisme.urls', namespace='tourisme')),
     path('resto/',    include('resto.urls', namespace='resto')),
+    path('sante/',    include('sante.urls', namespace='sante')),
     path('',          include('pwa.urls')),  # /sw.js, /manifest.json, /offline/
 
     path('register/', ratelimit('5/h', key='ip')(register_view), name="register"),

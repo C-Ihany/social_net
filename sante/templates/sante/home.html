@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block page_title %}{% trans "Santé" %} — Vazimba{% endblock %}
+{% block meta_description %}{% trans "Trouvez un professionnel de santé vérifié et prenez rendez-vous en ligne, au cabinet, à domicile ou à distance." %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sn-wrap sn-wrap--wide">
+
+    <section class="sn-hero">
+        <div class="sn-hero__text">
+            <span class="sn-hero__badge"><span class="material-icons" aria-hidden="true">health_and_safety</span>{% trans "Santé" %}</span>
+            <h1 class="sn-hero__title">{% trans "Prenez rendez-vous avec un professionnel de santé" %}</h1>
+            <p class="sn-hero__sub">{% trans "Des professionnels vérifiés, leurs disponibilités en direct, une confirmation immédiate." %}</p>
+        </div>
+        <div class="sn-hero__actions">
+            {% if user.is_authenticated %}
+            <a class="vz-btn vz-btn--secondary vz-btn--pill" href="{% url 'sante:mes_rdv' %}">
+                <span class="material-icons" aria-hidden="true">event</span>{% trans "Mes rendez-vous" %}
+            </a>
+            {% endif %}
+            {% if my_pro %}
+            <a class="vz-btn vz-btn--primary vz-btn--pill" href="{% url 'sante:dashboard' %}">
+                <span class="material-icons" aria-hidden="true">medical_services</span>{% trans "Mon espace pro" %}
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <form class="vz-card vz-card--panel sn-search" method="get" action="{% url 'sante:home' %}" role="search">
+        <div class="vz-field sn-search__q">
+            <label for="sn-q">{% trans "Nom, ville ou mot-clé" %}</label>
+            <input type="search" id="sn-q" name="q" value="{{ q }}" maxlength="80" placeholder="{% trans 'Ex. : pédiatre, Dr Rakoto, Lyon…' %}">
+        </div>
+        <div class="vz-field">
+            <label for="sn-spec">{% trans "Spécialité" %}</label>
+            <select id="sn-spec" name="spec">
+                <option value="">{% trans "Toutes" %}</option>
+                {% for code, label in all_specialities %}<option value="{{ code }}"{% if code == spec %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="vz-field">
+            <label for="sn-pays">{% trans "Pays" %}</label>
+            <select id="sn-pays" name="pays">
+                <option value="">{% trans "Tous les pays" %}</option>
+                {% for code, label in countries %}<option value="{{ code }}"{% if code == country %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="vz-field">
+            <label for="sn-mode">{% trans "Consultation" %}</label>
+            <select id="sn-mode" name="mode">
+                <option value="">{% trans "Toutes" %}</option>
+                <option value="visio"{% if mode == 'visio' %} selected{% endif %}>{% trans "À distance" %}</option>
+                <option value="domicile"{% if mode == 'domicile' %} selected{% endif %}>{% trans "À domicile" %}</option>
+            </select>
+        </div>
+        <button type="submit" class="vz-btn vz-btn--primary sn-search__btn">
+            <span class="material-icons" aria-hidden="true">search</span>{% trans "Rechercher" %}
+        </button>
+    </form>
+
+    {% if specialities %}
+    <div class="vz-chip-row sn-specs" aria-label="{% trans 'Spécialités' %}">
+        <a class="vz-chip{% if not spec %} active{% endif %}" href="{% url 'sante:home' %}">{% trans "Toutes" %}</a>
+        {% for code, label, icon in specialities %}
+        <a class="vz-chip{% if code == spec %} active{% endif %}" href="?spec={{ code }}{% if country %}&amp;pays={{ country }}{% endif %}">
+            <span class="material-icons" aria-hidden="true">{{ icon }}</span>{{ label }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+    <div class="vz-grid vz-grid--wide sn-list">
+        {% for pro in page_obj %}
+        <a class="vz-card vz-card--row" href="{{ pro.get_absolute_url }}">
+            <div class="vz-card__avatar-wrap">
+                {% if pro.photo %}
+                <img class="vz-card__avatar vz-card__avatar--lg" src="{{ pro.photo.url }}" alt="" loading="lazy">
+                {% else %}
+                <span class="vz-card__avatar vz-card__avatar--lg vz-card__avatar--initial" aria-hidden="true">{{ pro.initial }}</span>
+                {% endif %}
+                <span class="vz-card__avatar-dot" title="{% trans 'Vérifié' %}"><i class="material-icons" aria-hidden="true">check</i></span>
+            </div>
+            <div class="vz-card__body">
+                <h2 class="vz-card__title">{{ pro.display_name }}</h2>
+                <p class="vz-card__subtitle">{{ pro.speciality_label }}</p>
+                <div class="vz-card__meta">
+                    {% if pro.place %}
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">place</i><span>{{ pro.place }}</span></span>
+                    {% endif %}
+                    {% for code, label, icon in pro.modes %}
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">{{ icon }}</i><span>{{ label }}</span></span>
+                    {% endfor %}
+                </div>
+            </div>
+            <span class="material-icons vz-card__chevron" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% include 'tourisme/_pager.html' with page_obj=page_obj filters_qs=filters_qs %}
+    {% else %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">person_search</span>
+        {% if has_filters %}
+        <div class="vz-empty-title">{% trans "Aucun professionnel ne correspond" %}</div>
+        <p class="vz-empty-text">{% trans "Élargissez la recherche : retirez un filtre ou changez de pays." %}</p>
+        <a class="vz-btn vz-btn--secondary" href="{% url 'sante:home' %}">{% trans "Tout afficher" %}</a>
+        {% else %}
+        <div class="vz-empty-title">{% trans "L'annuaire s'ouvre" %}</div>
+        <p class="vz-empty-text">{% trans "Les premiers professionnels vérifiés apparaîtront ici." %}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not my_pro %}
+    <section class="vz-card vz-card--panel sn-cta">
+        <span class="material-icons sn-cta__icon" aria-hidden="true">medical_services</span>
+        <div class="sn-cta__main">
+            <h2 class="sn-cta__title">{% trans "Vous êtes professionnel de santé ?" %}</h2>
+            <p class="sn-cta__text">{% trans "Agenda en ligne, rappels automatiques, dossiers patients chiffrés, ordonnances partagées : un espace de travail complet, sans installation." %}</p>
+        </div>
+        {% if user.is_authenticated %}
+        <a class="vz-btn vz-btn--primary vz-btn--pill" href="{% url 'sante:pro_register' %}">{% trans "Créer ma fiche professionnelle" %}</a>
+        {% else %}
+        <a class="vz-btn vz-btn--primary vz-btn--pill" href="{% url 'login' %}?next={% url 'sante:pro_register' %}">{% trans "Se connecter" %}</a>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <p class="sn-legal"><span class="material-icons" aria-hidden="true">info</span>{% trans "En cas d'urgence, appelez les secours de votre pays. Vazimba met en relation et ne donne pas d'avis médical." %}</p>
+    {% include 'sante/_legal_links.html' %}
+</div>
+{% endblock %}

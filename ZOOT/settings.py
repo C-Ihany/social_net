@@ -98,6 +98,7 @@ INSTALLED_APPS = [
     'bazar',
     'tourisme',
     'resto',
+    'sante',         # professionnels de santé : annuaire, rendez-vous, dossiers patients
     'pwa',
     'crispy_forms',
     # FIX : django-crispy-forms 2.x a extrait les template packs en packages séparés.
@@ -310,6 +311,9 @@ R2_PRIVATE_BUCKET_NAME = config('R2_PRIVATE_BUCKET_NAME', default=None)
 # Seau R2 SANS accès public pour les sauvegardes de la base (personal/management/commands/
 # backup_db.py). Sans lui, aucune sauvegarde n'est téléversée : jamais dans le seau public.
 R2_BACKUP_BUCKET_NAME = config('R2_BACKUP_BUCKET_NAME', default=None)
+# Clé(s) Fernet des textes médicaux (sante/crypto.py), séparées par des virgules : la première
+# chiffre, toutes déchiffrent. Sans elle : clé dérivée de SECRET_KEY (ne plus changer SECRET_KEY).
+SANTE_DATA_KEYS = config('SANTE_DATA_KEYS', default='')
 # Support both R2_PUBLIC_URL and CLOUDFLARE_R2_PUBLIC_URL
 _r2_pub_raw = config('R2_PUBLIC_URL', default=None) or config('CLOUDFLARE_R2_PUBLIC_URL', default=None)
 # Strip https:// prefix if present (we add it ourselves)
