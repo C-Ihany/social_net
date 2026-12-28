@@ -54,6 +54,10 @@
             <div class="bq-stock__actions">
                 <form method="post" action="{% url 'boutique:product_toggle' shop.slug p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
                     <button type="submit" class="vz-btn vz-btn--sm {% if p.is_available %}vz-btn--tonal{% else %}vz-btn--muted{% endif %}" aria-pressed="{% if p.is_available %}true{% else %}false{% endif %}">{% if p.is_available %}{% trans "En vente" %}{% else %}{% trans "Retiré" %}{% endif %}</button></form>
+                {% if p.is_available and shop.is_visible %}
+                <form method="post" action="{% url 'boutique:product_announce' shop.slug p.pk %}" data-vz-confirm="{% trans 'Annoncer cet article dans le fil de vos abonnés ?' %}">{% csrf_token %}
+                    <button type="submit" class="vz-icon-btn vz-icon-btn--sm" title="{% trans 'Annoncer dans le fil' %}" aria-label="{% blocktrans with name=p.name %}Annoncer {{ name }} dans le fil{% endblocktrans %}"><span class="material-icons" aria-hidden="true">campaign</span></button></form>
+                {% endif %}
                 <a class="vz-icon-btn vz-icon-btn--sm" href="{% url 'boutique:product_edit' shop.slug p.pk %}" aria-label="{% blocktrans with name=p.name %}Modifier {{ name }}{% endblocktrans %}"><span class="material-icons" aria-hidden="true">edit</span></a>
             </div>
         </li>

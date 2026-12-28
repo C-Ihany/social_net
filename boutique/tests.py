@@ -524,3 +524,99 @@ class MerchantTests(Base):
         Shop.objects.create(owner=self.other, name='À valider', address='x')
         row = next(r for r in _queue() if r['label'] == 'Boutiques à valider')
         self.assertEqual(row['count'], 1)
+
+
+class FollowAndAnnounceTests(Base):
+    """Suivre une boutique ; ses articles annoncés arrivent dans le fil de ses abonnés."""
+
+    def follow(self, user=None):
+        self.login(user or self.buyer)
+        return self.client.post(reverse('boutique:shop_follow', args=[self.shop.slug]))
+
+    def announce(self, product):
+        self.login(self.owner)
+        return self.client.post(reverse('boutique:product_announce', args=[self.shop.slug, product.pk]))
+
+    def feed(self, user):
+        self.login(user)
+        return self.client.get('/feed/?tab=feed', follow=True).content.decode()
+
+    def test_follow_and_unfollow(self):
+        from .models import ShopFollow
+        self.follow()
+        self.assertTrue(ShopFollow.objects.filter(shop=self.shop, user=self.buyer).exists())
+        html = self.client.get(self.shop.get_absolute_url()).content.decode()
+        self.assertIn('aria-pressed="true"', html)
+        self.follow()
+        self.assertFalse(ShopFollow.objects.exists())
+
+    def test_owner_and_anonymous_cannot_follow(self):
+        from .models import ShopFollow
+        self.follow(self.owner)
+        self.client.logout()
+        self.client.post(reverse('boutique:shop_follow', args=[self.shop.slug]))
+        self.assertFalse(ShopFollow.objects.exists())
+
+    def test_announced_product_reaches_followers_only(self):
+        self.follow(self.buyer)
+        self.announce(self.rice)
+        from post.models import Post
+        post = Post.objects.get(shop_product=self.rice)
+        self.assertEqual(post.author, self.owner)
+        html = self.feed(self.buyer)
+        self.assertIn('pc-product', html)
+        self.assertIn(self.rice.get_absolute_url(), html)
+        self.assertNotIn(self.rice.get_absolute_url(), self.feed(self.other))
+
+    def test_one_announcement_per_product_per_day(self):
+        from post.models import Post
+        self.announce(self.rice)
+        self.announce(self.rice)
+        self.announce(self.oil)
+        self.assertEqual(Post.objects.filter(shop_product=self.rice).count(), 1)
+        self.assertEqual(Post.objects.filter(shop_product__shop=self.shop).count(), 2)
+
+    def test_only_the_owner_announces(self):
+        from post.models import Post
+        self.login(self.other)
+        r = self.client.post(reverse('boutique:product_announce', args=[self.shop.slug, self.rice.pk]))
+        self.assertEqual(r.status_code, 404)
+        self.assertFalse(Post.objects.exists())
+
+    def test_nothing_announced_before_approval_or_when_withdrawn(self):
+        from post.models import Post
+        self.rice.is_available = False
+        self.rice.save()
+        self.announce(self.rice)
+        self.shop.is_approved = False
+        self.shop.save()
+        self.announce(self.oil)
+        self.assertFalse(Post.objects.exists())
+
+    def test_new_product_is_announced_when_asked(self):
+        from post.models import Post
+        self.login(self.owner)
+        url = reverse('boutique:product_new', args=[self.shop.slug])
+        self.client.post(url, {'name': 'Café', 'price': 9000, 'is_available': 'on', 'announce': '1'})
+        self.client.post(url, {'name': 'Thé', 'price': 5000, 'is_available': 'on'})
+        self.assertTrue(Post.objects.filter(shop_product__name='Café').exists())
+        self.assertFalse(Post.objects.filter(shop_product__name='Thé').exists())
+
+    def test_text_is_escaped(self):
+        from post.models import Post
+        self.rice.name = '<script>alert(1)</script>Riz'
+        self.rice.save()
+        self.announce(self.rice)
+        self.assertNotIn('<script>', Post.objects.get().body)
+
+    def test_merchant_can_link_a_shop_product_to_a_post(self):
+        from post.products import user_products
+        refs = [p['ref'] for p in user_products(self.owner)]
+        self.assertIn(f'boutique:{self.rice.pk}', refs)
+        self.assertEqual([p for p in user_products(self.other) if p['kind'] == 'boutique'], [])
+
+    def test_deleting_the_product_keeps_the_post(self):
+        from post.models import Post
+        self.announce(self.rice)
+        self.rice.delete()
+        self.assertIsNone(Post.objects.get().shop_product)

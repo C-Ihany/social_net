@@ -1,8 +1,8 @@
 """
 Achat depuis un post, une vidéo ou une story.
 
-Un post peut pointer vers une annonce du Bazar ou un plat Resto appartenant
-à son auteur. Ce module construit la « carte produit » affichée sous le post
+Un post peut pointer vers une annonce du Bazar, un article d'une boutique ou
+un plat Resto appartenant à son auteur. Ce module construit la « carte produit » affichée sous le post
 et sur la vidéo, et liste les produits qu'un utilisateur peut lier.
 """
 
@@ -58,8 +58,30 @@ def menu_item_payload(item):
     }
 
 
+def shop_product_payload(product):
+    shop = product.shop
+    available = product.is_available and product.in_stock and shop.is_visible
+    return {
+        'kind':      'boutique',
+        'ref':       'boutique:%d' % product.pk,
+        'id':        product.pk,
+        'title':     product.name,
+        'price':     product.formatted_price,
+        'image':     _image_url(product.image),
+        'seller':    shop.name,
+        'url':       product.get_absolute_url(),
+        'cta':       _('Commander') if shop.can_order else _('Voir'),
+        'available': available,
+        'badge':     _('Boutique'),
+    }
+
+
 def product_for(post):
     """Carte produit d'un post, ou None. Utilise les FK déjà chargées."""
+    if post.shop_product_id:
+        product = post.shop_product
+        if product is not None:
+            return shop_product_payload(product)
     if post.annonce_id:
         annonce = post.annonce
         if annonce is not None:
@@ -83,9 +105,16 @@ def attach_products(posts):
     items = {}
     if item_ids:
         items = {i.pk: i for i in MenuItem.objects.filter(pk__in=item_ids).select_related('restaurant')}
+    shop_ids = {p.shop_product_id for p in posts if p.shop_product_id}
+    shop_products = {}
+    if shop_ids:
+        from boutique.models import Product
+        shop_products = {x.pk: x for x in Product.objects.filter(pk__in=shop_ids).select_related('shop')}
     for p in posts:
         product = None
-        if p.annonce_id and p.annonce_id in annonces:
+        if p.shop_product_id and p.shop_product_id in shop_products:
+            product = shop_product_payload(shop_products[p.shop_product_id])
+        elif p.annonce_id and p.annonce_id in annonces:
             product = annonce_payload(annonces[p.annonce_id])
         elif p.menu_item_id and p.menu_item_id in items:
             product = menu_item_payload(items[p.menu_item_id])
@@ -102,6 +131,10 @@ def user_products(user):
     for i in (MenuItem.objects.filter(restaurant__owner=user, is_available=True)
               .select_related('restaurant').order_by('restaurant__name', 'order', 'id')[:60]):
         out.append(menu_item_payload(i))
+    from boutique.models import Product
+    for x in (Product.objects.filter(shop__owner=user, shop__is_active=True, is_available=True)
+              .select_related('shop').order_by('shop__name', '-id')[:120]):
+        out.append(shop_product_payload(x))
     return out
 
 
@@ -130,11 +163,17 @@ def apply_product_ref(post, user, ref, clear_if_empty=False):
     if not ref and not clear_if_empty:
         return
     annonce, item = resolve_product_ref(user, ref) if ref else (None, None)
-    if post.annonce_id == getattr(annonce, 'pk', None) and post.menu_item_id == getattr(item, 'pk', None):
+    shop_product = None
+    if ref.startswith('boutique:') and ref[9:].isdigit():
+        from boutique.models import Product
+        shop_product = Product.objects.filter(pk=int(ref[9:]), shop__owner=user).first()
+    if (post.annonce_id == getattr(annonce, 'pk', None) and post.menu_item_id == getattr(item, 'pk', None)
+            and post.shop_product_id == getattr(shop_product, 'pk', None)):
         return
     post.annonce = annonce
     post.menu_item = item
-    post.save(update_fields=['annonce', 'menu_item'])
+    post.shop_product = shop_product
+    post.save(update_fields=['annonce', 'menu_item', 'shop_product'])
 
 
 @login_required(login_url='login')

@@ -125,6 +125,13 @@ class Post(models.Model):
         related_name='posts',
         verbose_name='Plat Resto lié',
     )
+    shop_product = models.ForeignKey(
+        'boutique.Product',
+        null=True, blank=True,
+        on_delete=models.SET_NULL,
+        related_name='posts',
+        verbose_name='Article de boutique lié',
+    )
 
     # ── Statut & publication programmée ──────────────────────────────────────
     STATUS_PUBLISHED = 'published'

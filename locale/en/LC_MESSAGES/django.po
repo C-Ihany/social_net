@@ -8763,3 +8763,56 @@ msgstr "Search for a page…"
 
 msgid "Le pays où vous exercez, pour que l’on vous trouve plus facilement."
 msgstr "The country where you work, so people can find you more easily."
+
+# ── Suivre une boutique, annoncer un article ──
+msgid "Vous ne suivez plus cette boutique."
+msgstr "You no longer follow this shop."
+
+msgid "Vous suivez cette boutique : ses nouveautés apparaîtront dans votre fil."
+msgstr "You are following this shop: its new items will appear in your feed."
+
+msgid "Voir les nouveautés de cette boutique dans votre fil"
+msgstr "See this shop’s new items in your feed"
+
+msgid "Votre boutique n’est pas encore publiée : l’annonce sera possible après sa validation."
+msgstr "Your shop is not published yet: you can announce items once it is approved."
+
+msgid "Remettez d’abord cet article en vente."
+msgstr "Put this item back on sale first."
+
+msgid "Article annoncé : il apparaît dans le fil de vos abonnés."
+msgstr "Item announced: it appears in your followers’ feed."
+
+msgid "Cet article a déjà été annoncé aujourd’hui."
+msgstr "This item has already been announced today."
+
+msgid "Article enregistré et annoncé à vos abonnés."
+msgstr "Item saved and announced to your followers."
+
+msgid "Annoncer cet article dans le fil de vos abonnés ?"
+msgstr "Announce this item in your followers’ feed?"
+
+msgid "Annoncer dans le fil"
+msgstr "Announce in the feed"
+
+#, python-format
+msgid "Annoncer %(name)s dans le fil"
+msgstr "Announce %(name)s in the feed"
+
+msgid "Annoncer cet article dans le fil de mes abonnés"
+msgstr "Announce this item in my followers’ feed"
+
+msgid "abonné de boutique"
+msgstr "shop follower"
+
+msgid "abonnés de boutique"
+msgstr "shop followers"
+
+msgid "depuis le"
+msgstr "since"
+
+msgid "boutique"
+msgstr "shop"
+
+msgid "abonné"
+msgstr "follower"

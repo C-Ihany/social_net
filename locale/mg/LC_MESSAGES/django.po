@@ -8842,3 +8842,56 @@ msgstr "Hitady pejy…"
 
 msgid "Le pays où vous exercez, pour que l’on vous trouve plus facilement."
 msgstr "Ny firenena iasanao, mba ho mora kokoa ny mahita anao."
+
+# ── Suivre une boutique, annoncer un article ──
+msgid "Vous ne suivez plus cette boutique."
+msgstr "Tsy manaraka ity fivarotana ity intsony ianao."
+
+msgid "Vous suivez cette boutique : ses nouveautés apparaîtront dans votre fil."
+msgstr "Manaraka ity fivarotana ity ianao: hiseho ao amin'ny pejinao ny entana vaovao."
+
+msgid "Voir les nouveautés de cette boutique dans votre fil"
+msgstr "Jereo ao amin'ny pejinao ny entana vaovaon'ity fivarotana ity"
+
+msgid "Votre boutique n’est pas encore publiée : l’annonce sera possible après sa validation."
+msgstr "Mbola tsy navoaka ny fivarotanao: azo atao ny fanambarana rehefa voamarina izy."
+
+msgid "Remettez d’abord cet article en vente."
+msgstr "Avereno amidy aloha ity entana ity."
+
+msgid "Article annoncé : il apparaît dans le fil de vos abonnés."
+msgstr "Nambara ny entana: miseho ao amin'ny pejin'ny mpanaraka anao izy."
+
+msgid "Cet article a déjà été annoncé aujourd’hui."
+msgstr "Efa nambara androany ity entana ity."
+
+msgid "Article enregistré et annoncé à vos abonnés."
+msgstr "Voatahiry ny entana ary nambara tamin'ny mpanaraka anao."
+
+msgid "Annoncer cet article dans le fil de vos abonnés ?"
+msgstr "Hambara ao amin'ny pejin'ny mpanaraka anao ve ity entana ity?"
+
+msgid "Annoncer dans le fil"
+msgstr "Hambara ao amin'ny pejy"
+
+#, python-format
+msgid "Annoncer %(name)s dans le fil"
+msgstr "Hambara ao amin'ny pejy ny %(name)s"
+
+msgid "Annoncer cet article dans le fil de mes abonnés"
+msgstr "Hambara ao amin'ny pejin'ny mpanaraka ahy ity entana ity"
+
+msgid "abonné de boutique"
+msgstr "mpanaraka fivarotana"
+
+msgid "abonnés de boutique"
+msgstr "mpanaraka fivarotana"
+
+msgid "depuis le"
+msgstr "nanomboka ny"
+
+msgid "boutique"
+msgstr "fivarotana"
+
+msgid "abonné"
+msgstr "mpanaraka"

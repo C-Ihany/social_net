@@ -247,6 +247,22 @@ class CartLine(models.Model):
         return self.product.price * self.quantity
 
 
+class ShopFollow(models.Model):
+    """Un membre suit une boutique : les articles qu'elle annonce arrivent dans son fil."""
+    shop    = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='followers', verbose_name=_('boutique'))
+    user    = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='shop_follows',
+                                verbose_name=_('abonné'))
+    created = models.DateTimeField(_('depuis le'), default=timezone.now)
+
+    class Meta:
+        verbose_name = _('abonné de boutique')
+        verbose_name_plural = _('abonnés de boutique')
+        constraints = [models.UniqueConstraint(fields=['shop', 'user'], name='shopfollow_unique')]
+
+    def __str__(self):
+        return f'{self.user} suit {self.shop}'
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Commandes
 # ═══════════════════════════════════════════════════════════════════════════════

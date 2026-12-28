@@ -32,6 +32,9 @@
                 {% for e in form.image.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
             </div>
             {% include 'boutique/_check.html' with field=form.is_available %}
+            {% if not product and shop.is_visible %}
+            <label class="bq-check"><input type="checkbox" name="announce" value="1" checked><span>{% trans "Annoncer cet article dans le fil de mes abonnés" %}</span></label>
+            {% endif %}
         </section>
         <div class="vz-actions">
             <a class="vz-btn vz-btn--ghost" href="{% url 'boutique:products' shop.slug %}">{% trans "Annuler" %}</a>

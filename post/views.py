@@ -348,9 +348,14 @@ def _feed_page(user, tab, page_number, friends):
     # … et les pages auxquelles on est abonné
     my_pages = list(Group_model.objects.filter(kind='page', memberships__user=user).values_list('id', flat=True)) \
         if Group_model is not None else []
+    # … et les articles annoncés par les boutiques que l'on suit
+    from boutique.models import ShopFollow
+    my_shops = list(ShopFollow.objects.filter(user=user, shop__is_active=True, shop__is_approved=True)
+                    .values_list('shop_id', flat=True))
     from django.db.models import Q
     qs = visible_posts(
-        Post.objects.filter(Q(author_id__in=authors) | Q(group_id__in=my_pages))
+        Post.objects.filter(Q(author_id__in=authors) | Q(group_id__in=my_pages)
+                            | Q(shop_product__shop_id__in=my_shops))
         .select_related('author', 'group').order_by('-id'),
         user,
     )
@@ -671,7 +676,8 @@ class UpdatePostView(LoginRequiredMixin, UpdateView):
             ctx['existing_media'] = []
         ctx['my_products'] = user_products(self.request.user)
         post = self.object
-        ctx['current_product'] = ('bazar:%d' % post.annonce_id if post.annonce_id
+        ctx['current_product'] = ('boutique:%d' % post.shop_product_id if post.shop_product_id
+                                  else 'bazar:%d' % post.annonce_id if post.annonce_id
                                   else 'resto:%d' % post.menu_item_id if post.menu_item_id else '')
         return ctx
 

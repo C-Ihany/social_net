@@ -26,9 +26,11 @@ urlpatterns = [
     path('<slug:slug>/gerer/article/<int:pk>/', views_gerer.product_form,  name='product_edit'),
     path('<slug:slug>/gerer/article/<int:pk>/vente/', views_gerer.product_toggle, name='product_toggle'),
     path('<slug:slug>/gerer/article/<int:pk>/supprimer/', views_gerer.product_delete, name='product_delete'),
+    path('<slug:slug>/gerer/article/<int:pk>/annoncer/', ratelimit('40/h')(views_gerer.product_announce), name='product_announce'),
 
     # Boutique publique, panier, commande
     path('<slug:slug>/',                       views.shop_detail,    name='shop'),
+    path('<slug:slug>/suivre/',                ratelimit('60/h')(views.shop_follow), name='shop_follow'),
     path('<slug:slug>/article/<int:pk>/',      views.product_detail, name='product'),
     path('<slug:slug>/panier/',                views.cart_view,      name='cart'),
     path('<slug:slug>/panier/ajouter/<int:pk>/', ratelimit('300/h')(views.cart_add), name='cart_add'),

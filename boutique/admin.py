@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.utils.translation import gettext as _
 
-from .models import Order, OrderLine, Product, Section, Shop
+from .models import Order, OrderLine, Product, Section, Shop, ShopFollow
 from .views import notify
 
 
@@ -69,3 +69,10 @@ class OrderAdmin(admin.ModelAdmin):
     readonly_fields = ('number', 'subtotal', 'delivery_fee', 'total', 'currency', 'created_at',
                        'confirmed_at', 'ready_at', 'delivered_at', 'closed_at')
     inlines = [OrderLineInline]
+
+
+@admin.register(ShopFollow)
+class ShopFollowAdmin(admin.ModelAdmin):
+    list_display = ('shop', 'user', 'created')
+    raw_id_fields = ('shop', 'user')
+    search_fields = ('shop__name', 'user__username')

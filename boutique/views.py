@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 from regions import REGION_LABELS
 
 from .forms import CheckoutForm
-from .models import Cart, CartLine, Order, OrderError, OrderEvent, OrderLine, Product, Shop
+from .models import Cart, CartLine, Order, OrderError, OrderEvent, OrderLine, Product, Shop, ShopFollow
 
 logger = logging.getLogger(__name__)
 PAGE_SIZE = 24
@@ -130,9 +130,29 @@ def shop_detail(request, slug):
             p.in_cart = in_cart.get(p.pk, 0)
     return render(request, 'boutique/shop.html', {
         'shop': shop, 'groups': groups, 'q': q, 'is_owner': is_owner, 'cart': summary,
+        'followers_count': shop.followers.count(),
+        'is_following': (request.user.is_authenticated
+                         and shop.followers.filter(user=request.user).exists()),
         'cart_can_add': request.user.is_authenticated and not is_owner and shop.can_order,
         'has_sections': any(g['section'] for g in groups),
     })
+
+
+@login_required
+@require_POST
+def shop_follow(request, slug):
+    """Suivre / ne plus suivre une boutique : ses articles annoncés arrivent dans le fil."""
+    shop = visible_shop(request, slug)
+    if shop.owner_id == request.user.pk:
+        return redirect(shop.get_absolute_url())
+    existing = ShopFollow.objects.filter(shop=shop, user=request.user)
+    if existing.exists():
+        existing.delete()
+        messages.info(request, _('Vous ne suivez plus cette boutique.'))
+    else:
+        ShopFollow.objects.get_or_create(shop=shop, user=request.user)
+        messages.success(request, _('Vous suivez cette boutique : ses nouveautés apparaîtront dans votre fil.'))
+    return redirect(shop.get_absolute_url())
 
 
 def product_detail(request, slug, pk):

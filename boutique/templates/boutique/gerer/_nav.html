@@ -7,6 +7,7 @@
             {% if not shop.is_approved %}<span class="vz-chip vz-chip--sm vz-chip--warning vz-chip--static"><span class="material-icons" aria-hidden="true">hourglass_top</span>{% trans "En attente de validation" %}</span>
             {% elif shop.is_open %}<span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><span class="material-icons" aria-hidden="true">check</span>{% trans "Ouverte aux commandes" %}</span>
             {% else %}<span class="vz-chip vz-chip--sm vz-chip--warning vz-chip--static"><span class="material-icons" aria-hidden="true">pause</span>{% trans "Commandes suspendues" %}</span>{% endif %}
+            <span class="vz-chip vz-chip--sm vz-chip--soft vz-chip--static"><span class="material-icons" aria-hidden="true">rss_feed</span>{{ shop.followers.count }} {% trans "abonnés" %}</span>
         </p>
     </div>
     <div class="vz-page-head__actions">

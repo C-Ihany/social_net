@@ -10,6 +10,9 @@ from django.views.decorators.http import require_POST
 from regions import currency_for_user
 
 from .forms import ProductForm, ShopForm
+from django.utils import timezone
+from django.utils.html import escape
+
 from .models import Order, Product, Section, Shop
 
 MAX_SHOPS = 5
@@ -104,6 +107,54 @@ def products(request, slug):
     })
 
 
+def announce_product(product, author):
+    """Publie l'article dans le fil : une publication du commerçant qui porte la carte de
+    l'article. La voient ses amis, ses abonnés et ceux qui suivent la boutique.
+    Une annonce par article et par jour ; rien tant que la boutique n'est pas publiée."""
+    from post.models import Post
+    shop = product.shop
+    if not (shop.is_visible and product.is_available):
+        return None
+    if Post.objects.filter(shop_product=product, post_date=timezone.localdate()).exists():
+        return None
+    body = f'{escape(product.name)} — {escape(product.formatted_price)}'
+    if product.description:
+        text = product.description.strip()
+        body += '\n\n' + escape(text[:400] + ('…' if len(text) > 400 else ''))
+    post = Post.objects.create(title='', body=body, author=author, shop_product=product)
+    if product.image:
+        # La photo de l'article devient celle de la publication (copie : supprimer l'un ne casse pas l'autre)
+        try:
+            import os
+            from django.core.files.base import ContentFile
+            from post.models import PostMedia
+            with product.image.open('rb') as fh:
+                data = fh.read()
+            media = PostMedia(post=post, media_type='image', order=0)
+            media.file.save('boutique-%d%s' % (product.pk, os.path.splitext(product.image.name)[1] or '.jpg'),
+                            ContentFile(data), save=True)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception('boutique : photo de l’annonce')
+    return post
+
+
+@login_required
+@require_POST
+def product_announce(request, slug, pk):
+    shop = own_shop(request, slug)
+    product = get_object_or_404(Product, pk=pk, shop=shop)
+    if not shop.is_visible:
+        messages.error(request, _('Votre boutique n’est pas encore publiée : l’annonce sera possible après sa validation.'))
+    elif not product.is_available:
+        messages.error(request, _('Remettez d’abord cet article en vente.'))
+    elif announce_product(product, request.user):
+        messages.success(request, _('Article annoncé : il apparaît dans le fil de vos abonnés.'))
+    else:
+        messages.info(request, _('Cet article a déjà été annoncé aujourd’hui.'))
+    return redirect('boutique:products', slug=shop.slug)
+
+
 @login_required
 def product_form(request, slug, pk=None):
     shop = own_shop(request, slug)
@@ -117,7 +168,10 @@ def product_form(request, slug, pk=None):
             item = form.save(commit=False)
             item.shop = shop
             item.save()
-            messages.success(request, _('Article enregistré.'))
+            if product is None and request.POST.get('announce') and announce_product(item, request.user):
+                messages.success(request, _('Article enregistré et annoncé à vos abonnés.'))
+            else:
+                messages.success(request, _('Article enregistré.'))
             if request.POST.get('again'):
                 return redirect('boutique:product_new', slug=shop.slug)
             return redirect('boutique:products', slug=shop.slug)
