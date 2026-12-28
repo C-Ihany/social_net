@@ -27,10 +27,30 @@
             </div>
             <div data-bq-article-only>{% include 'boutique/_field.html' with field=form.stock %}</div>
             {% include 'boutique/_field.html' with field=form.section %}
-            <div class="bq-row2">
+            {# Liste au choix : chaque élément a un nom et une image, montrés en petites cartes sous la fiche #}
+            <fieldset class="bq-choices-edit" data-bq-choices>
+                <legend class="bq-hours__legend">{% trans "Liste au choix" %}</legend>
+                <p class="vz-field-help">{% trans "Ce que le client peut choisir : les jeux disponibles, les formats, les parfums… Chaque élément s'affiche en petite carte, avec son image, sous la fiche." %}</p>
                 {% include 'boutique/_field.html' with field=form.options_title %}
-                {% include 'boutique/_field.html' with field=form.options %}
-            </div>
+                <div class="bq-choices-edit__rows" data-bq-choice-rows>
+                    {% for c in product.option_list %}
+                    <div class="bq-choice-row" data-bq-choice-row>
+                        {% if c.image %}<img class="bq-choice-row__thumb" src="{{ c.image.url }}" alt="">{% else %}<span class="bq-choice-row__thumb bq-choice-row__thumb--ph" aria-hidden="true"><i class="material-icons">image</i></span>{% endif %}
+                        <input type="text" name="opt_name_{{ c.pk }}" value="{{ c.name }}" maxlength="80" aria-label="{% trans 'Nom' %}">
+                        <input type="file" name="opt_image_{{ c.pk }}" accept="image/*" aria-label="{% trans 'Image' %}">
+                        <label class="bq-choice-row__del"><input type="checkbox" name="opt_del_{{ c.pk }}" value="1"><span>{% trans "Retirer" %}</span></label>
+                    </div>
+                    {% endfor %}
+                    {% for k in new_choice_slots %}
+                    <div class="bq-choice-row bq-choice-row--new" data-bq-choice-row data-bq-choice-new{% if not forloop.first %} hidden{% endif %}>
+                        <span class="bq-choice-row__thumb bq-choice-row__thumb--ph" aria-hidden="true"><i class="material-icons">add_photo_alternate</i></span>
+                        <input type="text" name="new_name_{{ k }}" maxlength="80" placeholder="{% trans 'Nom (ex : FC 24)' %}" aria-label="{% trans 'Nom' %}">
+                        <input type="file" name="new_image_{{ k }}" accept="image/*" aria-label="{% trans 'Image' %}">
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="vz-btn vz-btn--ghost vz-btn--sm" data-bq-choice-add><span class="material-icons" aria-hidden="true">add</span>{% trans "Ajouter un élément" %}</button>
+            </fieldset>
             {% include 'boutique/_field.html' with field=form.description %}
             <div class="vz-field{% if form.image.errors %} has-error{% endif %}">
                 <label for="{{ form.image.id_for_label }}">{% trans "Photo" %}</label>

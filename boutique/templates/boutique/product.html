@@ -21,12 +21,6 @@
             {% elif not product.in_stock %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--danger">{% trans "Épuisé" %}</span>
             {% elif product.low_stock %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--warning">{% blocktrans with n=product.stock %}Plus que {{ n }} en stock{% endblocktrans %}</span>
             {% else %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--success"><span class="material-icons" aria-hidden="true">check</span>{% trans "Disponible" %}</span>{% endif %}
-            {% if product.option_list %}
-            <div class="bq-choices">
-                <h2 class="bq-choices__title">{{ product.options_title|default:_("Au choix") }}</h2>
-                <ul class="bq-choices__list">{% for o in product.option_list %}<li>{{ o }}</li>{% endfor %}</ul>
-            </div>
-            {% endif %}
             {% if product.description %}<p class="bq-sheet__desc vz-usertext">{{ product.description }}</p>{% endif %}
 
             {% if is_owner %}
@@ -56,6 +50,21 @@
             {% endif %}
         </div>
     </article>
+
+    {# Liste au choix : une petite carte par élément (image et nom), sous la fiche #}
+    {% with choices=product.option_list %}{% if choices %}
+    <section class="bq-rayon bq-choices">
+        <h2 class="bq-rayon__title">{{ product.options_title|default:_("Au choix") }}</h2>
+        <ul class="bq-choices__grid">
+            {% for c in choices %}
+            <li class="vz-card bq-pick">
+                {% if c.image %}<img class="bq-pick__img" src="{{ c.image.url }}" alt="" loading="lazy">{% else %}<span class="bq-pick__img bq-pick__img--ph" aria-hidden="true"><i class="material-icons">{% if product.is_service %}sports_esports{% else %}category{% endif %}</i></span>{% endif %}
+                <span class="bq-pick__name">{{ c.name }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}{% endwith %}
 
     {% if others %}
     <section class="bq-rayon">

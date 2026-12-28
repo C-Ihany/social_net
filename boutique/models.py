@@ -237,8 +237,6 @@ class Product(models.Model):
                                   help_text=_('Ce que couvre ce prix : 15 min, l’heure, la page, le kg… Laissez vide pour un prix à la pièce.'))
     options_title = models.CharField(max_length=60, blank=True, default='', verbose_name=_('Titre de la liste'),
                                      help_text=_('Ex : Jeux disponibles, Formats, Parfums'))
-    options = models.TextField(blank=True, default='', max_length=2000, verbose_name=_('Liste au choix'),
-                               help_text=_('Un élément par ligne. Ils s’affichent en liste claire sous le prix.'))
     image = models.ImageField(upload_to='boutique/articles/%Y/%m/', null=True, blank=True, verbose_name=_('Photo'))
     # Vide = stock non suivi (l'article reste commandable tant qu'il est « en vente »)
     stock = models.PositiveIntegerField(null=True, blank=True, verbose_name=_('Quantité en stock'),
@@ -275,7 +273,8 @@ class Product(models.Model):
 
     @property
     def option_list(self):
-        return [line.strip() for line in self.options.splitlines() if line.strip()][:60]
+        """Les éléments de la liste au choix (nom, image facultative), dans l'ordre de saisie."""
+        return list(self.choices.all())
 
     @property
     def orderable(self):
@@ -705,3 +704,20 @@ class OrderEvent(models.Model):
         ordering = ['at', 'id']
         verbose_name = _('Événement de commande')
         verbose_name_plural = _('Événements de commande')
+
+
+class ProductOption(models.Model):
+    """Un élément de la liste au choix d'un article ou d'un service : un jeu, un format, un parfum…
+    avec son image, montré en petite carte sous la fiche."""
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='choices')
+    name = models.CharField(max_length=80, verbose_name=_('Nom'))
+    image = models.ImageField(upload_to='boutique/choix/%Y/%m/', null=True, blank=True, verbose_name=_('Image'))
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['position', 'id']
+        verbose_name = _('Élément au choix')
+        verbose_name_plural = _('Éléments au choix')
+
+    def __str__(self):
+        return self.name

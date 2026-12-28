@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.utils.translation import gettext as _
 
-from .models import Order, OrderLine, Product, Section, Shop, ShopFollow
+from .models import ProductOption, Order, OrderLine, Product, Section, Shop, ShopFollow
 from .views import notify
 
 
@@ -37,8 +37,14 @@ class ShopAdmin(admin.ModelAdmin):
         self.message_user(request, f'{len(shops)} boutique(s) validée(s).')
 
 
+class ProductOptionInline(admin.TabularInline):
+    model = ProductOption
+    extra = 0
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    inlines = [ProductOptionInline]
     list_display = ('name', 'shop', 'section', 'price', 'stock', 'is_available', 'created_at')
     list_filter = ('is_available',)
     search_fields = ('name', 'shop__name')

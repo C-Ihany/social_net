@@ -9027,3 +9027,22 @@ msgstr "%(day)s: soraty ny ora isokafana sy ny ora ikatonana."
 
 msgid "%(day)s : l'heure de fermeture doit être différente de l'heure d'ouverture."
 msgstr "%(day)s: tsy tokony hitovy ny ora ikatonana sy ny ora isokafana."
+
+# ── Liste au choix en cartes ──
+msgid "Ce que le client peut choisir : les jeux disponibles, les formats, les parfums… Chaque élément s'affiche en petite carte, avec son image, sous la fiche."
+msgstr "Izay azon’ny mpanjifa isafidianana: lalao misy, endrika, tsiro… Aseho amin’ny karatra kely misy sary ny tsirairay, eo ambanin’ny pejy."
+
+msgid "Nom (ex : FC 24)"
+msgstr "Anarana (oh: FC 24)"
+
+msgid "Ajouter un élément"
+msgstr "Hanampy iray"
+
+msgid "La liste est limitée à %(n)s éléments."
+msgstr "%(n)s ihany no azo atao ao amin’ny lisitra."
+
+msgid "Élément au choix"
+msgstr "Safidy"
+
+msgid "Éléments au choix"
+msgstr "Safidy"

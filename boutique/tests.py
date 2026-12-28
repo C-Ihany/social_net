@@ -12,7 +12,7 @@ from django.urls import reverse
 
 from notification.models import Notification
 
-from .models import Cart, CartLine, Order, OrderError, Product, Section, Shop
+from .models import Cart, CartLine, Order, OrderError, Product, ProductOption, Section, Shop
 
 User = get_user_model()
 
@@ -629,11 +629,13 @@ class ServiceTests(Base):
         super().setUp()
         self.game = Product.objects.create(
             shop=self.shop, name='Jeux PS4', price=1000, kind=Product.SERVICE, price_unit='15 min',
-            options_title='Jeux disponibles', options='Call of Duty\n\n  2K25 \nGran Turismo Sport', stock=1)
+            options_title='Jeux disponibles', stock=1)
+        for i, name in enumerate(['Call of Duty', '2K25', 'Gran Turismo Sport'], 1):
+            ProductOption.objects.create(product=self.game, name=name, position=i)
 
     def test_price_label_and_options(self):
         self.assertEqual(self.game.price_label, f'{self.game.formatted_price} / 15 min')
-        self.assertEqual(self.game.option_list, ['Call of Duty', '2K25', 'Gran Turismo Sport'])
+        self.assertEqual([c.name for c in self.game.option_list], ['Call of Duty', '2K25', 'Gran Turismo Sport'])
         self.assertEqual(self.rice.price_label, self.rice.formatted_price)
 
     def test_service_ignores_stock(self):
@@ -655,7 +657,7 @@ class ServiceTests(Base):
         html = self.client.get(self.game.get_absolute_url()).content.decode()
         self.assertIn('/ 15 min', html)
         self.assertIn('Jeux disponibles', html)
-        self.assertIn('<li>Gran Turismo Sport</li>', html)
+        self.assertIn('<span class="bq-pick__name">Gran Turismo Sport</span>', html)
         self.assertIn('bq-onsite', html)
         self.assertNotIn('en stock', html)
         self.assertNotIn(reverse('boutique:cart_add', args=[self.shop.slug, self.game.pk]), html)
@@ -668,11 +670,11 @@ class ServiceTests(Base):
         self.login(self.owner)
         self.client.post(reverse('boutique:product_new', args=[self.shop.slug]), {
             'kind': 'service', 'name': 'Impression', 'price': 500, 'price_unit': 'la page', 'stock': 7,
-            'options_title': 'Formats', 'options': 'A4\nA3', 'is_available': 'on'})
+            'options_title': 'Formats', 'new_name_0': 'A4', 'new_name_3': ' A3 ', 'new_name_4': '', 'is_available': 'on'})
         p = Product.objects.get(name='Impression')
         self.assertTrue(p.is_service)
         self.assertIsNone(p.stock)
-        self.assertEqual(p.option_list, ['A4', 'A3'])
+        self.assertEqual([c.name for c in p.option_list], ['A4', 'A3'])
 
     def test_article_turned_into_service_leaves_carts(self):
         self.login(self.buyer)
@@ -745,3 +747,67 @@ class HoursTests(Base):
         self.client.post(reverse('boutique:shop_edit', args=[self.shop.slug]), self.payload())
         self.shop.refresh_from_db()
         self.assertEqual(self.shop.hours, {})
+
+
+class ChoiceCardsTests(Base):
+    """Liste au choix : chaque élément a un nom et une image, montrés en cartes sous la fiche."""
+
+    def png(self, name='jeu.png'):
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf = io.BytesIO()
+        Image.new('RGB', (30, 40), (20, 120, 110)).save(buf, 'PNG')
+        return SimpleUploadedFile(name, buf.getvalue(), content_type='image/png')
+
+    def data(self, **extra):
+        base = {'kind': 'article', 'name': 'Riz', 'price': 10000, 'options_title': 'Variétés', 'is_available': 'on'}
+        base.update(extra)
+        return base
+
+    def test_add_rename_picture_and_remove(self):
+        self.login(self.owner)
+        url = reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk])
+        self.assertEqual(self.client.post(url, self.data(new_name_0='Parfumé', new_image_0=self.png(), new_name_1='Rouge')).status_code, 302)
+        first, second = self.rice.option_list
+        self.assertEqual((first.name, second.name), ('Parfumé', 'Rouge'))
+        self.assertTrue(first.image)
+        self.assertFalse(second.image)
+        html = self.client.get(self.rice.get_absolute_url()).content.decode()
+        self.assertIn('Variétés', html)
+        self.assertIn(first.image.url, html)
+        self.assertIn('<span class="bq-pick__name">Rouge</span>', html)
+        # renommer le premier, donner une image au second, puis retirer le premier
+        self.client.post(url, self.data(**{f'opt_name_{first.pk}': 'Parfumé long', f'opt_name_{second.pk}': 'Rouge',
+                                           f'opt_image_{second.pk}': self.png('rouge.png')}))
+        first.refresh_from_db(); second.refresh_from_db()
+        self.assertEqual(first.name, 'Parfumé long')
+        self.assertTrue(first.image)            # l'image reste quand on n'en envoie pas d'autre
+        self.assertTrue(second.image)
+        self.client.post(url, self.data(**{f'opt_name_{first.pk}': 'Parfumé long', f'opt_del_{first.pk}': '1',
+                                           f'opt_name_{second.pk}': 'Rouge'}))
+        self.assertEqual([c.name for c in self.rice.option_list], ['Rouge'])
+
+    def test_a_file_that_is_not_an_image_is_refused_but_the_name_is_kept(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.login(self.owner)
+        url = reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk])
+        fake = SimpleUploadedFile('jeu.png', b'pas une image', content_type='image/png')
+        self.client.post(url, self.data(new_name_0='Parfumé', new_image_0=fake))
+        choice = self.rice.option_list[0]
+        self.assertEqual(choice.name, 'Parfumé')
+        self.assertFalse(choice.image)
+
+    def test_another_shop_cannot_touch_the_list(self):
+        choice = ProductOption.objects.create(product=self.rice, name='Parfumé')
+        self.login(self.other)
+        url = reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk])
+        self.assertIn(self.client.post(url, self.data(**{f'opt_name_{choice.pk}': 'Piraté'})).status_code, (403, 404))
+        choice.refresh_from_db()
+        self.assertEqual(choice.name, 'Parfumé')
+
+    def test_form_without_list_fields_leaves_the_list_alone(self):
+        ProductOption.objects.create(product=self.rice, name='Parfumé')
+        self.login(self.owner)
+        self.client.post(reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk]), self.data())
+        self.assertEqual([c.name for c in self.rice.option_list], ['Parfumé'])

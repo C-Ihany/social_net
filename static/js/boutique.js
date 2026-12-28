@@ -143,6 +143,23 @@
         });
         syncReview();
     }
+    /* ── Fiche d'un article : liste au choix, une ligne de plus à chaque clic ── */
+    var choices = document.querySelector('[data-bq-choices]');
+    if (choices) {
+        var addChoice = choices.querySelector('[data-bq-choice-add]');
+        var spare = function () { return choices.querySelectorAll('[data-bq-choice-new][hidden]'); };
+        addChoice.addEventListener('click', function () {
+            var next = spare()[0];
+            if (next) { next.hidden = false; next.querySelector('input[type="text"]').focus(); }
+            addChoice.hidden = spare().length === 0;
+        });
+        addChoice.hidden = spare().length === 0;
+        /* Une ligne déjà remplie (retour après une erreur) reste visible */
+        choices.querySelectorAll('[data-bq-choice-new]').forEach(function (row) {
+            if (row.querySelector('input[type="text"]').value) { row.hidden = false; }
+        });
+    }
+
     /* ── Fiche d'un article : un service n'a pas de stock ── */
     var kindBox = document.querySelector('[data-bq-kind]');
     if (kindBox) {

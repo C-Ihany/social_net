@@ -13,11 +13,12 @@ from .forms import ProductForm, ShopForm
 from django.utils import timezone
 from django.utils.html import escape
 
-from .models import Order, Product, Section, Shop
+from .models import Order, Product, ProductOption, Section, Shop
 
 MAX_SHOPS = 5
 MAX_PRODUCTS = 1000
 MAX_SECTIONS = 40
+MAX_CHOICES = 40      # éléments de la liste au choix d'un article
 OPEN_ORDERS = [Order.PENDING, Order.PARTIAL, Order.WAITING, Order.CONFIRMED, Order.READY, Order.SHIPPING]
 
 
@@ -155,6 +156,53 @@ def product_announce(request, slug, pk):
     return redirect('boutique:products', slug=shop.slug)
 
 
+def _choice_image(request, field, name):
+    """L'image envoyée pour un élément de la liste, contrôlée ; None si absente ou refusée
+    (le commerçant est prévenu, l'élément est gardé sans image)."""
+    from django.core.exceptions import ValidationError
+    from bazar.uploads import clean_image
+    upload = request.FILES.get(field)
+    if not upload:
+        return None
+    try:
+        return clean_image(upload)
+    except ValidationError as e:
+        messages.warning(request, f'{name} : {e.messages[0]}')
+        return None
+
+
+def save_choices(request, product):
+    """Enregistre la liste au choix saisie dans la fiche : éléments existants (opt_name_<id>,
+    opt_image_<id>, opt_del_<id>) puis nouveaux (new_name_<k>, new_image_<k>)."""
+    kept = 0
+    for choice in list(product.choices.all()):
+        if f'opt_name_{choice.pk}' not in request.POST:      # formulaire sans cette ligne : on n'y touche pas
+            kept += 1
+            continue
+        name = request.POST.get(f'opt_name_{choice.pk}', '').strip()[:80]
+        if request.POST.get(f'opt_del_{choice.pk}') or not name:
+            choice.delete()
+            continue
+        image = _choice_image(request, f'opt_image_{choice.pk}', name)
+        if image is not None:
+            choice.image = image
+        choice.name = name
+        choice.save()
+        kept += 1
+    position = (product.choices.order_by('-position').values_list('position', flat=True).first() or 0) + 1
+    for k in range(MAX_CHOICES):
+        name = request.POST.get(f'new_name_{k}', '').strip()[:80]
+        if not name:
+            continue
+        if kept >= MAX_CHOICES:
+            messages.warning(request, _('La liste est limitée à %(n)s éléments.') % {'n': MAX_CHOICES})
+            break
+        ProductOption.objects.create(product=product, name=name, position=position,
+                                     image=_choice_image(request, f'new_image_{k}', name))
+        position += 1
+        kept += 1
+
+
 @login_required
 def product_form(request, slug, pk=None):
     shop = own_shop(request, slug)
@@ -168,6 +216,7 @@ def product_form(request, slug, pk=None):
             item = form.save(commit=False)
             item.shop = shop
             item.save()
+            save_choices(request, item)
             if item.is_service:           # devenu un service : il sort des paniers
                 from .models import CartLine
                 CartLine.objects.filter(product=item).delete()
@@ -183,7 +232,8 @@ def product_form(request, slug, pk=None):
         form = ProductForm(instance=product, shop=shop,
                            initial={'section': section} if (section and not product) else None)
     return render(request, 'boutique/gerer/product_form.html', {
-        'shop': shop, 'form': form, 'product': product, 'tab': 'articles', 'todo': _todo_count(shop)})
+        'shop': shop, 'form': form, 'product': product, 'tab': 'articles', 'todo': _todo_count(shop),
+        'new_choice_slots': range(max(0, MAX_CHOICES - (product.choices.count() if product else 0)))})
 
 
 @login_required
