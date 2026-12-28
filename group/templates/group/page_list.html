@@ -10,7 +10,7 @@
 <div class="gp-wrapper">
     <div class="vz-page-head">
         <div class="vz-page-head__main">
-            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">auto_awesome</span>{% trans "Pages" %}</h1>
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">menu_book</span>{% trans "Pages" %}</h1>
             <p class="vz-page-sub">{% trans "Artistes, artisans, spécialistes, associations : suivez leurs pages pour voir leurs publications dans votre fil." %}</p>
         </div>
         {% if user.is_authenticated %}
@@ -98,7 +98,7 @@
     {% include 'tourisme/_pager.html' %}
     {% else %}
     <div class="vz-empty gp-empty">
-        <span class="material-icons" aria-hidden="true">auto_awesome</span>
+        <span class="material-icons" aria-hidden="true">menu_book</span>
         {% if query or category %}
         <p class="vz-empty-title">{% trans "Aucune page ne correspond à votre recherche." %}</p>
         <a class="vz-btn vz-btn--secondary" href="?tab={{ tab }}">{% trans "Clear filters" %}</a>
