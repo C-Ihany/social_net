@@ -429,6 +429,7 @@ document.getElementById('chat-file-input').addEventListener('change', function()
         _selectedFile = f;
         document.getElementById('file-preview-name').textContent = f.name;
         document.getElementById('file-preview-container').style.display = 'flex';
+        if(window._chatSyncSend) window._chatSyncSend();
         document.getElementById('id_chat_message_input').focus();
     }
 
@@ -446,6 +447,7 @@ function clearFileSelection(){
     _selectedFile = null;
     document.getElementById('chat-file-input').value = '';
     document.getElementById('file-preview-container').style.display = 'none';
+    if(window._chatSyncSend) window._chatSyncSend();
 }
 
 /* ── Determine icon for file type ─────────────────────────── */
@@ -1095,10 +1097,12 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
 
         /* ── Toggle mic ↔ send selon présence de texte ─────────────── */
         function _syncMicSend(){
-            var hasText = inputEl && inputEl.value.trim().length > 0;
+            /* Un fichier choisi suffit : on peut l'envoyer sans rien écrire */
+            var hasText = (inputEl && inputEl.value.trim().length > 0) || !!_selectedFile;
             if(submitBtn) submitBtn.hidden = !hasText;
             if(micBtn)    micBtn.hidden    = !!hasText;
         }
+        window._chatSyncSend = _syncMicSend;   // appelé quand un fichier est choisi ou retiré
         _syncMicSend(); // état initial
 
         if(submitBtn){
