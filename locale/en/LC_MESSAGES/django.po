@@ -8890,3 +8890,61 @@ msgstr "My subscriptions"
 
 msgid "S’abonner à un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous."
 msgstr "Subscribing to a member means seeing their posts in your feed, without a friend request. Only you can see these lists."
+
+# ── Page d’une boutique ──
+msgid "Écrire"
+msgstr "Message"
+
+msgid "%(n)s abonné"
+msgid_plural "%(n)s abonnés"
+msgstr[0] "%(n)s subscriber"
+msgstr[1] "%(n)s subscribers"
+
+# ── Horaires d’une boutique ──
+msgid "Lun"
+msgstr "Mon"
+
+msgid "Mar"
+msgstr "Tue"
+
+msgid "Mer"
+msgstr "Wed"
+
+msgid "Jeu"
+msgstr "Thu"
+
+msgid "Ven"
+msgstr "Fri"
+
+msgid "Sam"
+msgstr "Sat"
+
+msgid "Dim"
+msgstr "Sun"
+
+msgid "Tous les jours"
+msgstr "Every day"
+
+msgid "ouverture"
+msgstr "opening"
+
+msgid "fermeture"
+msgstr "closing"
+
+msgid "Jours et heures d'ouverture"
+msgstr "Opening days and hours"
+
+msgid "Cochez les jours où vous êtes ouvert, puis choisissez les heures."
+msgstr "Tick the days you are open, then choose the hours."
+
+msgid "Horaires affichés aujourd'hui : « %(old)s ». Ceux que vous choisissez ici les remplaceront."
+msgstr "Hours shown today: “%(old)s”. The ones you choose here will replace them."
+
+msgid "Mêmes heures pour tous les jours cochés"
+msgstr "Same hours for all ticked days"
+
+msgid "%(day)s : indiquez l'heure d'ouverture et l'heure de fermeture."
+msgstr "%(day)s: enter the opening time and the closing time."
+
+msgid "%(day)s : l'heure de fermeture doit être différente de l'heure d'ouverture."
+msgstr "%(day)s: the closing time must differ from the opening time."

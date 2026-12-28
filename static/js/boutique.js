@@ -8,6 +8,59 @@
         if (window.vzToast) { window.vzToast(message, type || 'info'); }
     }
 
+    /* ── Rayons : on en choisit un, ses articles s'affichent ── */
+    var rayons = document.querySelector('[data-bq-rayons]');
+    if (rayons) {
+        var chips = Array.prototype.slice.call(rayons.querySelectorAll('[data-bq-rayon]'));
+        var showRayon = function (id) {
+            var found = chips.some(function (c) { return c.getAttribute('data-bq-rayon') === id; });
+            if (!found) { id = chips[0].getAttribute('data-bq-rayon'); }
+            chips.forEach(function (c) {
+                var on = c.getAttribute('data-bq-rayon') === id;
+                c.classList.toggle('active', on);
+                if (on) { c.setAttribute('aria-current', 'true'); } else { c.removeAttribute('aria-current'); }
+            });
+            document.querySelectorAll('.bq-rayon').forEach(function (s) { s.classList.toggle('is-shown', s.id === id); });
+        };
+        if (chips.length) {
+            document.documentElement.classList.add('bq-rayons-on');
+            showRayon((window.location.hash || '').slice(1));
+            chips.forEach(function (c) {
+                c.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    var id = c.getAttribute('data-bq-rayon');
+                    showRayon(id);
+                    if (window.history.replaceState) { window.history.replaceState(null, '', '#' + id); }
+                });
+            });
+        }
+    }
+
+    /* ── Réglages : jours et heures d'ouverture ── */
+    var hours = document.querySelector('[data-bq-hours]');
+    if (hours) {
+        var dayRows = Array.prototype.slice.call(hours.querySelectorAll('[data-bq-day]'));
+        var copy = hours.querySelector('[data-bq-hours-copy]');
+        var isOn = function (row) { return row.querySelector('input[type="checkbox"]').checked; };
+        var refreshHours = function () {
+            dayRows.forEach(function (row) { row.classList.toggle('is-closed', !isOn(row)); });
+            if (copy) { copy.hidden = dayRows.filter(isOn).length < 2; }
+        };
+        dayRows.forEach(function (row) { row.querySelector('input[type="checkbox"]').addEventListener('change', refreshHours); });
+        if (copy) {
+            /* Reprend les heures du premier jour coché sur tous les autres jours cochés */
+            copy.addEventListener('click', function () {
+                var open = dayRows.filter(isOn);
+                var times = open[0].querySelectorAll('input[type="time"]');
+                open.slice(1).forEach(function (row) {
+                    var t = row.querySelectorAll('input[type="time"]');
+                    t[0].value = times[0].value; t[1].value = times[1].value;
+                });
+            });
+        }
+        refreshHours();
+    }
+
     /* ── Ajout au panier ── */
     document.querySelectorAll('form[data-bq-add]').forEach(function (form) {
         form.addEventListener('submit', function (event) {

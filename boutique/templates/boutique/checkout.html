@@ -24,7 +24,7 @@
                 {% include 'boutique/_field.html' with field=form.delivery_address %}
                 {% if shop.delivery_zones or shop.delivery_delay %}<p class="bq-muted"><span class="material-icons" aria-hidden="true">info</span>{% if shop.delivery_zones %}{% trans "Zones livrées" %} : {{ shop.delivery_zones }}. {% endif %}{% if shop.delivery_delay %}{% trans "Délai" %} : {{ shop.delivery_delay }}.{% endif %}</p>{% endif %}
             </div>
-            {% if shop.offers_pickup %}<p class="bq-muted" data-bq-pickup hidden><span class="material-icons" aria-hidden="true">place</span>{% trans "À retirer ici" %} : {{ shop.address }}{% if shop.opening_hours %} ({{ shop.opening_hours }}){% endif %}</p>{% endif %}
+            {% if shop.offers_pickup %}<p class="bq-muted" data-bq-pickup hidden><span class="material-icons" aria-hidden="true">place</span>{% trans "À retirer ici" %} : {{ shop.address }}{% if shop.hours_display %} ({{ shop.hours_display }}){% endif %}</p>{% endif %}
         </section>
 
         <section class="vz-card vz-card--panel bq-block">

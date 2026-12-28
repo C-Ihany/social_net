@@ -692,3 +692,56 @@ class ServiceTests(Base):
         self.assertTrue(payload['available'])
         self.assertIn('/ 15 min', payload['price'])
         self.assertEqual(payload['cta'], 'Voir')
+
+
+class HoursTests(Base):
+    """Horaires choisis jour par jour : résumé regroupé, formulaire, ancien texte libre."""
+
+    def payload(self, **extra):
+        data = {'name': 'Épicerie Test', 'category': self.shop.category, 'address': 'Centre', 'currency': 'MGA',
+                'offers_pickup': 'on', 'delivery_fee': '0', 'min_order': '0'}
+        data.update(extra)
+        return data
+
+    def test_summary_groups_days(self):
+        from boutique.models import hours_summary
+        week = {str(i): ['07:00', '19:00'] for i in range(6)}
+        self.assertEqual(hours_summary(week), 'Lun–Sam 7h–19h')
+        week['6'] = ['08:30', '12:00']
+        self.assertEqual(hours_summary(week), 'Lun–Sam 7h–19h · Dim 8h30–12h')
+        self.assertEqual(hours_summary({str(i): ['00:00', '23:59'] for i in range(7)}), 'Tous les jours 0h–23h59')
+        self.assertEqual(hours_summary({'0': ['08:00', '12:00'], '2': ['08:00', '12:00']}), 'Lun 8h–12h · Mer 8h–12h')
+        self.assertEqual(hours_summary({}), '')
+
+    def test_old_free_text_shows_until_hours_are_chosen(self):
+        self.shop.opening_hours = 'Lun-Sam 8h a 18h'
+        self.shop.save()
+        self.assertEqual(self.shop.hours_display, 'Lun-Sam 8h a 18h')
+        self.login(self.owner)
+        url = reverse('boutique:shop_edit', args=[self.shop.slug])
+        self.assertContains(self.client.get(url), 'Lun-Sam 8h a 18h')
+        data = self.payload(day_0='1', open_0='08:00', close_0='18:00', day_1='1', open_1='08:00', close_1='18:00',
+                            open_2='09:00', close_2='10:00')            # mercredi non coché : ignoré
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.hours, {'0': ['08:00', '18:00'], '1': ['08:00', '18:00']})
+        self.assertEqual(self.shop.opening_hours, '')
+        self.assertContains(self.client.get(self.shop.get_absolute_url()), 'Lun–Mar 8h–18h')
+
+    def test_bad_hours_are_refused(self):
+        self.login(self.owner)
+        url = reverse('boutique:shop_edit', args=[self.shop.slug])
+        for bad in ({'open_0': '', 'close_0': '18:00'}, {'open_0': '25:00', 'close_0': '18:00'}, {'open_0': '08:00', 'close_0': '08:00'}):
+            response = self.client.post(url, self.payload(day_0='1', **bad))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, 'Lundi :')
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.hours, {})
+
+    def test_unticking_every_day_clears_hours(self):
+        self.shop.hours = {'0': ['08:00', '18:00']}
+        self.shop.save()
+        self.login(self.owner)
+        self.client.post(reverse('boutique:shop_edit', args=[self.shop.slug]), self.payload())
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.hours, {})

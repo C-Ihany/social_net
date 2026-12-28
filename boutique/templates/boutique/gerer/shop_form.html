@@ -35,7 +35,23 @@
                 {% include 'boutique/_field.html' with field=form.region %}
                 {% include 'boutique/_field.html' with field=form.phone %}
             </div>
-            {% include 'boutique/_field.html' with field=form.opening_hours %}
+            <fieldset class="bq-hours{% if form.hours_error %} has-error{% endif %}" data-bq-hours>
+                <legend class="bq-hours__legend">{% trans "Jours et heures d'ouverture" %}</legend>
+                <p class="vz-field-help">{% trans "Cochez les jours où vous êtes ouvert, puis choisissez les heures." %}{% if shop.opening_hours and not shop.hours %} {% blocktrans with old=shop.opening_hours %}Horaires affichés aujourd'hui : « {{ old }} ». Ceux que vous choisissez ici les remplaceront.{% endblocktrans %}{% endif %}</p>
+                {% for d in form.hours_rows %}
+                <div class="bq-hours__row{% if not d.on %} is-closed{% endif %}" data-bq-day>
+                    <label class="bq-hours__day"><input type="checkbox" name="day_{{ d.i }}" value="1"{% if d.on %} checked{% endif %}><span>{{ d.label }}</span></label>
+                    <span class="bq-hours__times">
+                        <input type="time" name="open_{{ d.i }}" value="{{ d.open }}" aria-label="{{ d.label }} : {% trans 'ouverture' %}">
+                        <span aria-hidden="true">–</span>
+                        <input type="time" name="close_{{ d.i }}" value="{{ d.close }}" aria-label="{{ d.label }} : {% trans 'fermeture' %}">
+                    </span>
+                    <span class="bq-hours__closed">{% trans "Fermé" %}</span>
+                </div>
+                {% endfor %}
+                <button type="button" class="vz-btn vz-btn--ghost vz-btn--sm" data-bq-hours-copy hidden><span class="material-icons" aria-hidden="true">content_copy</span>{% trans "Mêmes heures pour tous les jours cochés" %}</button>
+                {% if form.hours_error %}<span class="vz-field-error" role="alert">{{ form.hours_error }}</span>{% endif %}
+            </fieldset>
         </section>
         <section class="vz-card vz-card--panel bq-block">
             <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Commandes et livraison" %}</h2>
@@ -57,5 +73,6 @@
             <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg"><span class="material-icons" aria-hidden="true">check</span>{% if shop %}{% trans "Enregistrer" %}{% else %}{% trans "Créer ma boutique" %}{% endif %}</button>
         </div>
     </form>
+    <script src="{% static 'js/boutique.js' %}" defer></script>
 </div>
 {% endblock %}

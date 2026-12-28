@@ -16,37 +16,42 @@
     </div>
     {% endif %}
 
-    <header class="vz-card bq-shop-head">
-        {% if shop.banner %}<div class="bq-shop-head__banner"><img src="{{ shop.banner.url }}" alt=""></div>{% endif %}
-        <div class="bq-shop-head__body">
-            {% if shop.logo %}<img class="bq-logo bq-logo--lg" src="{{ shop.logo.url }}" alt="">{% else %}<span class="bq-logo bq-logo--lg bq-logo--ph" aria-hidden="true"><i class="material-icons">{{ shop.icon }}</i></span>{% endif %}
-            <div class="bq-shop-head__main">
-                <h1 class="bq-shop-head__name">{{ shop.name }}</h1>
-                <p class="bq-shop-head__cat">{{ shop.get_category_display }}{% if not shop.is_open %} · <strong>{% trans "Commandes suspendues" %}</strong>{% endif %}</p>
-                {% if shop.description %}<p class="bq-shop-head__desc vz-usertext">{{ shop.description }}</p>{% endif %}
-                <ul class="bq-facts">
-                    <li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}</li>
-                    {% if shop.opening_hours %}<li><span class="material-icons" aria-hidden="true">schedule</span>{{ shop.opening_hours }}</li>{% endif %}
-                    {% if shop.offers_delivery %}<li><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Livraison" %} : {{ shop.formatted_delivery_fee }}{% if shop.delivery_zones %} · {{ shop.delivery_zones }}{% endif %}{% if shop.delivery_delay %} · {{ shop.delivery_delay }}{% endif %}</li>{% endif %}
-                    {% if shop.offers_pickup %}<li><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Retrait en boutique" %}</li>{% endif %}
-                    <li><span class="material-icons" aria-hidden="true">rss_feed</span>{{ followers_count }} {% trans "abonnés" %}</li>
-                    {% if shop.min_order %}<li><span class="material-icons" aria-hidden="true">shopping_basket</span>{% trans "Commande minimum" %} : {{ shop.formatted_min_order }}</li>{% endif %}
-                </ul>
+    {# En-tête : bannière, logo à cheval dessus, nom et abonnés sur la bannière #}
+    <header class="vz-card bq-shop">
+        <div class="bq-shop__banner">
+            {% if shop.banner %}<img src="{{ shop.banner.url }}" alt="">{% endif %}
+            <div class="bq-shop__onbanner">
+                <h1 class="bq-shop__name">{{ shop.name }}</h1>
+                <span class="bq-shop__followers"><span class="material-icons" aria-hidden="true">rss_feed</span>{% blocktrans count n=followers_count %}{{ n }} abonné{% plural %}{{ n }} abonnés{% endblocktrans %}</span>
             </div>
+        </div>
+        <div class="bq-shop__bar">
+            {% if shop.logo %}<img class="bq-shop__logo" src="{{ shop.logo.url }}" alt="">{% else %}<span class="bq-shop__logo bq-shop__logo--ph" aria-hidden="true"><i class="material-icons">{{ shop.icon }}</i></span>{% endif %}
+            <p class="bq-shop__cat">{{ shop.get_category_display }}{% if not shop.is_open %} · <strong>{% trans "Commandes suspendues" %}</strong>{% endif %}</p>
             {% if not is_owner %}
-            <div class="bq-shop-head__actions">
+            <div class="bq-shop__actions">
                 {% if user.is_authenticated %}
                 <form method="post" action="{% url 'boutique:shop_follow' shop.slug %}">{% csrf_token %}
                     <button type="submit" class="vz-btn vz-btn--sm {% if is_following %}vz-btn--secondary{% else %}vz-btn--primary{% endif %}" aria-pressed="{{ is_following|yesno:'true,false' }}"
                             title="{% trans 'Voir les nouveautés de cette boutique dans votre fil' %}">
-                        <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span>{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "S’abonner" %}{% endif %}<span class="vz-follow-count" data-follow-count>{{ followers_count }}</span>
+                        <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span>{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "S’abonner" %}{% endif %}
                     </button>
                 </form>
-                <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire à la boutique" %}</a>
+                <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}" title="{% trans 'Écrire à la boutique' %}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire" %}</a>
                 {% endif %}
                 {% if shop.whatsapp_number %}<a class="vz-btn vz-btn--sm vz-btn--whatsapp" href="https://wa.me/{{ shop.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
             </div>
             {% endif %}
+        </div>
+        <div class="bq-shop__about">
+            {% if shop.description %}<p class="bq-shop__desc vz-usertext">{{ shop.description }}</p>{% endif %}
+            <ul class="bq-facts bq-facts--2col">
+                {% if shop.hours_display %}<li><span class="material-icons" aria-hidden="true">schedule</span>{{ shop.hours_display }}</li>{% endif %}
+                <li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}</li>
+                {% if shop.offers_delivery %}<li><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Livraison" %} : {{ shop.formatted_delivery_fee }}{% if shop.delivery_zones %} · {{ shop.delivery_zones }}{% endif %}{% if shop.delivery_delay %} · {{ shop.delivery_delay }}{% endif %}</li>{% endif %}
+                {% if shop.offers_pickup %}<li><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Retrait en boutique" %}</li>{% endif %}
+                {% if shop.min_order %}<li><span class="material-icons" aria-hidden="true">shopping_basket</span>{% trans "Commande minimum" %} : {{ shop.formatted_min_order }}</li>{% endif %}
+            </ul>
         </div>
     </header>
 
@@ -55,9 +60,10 @@
             <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{% trans 'Chercher dans la boutique' %}" aria-label="{% trans 'Chercher dans la boutique' %}">
             <button type="submit" class="vz-btn vz-btn--secondary" aria-label="{% trans 'Rechercher' %}"><span class="material-icons" aria-hidden="true">search</span></button>
         </form>
+        {# Rayons : on en choisit un, ses articles s'affichent dessous. Sans script, ce sont des liens vers chaque rayon. #}
         {% if has_sections and not q %}
-        <nav class="vz-chip-row" aria-label="{% trans 'Rayons' %}">
-            {% for g in groups %}<a class="vz-chip" href="#rayon-{{ g.section.pk|default:'0' }}">{% if g.section %}{{ g.section.name }}{% else %}{% trans "Autres articles" %}{% endif %}</a>{% endfor %}
+        <nav class="vz-chip-row" aria-label="{% trans 'Rayons' %}" data-bq-rayons>
+            {% for g in groups %}<a class="vz-chip" href="#rayon-{{ g.section.pk|default:'0' }}" data-bq-rayon="rayon-{{ g.section.pk|default:'0' }}">{% if g.section %}{{ g.section.name }}{% else %}{% trans "Autres articles" %}{% endif %}</a>{% endfor %}
         </nav>
         {% endif %}
     </div>

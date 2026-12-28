@@ -5,7 +5,11 @@ from django.utils.translation import gettext_lazy as _
 from bazar.uploads import clean_image
 from regions import apply_region_choices
 
-from .models import Order, Product, Section, Shop
+import re
+
+from .models import DAYS, Order, Product, Section, Shop
+
+_TIME = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
 
 _IMG = {'accept': 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif', 'class': 'bq-file'}
 
@@ -30,7 +34,7 @@ class ShopForm(_ImagesMixin, forms.ModelForm):
     class Meta:
         model = Shop
         fields = ['name', 'category', 'description', 'logo', 'banner', 'phone', 'address', 'region',
-                  'opening_hours', 'currency', 'offers_pickup', 'offers_delivery', 'delivery_fee',
+                  'currency', 'offers_pickup', 'offers_delivery', 'delivery_fee',
                   'delivery_zones', 'delivery_delay', 'min_order']
         widgets = {
             'name':        forms.TextInput(attrs={'placeholder': _('Le nom de votre commerce')}),
@@ -39,7 +43,6 @@ class ShopForm(_ImagesMixin, forms.ModelForm):
             'banner':      forms.FileInput(attrs=_IMG),
             'phone':       forms.TextInput(attrs={'placeholder': _('+… (indicatif du pays)'), 'inputmode': 'tel'}),
             'address':     forms.TextInput(attrs={'placeholder': _('Ville, quartier, rue, repère')}),
-            'opening_hours':  forms.TextInput(attrs={'placeholder': _('Ex : Lun–Sam 8h–18h')}),
             'delivery_fee':   forms.NumberInput(attrs={'min': 0, 'inputmode': 'numeric'}),
             'min_order':      forms.NumberInput(attrs={'min': 0, 'inputmode': 'numeric'}),
             'delivery_zones': forms.TextInput(attrs={'placeholder': _('Ex : centre-ville et quartiers voisins')}),
@@ -50,15 +53,59 @@ class ShopForm(_ImagesMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         apply_region_choices(self)
 
+    # ── Horaires : pour chaque jour, une case « ouvert » et deux heures (champs day_N, open_N, close_N) ──
+    def hours_rows(self):
+        """Les sept lignes du formulaire, avec ce qui a été saisi ou ce qui est enregistré."""
+        saved = (self.instance.hours or {}) if self.instance and self.instance.pk else {}
+        rows = []
+        for i, label in enumerate(DAYS):
+            if self.is_bound:
+                on = bool(self.data.get(f'day_{i}'))
+                start, end = self.data.get(f'open_{i}', ''), self.data.get(f'close_{i}', '')
+            else:
+                slot = saved.get(str(i))
+                on = bool(slot)
+                start, end = slot if slot else ('', '')
+            rows.append({'i': i, 'label': label, 'on': on, 'open': start or '08:00', 'close': end or '18:00'})
+        return rows
+
+    def _clean_hours(self):
+        hours = {}
+        for i, label in enumerate(DAYS):
+            if not self.data.get(f'day_{i}'):
+                continue
+            start, end = self.data.get(f'open_{i}', '').strip()[:5], self.data.get(f'close_{i}', '').strip()[:5]
+            if not _TIME.match(start) or not _TIME.match(end):
+                self.hours_error = _('%(day)s : indiquez l\'heure d\'ouverture et l\'heure de fermeture.') % {'day': label}
+                raise ValidationError(self.hours_error)
+            if start == end:
+                self.hours_error = _('%(day)s : l\'heure de fermeture doit être différente de l\'heure d\'ouverture.') % {'day': label}
+                raise ValidationError(self.hours_error)
+            hours[str(i)] = [start, end]
+        return hours
+
     def clean(self):
         data = super().clean()
         self._clean_images()
+        self.hours_error = ''
+        self.cleaned_hours = self._clean_hours()
         if not data.get('offers_delivery') and not data.get('offers_pickup'):
             self.add_error('offers_pickup', _('Choisissez au moins la livraison ou le retrait en boutique.'))
         for name in ('delivery_fee', 'min_order'):
             if data.get(name) is not None and data[name] < 0:
                 self.add_error(name, _('Le montant ne peut pas être négatif.'))
         return data
+
+    def save(self, commit=True):
+        shop = super().save(commit=False)
+        if self.cleaned_hours:          # des horaires choisis remplacent l'ancien texte libre
+            shop.hours = self.cleaned_hours
+            shop.opening_hours = ''
+        elif shop.hours:                # tous les jours décochés
+            shop.hours = {}
+        if commit:
+            shop.save()
+        return shop
 
 
 class ProductForm(_ImagesMixin, forms.ModelForm):

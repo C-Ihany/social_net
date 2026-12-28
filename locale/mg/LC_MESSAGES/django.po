@@ -52,16 +52,16 @@ msgid "Send message"
 msgstr "Andefa Hafatra"
 
 msgid "Add friend"
-msgstr "Manampy namana"
+msgstr "Atao namana"
 
 msgid "Friend request sent"
-msgstr "Fangatahana lasa"
+msgstr "Lasa ny fangatahana"
 
 msgid "Remove friend"
-msgstr "Esory amin'ny namana"
+msgstr "Esorina @ namana"
 
 msgid "Cancel request"
-msgstr "Foano ny fangatahana"
+msgstr "Ajanona ny fangatahana"
 
 # ── Tongotry ny profily ──
 msgid "Posts"
@@ -84,7 +84,7 @@ msgid "What's on your mind?"
 msgstr "Inona no ao an-tsainao ?"
 
 msgid "Sell something"
-msgstr "Amidio zavatra"
+msgstr "Hivarotra"
 
 msgid "Photo"
 msgstr "Sary"
@@ -93,14 +93,14 @@ msgid "Video"
 msgstr "Video"
 
 msgid "Feeling"
-msgstr "Tsapa"
+msgstr "Fihetsehampo"
 
 msgid "New posts available — click to refresh"
 msgstr "Paositra vaovao — Tsindrio anavaozana azy"
 
 # ── Namana ──
 msgid "Friend requests"
-msgstr "Fangatahana namana"
+msgstr "Fangataha-namana"
 
 msgid "My friends"
 msgstr "Ireo Namako"
@@ -8931,10 +8931,10 @@ msgid "Un élément par ligne"
 msgstr "Singa iray isaky ny andalana"
 
 msgid "Ce service se prend sur place, à la boutique : il ne se commande pas en ligne."
-msgstr "Eo an-toerana, ao amin'ny fivarotana no anaovana ity tolotra ity: tsy azo afarana an-tserasera."
+msgstr "Tsy afaka commander-na en ligne io fa jifaina ato an-tsena ihany."
 
 msgid "Ce service se prend sur place, à la boutique. Il ne se commande pas en ligne."
-msgstr "Eo an-toerana, ao amin'ny fivarotana no anaovana ity tolotra ity. Tsy azo afarana an-tserasera."
+msgstr "Tsy afaka commander-na en ligne io fa jifaina ato an-tsena ihany."
 
 msgid "Sur place"
 msgstr "Eo an-toerana"
@@ -8969,3 +8969,61 @@ msgstr "Ny arahiko"
 
 msgid "S’abonner à un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous."
 msgstr "Ny fisoratana anarana amin'ny mpikambana dia mahita ny zavatra avoakany ao amin'ny pejinao, tsy mila fangatahana ho namana. Ianao irery no mahita ireto lisitra ireto."
+
+# ── Page d’une boutique ──
+msgid "Écrire"
+msgstr "Hanoratra"
+
+msgid "%(n)s abonné"
+msgid_plural "%(n)s abonnés"
+msgstr[0] "Mpanaraka %(n)s"
+msgstr[1] "Mpanaraka %(n)s"
+
+# ── Horaires d’une boutique ──
+msgid "Lun"
+msgstr "Alats"
+
+msgid "Mar"
+msgstr "Tal"
+
+msgid "Mer"
+msgstr "Alar"
+
+msgid "Jeu"
+msgstr "Alak"
+
+msgid "Ven"
+msgstr "Zom"
+
+msgid "Sam"
+msgstr "Sab"
+
+msgid "Dim"
+msgstr "Alah"
+
+msgid "Tous les jours"
+msgstr "Isan’andro"
+
+msgid "ouverture"
+msgstr "fisokafana"
+
+msgid "fermeture"
+msgstr "fikatonana"
+
+msgid "Jours et heures d'ouverture"
+msgstr "Andro sy ora isokafana"
+
+msgid "Cochez les jours où vous êtes ouvert, puis choisissez les heures."
+msgstr "Mariho ny andro isokafanao, dia safidio ny ora."
+
+msgid "Horaires affichés aujourd'hui : « %(old)s ». Ceux que vous choisissez ici les remplaceront."
+msgstr "Ora aseho ankehitriny: « %(old)s ». Izay safidinao eto no hisolo azy."
+
+msgid "Mêmes heures pour tous les jours cochés"
+msgstr "Ora mitovy ho an’ny andro voamarika rehetra"
+
+msgid "%(day)s : indiquez l'heure d'ouverture et l'heure de fermeture."
+msgstr "%(day)s: soraty ny ora isokafana sy ny ora ikatonana."
+
+msgid "%(day)s : l'heure de fermeture doit être différente de l'heure d'ouverture."
+msgstr "%(day)s: tsy tokony hitovy ny ora ikatonana sy ny ora isokafana."

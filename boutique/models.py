@@ -23,6 +23,47 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
+DAYS = [_('Lundi'), _('Mardi'), _('Mercredi'), _('Jeudi'), _('Vendredi'), _('Samedi'), _('Dimanche')]
+DAYS_SHORT = [_('Lun'), _('Mar'), _('Mer'), _('Jeu'), _('Ven'), _('Sam'), _('Dim')]
+
+
+def _clock(value):
+    """'07:30' → « 7h30 » (« 7:30 » en anglais)."""
+    from django.utils.translation import get_language
+    h, m = value.split(':')
+    if (get_language() or 'fr').startswith('en'):
+        return f'{int(h)}:{m}'
+    return f'{int(h)}h' + (m if m != '00' else '')
+
+
+def hours_summary(hours):
+    """Résumé lisible : les jours qui se suivent avec les mêmes heures sont regroupés
+    (« Lun–Sam 7h–19h · Dim 8h–12h »)."""
+    days = []
+    for i in range(7):
+        slot = (hours or {}).get(str(i))
+        if isinstance(slot, (list, tuple)) and len(slot) == 2:
+            days.append((i, tuple(slot)))
+    if not days:
+        return ''
+    runs = []
+    for i, slot in days:
+        if runs and runs[-1][1] == i - 1 and runs[-1][2] == slot:
+            runs[-1][1] = i
+        else:
+            runs.append([i, i, slot])
+    parts = []
+    for first, last, (start, end) in runs:
+        if first == 0 and last == 6:
+            label = str(_('Tous les jours'))
+        elif first == last:
+            label = str(DAYS_SHORT[first])
+        else:
+            label = f'{DAYS_SHORT[first]}–{DAYS_SHORT[last]}'
+        parts.append(f'{label} {_clock(start)}–{_clock(end)}')
+    return ' · '.join(parts)
+
+
 from regions import CURRENCY_CHOICES, DEFAULT_CURRENCY, REGION_CHOICES, currency_symbol, format_money
 
 
@@ -72,6 +113,10 @@ class Shop(models.Model):
     opening_hours = models.CharField(max_length=250, blank=True, default='', verbose_name=_('Horaires'),
                                      help_text=_('Ex : Lun–Sam 8h–18h'))
 
+    # Horaires choisis jour par jour : {"0": ["08:00", "18:00"], …}, 0 = lundi ; un jour absent est fermé.
+    # `opening_hours` reste le texte libre des boutiques créées avant ce choix.
+    hours = models.JSONField(default=dict, blank=True, verbose_name=_('Jours et heures d\'ouverture'))
+
     is_open = models.BooleanField(default=True, verbose_name=_('Ouverte (accepte les commandes)'), db_index=True)
     offers_delivery = models.BooleanField(default=True, verbose_name=_('Propose la livraison'))
     offers_pickup   = models.BooleanField(default=True, verbose_name=_('Propose le retrait en boutique'))
@@ -95,6 +140,11 @@ class Shop(models.Model):
         verbose_name = _('Boutique')
         verbose_name_plural = _('Boutiques')
         indexes = [models.Index(fields=['region', 'is_approved', 'is_active'], name='boutique_shop_region_idx')]
+
+    @property
+    def hours_display(self):
+        """Les horaires à afficher : ceux choisis jour par jour, sinon l'ancien texte libre."""
+        return hours_summary(self.hours) or self.opening_hours
 
     def __str__(self):
         return self.name
