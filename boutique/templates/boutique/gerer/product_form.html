@@ -13,7 +13,9 @@
     <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         {% if form.errors %}<div class="bq-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{% trans "Corrigez les champs signalés ci-dessous." %}</div>{% endif %}
-        <section class="vz-card vz-card--panel bq-block">
+        <section class="vz-card vz-card--panel bq-block" data-bq-kind>
+            {% include 'boutique/_radios.html' with field=form.kind %}
+            <p class="bq-muted bq-kind-help" data-bq-service-only><span class="material-icons" aria-hidden="true">info</span>{% trans "Un service se prend chez vous : jeu à la minute, impression, connexion, réparation… Il n’a ni panier ni stock. Indiquez le tarif et ce qu’il couvre." %}</p>
             {% include 'boutique/_field.html' with field=form.name %}
             <div class="bq-row2">
                 <div class="vz-field{% if form.price.errors %} has-error{% endif %}">
@@ -21,9 +23,14 @@
                     {{ form.price }}
                     {% for e in form.price.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
                 </div>
-                {% include 'boutique/_field.html' with field=form.stock %}
+                {% include 'boutique/_field.html' with field=form.price_unit %}
             </div>
+            <div data-bq-article-only>{% include 'boutique/_field.html' with field=form.stock %}</div>
             {% include 'boutique/_field.html' with field=form.section %}
+            <div class="bq-row2">
+                {% include 'boutique/_field.html' with field=form.options_title %}
+                {% include 'boutique/_field.html' with field=form.options %}
+            </div>
             {% include 'boutique/_field.html' with field=form.description %}
             <div class="vz-field{% if form.image.errors %} has-error{% endif %}">
                 <label for="{{ form.image.id_for_label }}">{% trans "Photo" %}</label>

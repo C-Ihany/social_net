@@ -35,7 +35,7 @@
     {% if user.is_authenticated %}
     <nav class="vz-segmented gp-tabs" aria-label="{% trans 'Filtrer' %}">
         <a href="?tab=all{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'all' %}active{% endif %}">{% trans "All" %}</a>
-        <a href="?tab=followed{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'followed' %}active{% endif %}">{% trans "Je suis" %}</a>
+        <a href="?tab=followed{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'followed' %}active{% endif %}">{% trans "Mes abonnements" %}</a>
         <a href="?tab=mine{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'mine' %}active{% endif %}">{% trans "Mes pages" %}</a>
     </nav>
     {% endif %}
@@ -81,11 +81,11 @@
                     {% if page.creator_id == user.id %}
                     <span class="vz-chip vz-chip--sm vz-chip--accent vz-chip--static"><i class="material-icons" aria-hidden="true">edit</i> {% trans "Ma page" %}</span>
                     {% elif page.id in followed_ids %}
-                    <span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><i class="material-icons" aria-hidden="true">check</i> {% trans "Abonné" %}</span>
+                    <span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><i class="material-icons" aria-hidden="true">check</i> {% trans "Abonné" %}<span class="vz-follow-count" data-follow-count>{{ page.num_members }}</span></span>
                     {% elif user.is_authenticated %}
                     <form method="post" action="{% url 'group:join' page.slug %}">
                         {% csrf_token %}
-                        <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm"><i class="material-icons" aria-hidden="true">add</i> {% trans "Suivre" %}</button>
+                        <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm"><i class="material-icons" aria-hidden="true">add</i> {% trans "S’abonner" %}<span class="vz-follow-count" data-follow-count>{{ page.num_members }}</span></button>
                     </form>
                     {% else %}
                     <a href="{% url 'group:detail' page.slug %}" class="vz-btn vz-btn--ghost vz-btn--sm">{% trans "View" %}</a>

@@ -66,11 +66,11 @@ def shop_product_payload(product):
         'ref':       'boutique:%d' % product.pk,
         'id':        product.pk,
         'title':     product.name,
-        'price':     product.formatted_price,
+        'price':     product.price_label,
         'image':     _image_url(product.image),
         'seller':    shop.name,
         'url':       product.get_absolute_url(),
-        'cta':       _('Commander') if shop.can_order else _('Voir'),
+        'cta':       _('Commander') if (shop.can_order and not product.is_service) else _('Voir'),
         'available': available,
         'badge':     _('Boutique'),
     }

@@ -2149,3 +2149,7 @@ html.vz-ptr-on { overscroll-behavior-y: contain; }
    qu'il a été écrit — retours à la ligne, lignes vides et espaces conservés. */
 .vz-usertext { white-space: pre-wrap; overflow-wrap: anywhere; }
 span.vz-usertext { display: block; }
+
+/* Nombre d'abonnés porté par un bouton « S'abonner » */
+.vz-follow-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; margin-left: .45em; padding: .05em .45em;
+    border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 16%, transparent); font-size: .82em; font-weight: 800; line-height: 1.5; }

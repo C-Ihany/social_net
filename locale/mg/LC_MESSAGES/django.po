@@ -8895,3 +8895,77 @@ msgstr "fivarotana"
 
 msgid "abonné"
 msgstr "mpanaraka"
+
+# ── Services sur place ──
+msgid "Article à vendre"
+msgstr "Entana amidy"
+
+msgid "Service sur place"
+msgstr "Tolotra eo an-toerana"
+
+msgid "Pour"
+msgstr "Ho an'ny"
+
+msgid "Ce que couvre ce prix : 15 min, l’heure, la page, le kg… Laissez vide pour un prix à la pièce."
+msgstr "Izay voarakotr'io vidiny io: 15 min, ora iray, pejy iray, kilao… Avelao ho banga raha vidiny isaky ny singa."
+
+msgid "Titre de la liste"
+msgstr "Lohatenin'ny lisitra"
+
+msgid "Ex : Jeux disponibles, Formats, Parfums"
+msgstr "Oh: Lalao misy, Endrika, Tsiro"
+
+msgid "Liste au choix"
+msgstr "Lisitra azo isafidianana"
+
+msgid "Un élément par ligne. Ils s’affichent en liste claire sous le prix."
+msgstr "Singa iray isaky ny andalana. Aseho ho lisitra mazava eo ambanin'ny vidiny izy ireo."
+
+msgid "Ex : 15 min, l’heure, la page"
+msgstr "Oh: 15 min, ora iray, pejy iray"
+
+msgid "Ex : Jeux disponibles"
+msgstr "Oh: Lalao misy"
+
+msgid "Un élément par ligne"
+msgstr "Singa iray isaky ny andalana"
+
+msgid "Ce service se prend sur place, à la boutique : il ne se commande pas en ligne."
+msgstr "Eo an-toerana, ao amin'ny fivarotana no anaovana ity tolotra ity: tsy azo afarana an-tserasera."
+
+msgid "Ce service se prend sur place, à la boutique. Il ne se commande pas en ligne."
+msgstr "Eo an-toerana, ao amin'ny fivarotana no anaovana ity tolotra ity. Tsy azo afarana an-tserasera."
+
+msgid "Sur place"
+msgstr "Eo an-toerana"
+
+msgid "Au choix"
+msgstr "Azo isafidianana"
+
+msgid "service sur place"
+msgstr "tolotra eo an-toerana"
+
+msgid "Un service se prend chez vous : jeu à la minute, impression, connexion, réparation… Il n’a ni panier ni stock. Indiquez le tarif et ce qu’il couvre."
+msgstr "Ny tolotra dia atao ao aminao: lalao isa-minitra, fanontana, fidirana aterineto, fanamboarana… Tsy misy harona na tahiry. Lazao ny sarany sy izay voarakony."
+
+# ── Bouton « S’abonner » ──
+msgid "S’abonner"
+msgstr "Hisoratra anarana"
+
+msgid "S’abonner à la page"
+msgstr "Hisoratra anarana amin'ny pejy"
+
+msgid "Se connecter pour s’abonner"
+msgstr "Midira mba hisoratra anarana"
+
+msgid "Se désabonner de cette page ?"
+msgstr "Hiala amin'ity pejy ity ve?"
+
+msgid "Ouvrez le profil d’un membre et touchez « S’abonner » pour voir ses publications dans votre fil."
+msgstr "Sokafy ny mombamomba ny mpikambana iray dia tsindrio ny « Hisoratra anarana » mba hahitana ny zavatra avoakany ao amin'ny pejinao."
+
+msgid "Mes abonnements"
+msgstr "Ny arahiko"
+
+msgid "S’abonner à un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous."
+msgstr "Ny fisoratana anarana amin'ny mpikambana dia mahita ny zavatra avoakany ao amin'ny pejinao, tsy mila fangatahana ho namana. Ianao irery no mahita ireto lisitra ireto."

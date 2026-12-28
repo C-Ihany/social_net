@@ -47,7 +47,7 @@
                     <i class="material-icons" aria-hidden="true">{{ group.category|vz_group_icon }}</i>
                     {{ group.get_category_display }}
                 </span>
-                <span><span class="material-icons">{% if is_page %}rss_feed{% else %}group{% endif %}</span> {{ group.member_count }} {% if is_page %}{% trans "abonnés" %}{% else %}{% trans "members" %}{% endif %}</span>
+                <span><span class="material-icons">{% if is_page %}rss_feed{% else %}group{% endif %}</span> {% if is_page %}{{ member_count }}{% else %}{{ group.member_count }}{% endif %} {% if is_page %}{% trans "abonnés" %}{% else %}{% trans "members" %}{% endif %}</span>
                 <span><span class="material-icons">schedule</span> {{ group.created_at|date:"d M Y" }}</span>
             </div>
             {% if group.description %}<p class="gd-desc vz-usertext">{{ group.description }}</p>{% endif %}
@@ -67,12 +67,12 @@
                 <form method="post" action="{% url 'group:join' group.slug %}" class="gd-inline-form">
                     {% csrf_token %}
                     <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm">
-                        <span class="material-icons" aria-hidden="true">add</span> {% if is_page %}{% trans "Suivre la page" %}{% else %}{% trans "Join group" %}{% endif %}
+                        <span class="material-icons" aria-hidden="true">add</span> {% if is_page %}{% trans "S’abonner à la page" %}<span class="vz-follow-count" data-follow-count>{{ member_count }}</span>{% else %}{% trans "Join group" %}{% endif %}
                     </button>
                 </form>
                 {% else %}
                 <a class="vz-btn vz-btn--primary vz-btn--sm" href="{% url 'login' %}?next={{ request.path|urlencode }}">
-                    <span class="material-icons" aria-hidden="true">login</span> {% if is_page %}{% trans "Se connecter pour suivre" %}{% else %}{% trans "Sign in to join" %}{% endif %}
+                    <span class="material-icons" aria-hidden="true">login</span> {% if is_page %}{% trans "Se connecter pour s’abonner" %}{% else %}{% trans "Sign in to join" %}{% endif %}
                 </a>
                 {% endif %}
             {% endif %}
@@ -99,11 +99,11 @@
             {% endif %}
             {% if is_member and request.user != group.creator %}
             <form method="post" action="{% url 'group:leave' group.slug %}" class="gd-inline-form"
-                  data-vz-confirm="{% if is_page %}{% trans 'Ne plus suivre cette page ?' %}{% else %}{% trans 'Quitter ce groupe ?' %}{% endif %}" data-vz-danger>
+                  data-vz-confirm="{% if is_page %}{% trans 'Se désabonner de cette page ?' %}{% else %}{% trans 'Quitter ce groupe ?' %}{% endif %}" data-vz-danger>
                 {% csrf_token %}
                 {% if is_page %}
                 <button type="submit" class="vz-btn vz-btn--secondary vz-btn--sm">
-                    <span class="material-icons" aria-hidden="true">check</span> {% trans "Abonné" %}
+                    <span class="material-icons" aria-hidden="true">check</span> {% trans "Abonné" %}<span class="vz-follow-count" data-follow-count>{{ member_count }}</span>
                 </button>
                 {% else %}
                 <button type="submit" class="vz-btn vz-btn--danger-soft vz-btn--sm">

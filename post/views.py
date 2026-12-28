@@ -872,10 +872,13 @@ def follow_lists(request):
             .order_by('-follower_links__id')
     page = Paginator(qs, 30).get_page(request.GET.get('page'))
     mine = Follow.followed_ids(request.user)
+    from django.db.models import Count
+    counts = dict(Follow.objects.filter(followed_id__in=[m.pk for m in page], follower__is_active=True)
+                  .values_list('followed_id').annotate(n=Count('id')))
     return render(request, 'post/follow_lists.html', {
         'tab': tab, 'page_obj': page,
         'filters_qs': 'tab=abonnements' if tab == 'abonnements' else '',
-        'members': [(m, m.pk in mine) for m in page],
+        'members': [(m, m.pk in mine, counts.get(m.pk, 0)) for m in page],
         'followers_count': Follow.objects.filter(followed=request.user, follower__is_active=True).count(),
         'following_count': Follow.objects.filter(follower=request.user, followed__is_active=True).count(),
     })

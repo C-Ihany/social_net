@@ -66,8 +66,13 @@ class ProductForm(_ImagesMixin, forms.ModelForm):
 
     class Meta:
         model = Product
-        fields = ['name', 'section', 'price', 'stock', 'description', 'image', 'is_available']
+        fields = ['kind', 'name', 'section', 'price', 'price_unit', 'stock', 'options_title', 'options',
+                  'description', 'image', 'is_available']
         widgets = {
+            'kind':        forms.RadioSelect(),
+            'price_unit':  forms.TextInput(attrs={'placeholder': _('Ex : 15 min, l’heure, la page')}),
+            'options_title': forms.TextInput(attrs={'placeholder': _('Ex : Jeux disponibles')}),
+            'options':     forms.Textarea(attrs={'rows': 5, 'placeholder': _('Un élément par ligne')}),
             'name':        forms.TextInput(attrs={'placeholder': _('Ex : Riz parfumé 5 kg')}),
             'price':       forms.NumberInput(attrs={'min': 0, 'inputmode': 'numeric'}),
             'stock':       forms.NumberInput(attrs={'min': 0, 'inputmode': 'numeric', 'placeholder': _('Non suivi')}),
@@ -79,6 +84,10 @@ class ProductForm(_ImagesMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['section'].queryset = Section.objects.filter(shop=shop)
         self.fields['section'].empty_label = _('Sans rayon')
+        self.fields['kind'].required = False      # absent = article à vendre
+
+    def clean_kind(self):
+        return self.cleaned_data.get('kind') or Product.ARTICLE
 
     def clean_price(self):
         price = self.cleaned_data['price']
@@ -89,6 +98,8 @@ class ProductForm(_ImagesMixin, forms.ModelForm):
     def clean(self):
         data = super().clean()
         self._clean_images()
+        if data.get('kind') == Product.SERVICE:
+            data['stock'] = None          # un service n'a pas de stock
         return data
 
 

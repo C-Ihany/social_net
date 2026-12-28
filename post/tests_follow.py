@@ -119,3 +119,11 @@ class FollowTests(TestCase):
         self.toggle(self.bob)
         self.bob.delete()
         self.assertFalse(Follow.objects.exists())
+
+    def test_buttons_carry_the_follower_count(self):
+        Follow.objects.create(follower=self.cleo, followed=self.bob)
+        Follow.objects.create(follower=self.bob, followed=self.ana)
+        html = self.client.get(reverse('account:view', args=[self.bob.pk])).content.decode()
+        self.assertIn('data-follow-count>1<', html)
+        html = self.client.get(reverse('post:follow-lists')).content.decode()   # bob me suit ; il a 1 abonné
+        self.assertIn('data-follow-count>1<', html)

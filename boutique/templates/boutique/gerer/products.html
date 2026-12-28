@@ -49,7 +49,7 @@
             <a class="bq-line__thumb" href="{% url 'boutique:product_edit' shop.slug p.pk %}" tabindex="-1" aria-hidden="true">{% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy">{% else %}<i class="material-icons">inventory_2</i>{% endif %}</a>
             <div class="bq-line__main">
                 <a class="bq-line__name" href="{% url 'boutique:product_edit' shop.slug p.pk %}">{{ p.name }}</a>
-                <span class="bq-line__unit">{{ p.formatted_price }}{% if p.section %} · {{ p.section.name }}{% endif %} · {% if p.stock is None %}{% trans "stock non suivi" %}{% elif p.stock == 0 %}<strong class="bq-danger">{% trans "épuisé" %}</strong>{% else %}{% blocktrans with s=p.stock %}{{ s }} en stock{% endblocktrans %}{% endif %}</span>
+                <span class="bq-line__unit">{{ p.price_label }}{% if p.section %} · {{ p.section.name }}{% endif %} · {% if p.is_service %}{% trans "service sur place" %}{% elif p.stock is None %}{% trans "stock non suivi" %}{% elif p.stock == 0 %}<strong class="bq-danger">{% trans "épuisé" %}</strong>{% else %}{% blocktrans with s=p.stock %}{{ s }} en stock{% endblocktrans %}{% endif %}</span>
             </div>
             <div class="bq-stock__actions">
                 <form method="post" action="{% url 'boutique:product_toggle' shop.slug p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">

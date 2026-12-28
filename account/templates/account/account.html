@@ -192,9 +192,9 @@
                 <button type="button" class="vz-btn {% if is_following %}vz-btn--secondary{% else %}vz-btn--tonal{% endif %}" id="profile-follow-btn"
                         data-following="{{ is_following|yesno:'1,0' }}" aria-pressed="{{ is_following|yesno:'true,false' }}"
                         data-url="{% url 'post:follow' user_id=id %}"
-                        data-on="{% trans 'Abonné' %}" data-off="{% trans 'Suivre' %}"
+                        data-on="{% trans 'Abonné' %}" data-off="{% trans 'S’abonner' %}"
                         title="{% trans 'Voir ses publications dans votre fil, sans demande d’ami' %}">
-                    <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span><span class="profile-follow-label">{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "Suivre" %}{% endif %}</span>
+                    <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span><span class="profile-follow-label">{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "S’abonner" %}{% endif %}</span><span class="vz-follow-count" data-follow-count>{{ followers_count }}</span>
                 </button>
                 {% endif %}
                 {% if request.user.is_authenticated and not is_self %}
@@ -1271,6 +1271,7 @@ window.vzToggleBlock = function(userId, btn) {
             btn.querySelector('.profile-follow-label').textContent = d.following ? btn.dataset.on : btn.dataset.off;
             var n = document.getElementById('profile-followers-val');
             if (n) n.textContent = d.followers;
+            btn.querySelectorAll('[data-follow-count]').forEach(function (c) { c.textContent = d.followers; });
             vzToast(d.following ? '{% trans "Vous suivez ce membre : ses publications apparaîtront dans votre fil."|escapejs %}'
                                 : '{% trans "Vous ne suivez plus ce membre."|escapejs %}', 'success');
         })

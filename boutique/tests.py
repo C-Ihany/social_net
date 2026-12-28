@@ -620,3 +620,75 @@ class FollowAndAnnounceTests(Base):
         self.announce(self.rice)
         self.rice.delete()
         self.assertIsNone(Post.objects.get().shop_product)
+
+
+class ServiceTests(Base):
+    """Un service se prend sur place : tarif à l'unité, liste au choix, ni panier ni stock."""
+
+    def setUp(self):
+        super().setUp()
+        self.game = Product.objects.create(
+            shop=self.shop, name='Jeux PS4', price=1000, kind=Product.SERVICE, price_unit='15 min',
+            options_title='Jeux disponibles', options='Call of Duty\n\n  2K25 \nGran Turismo Sport', stock=1)
+
+    def test_price_label_and_options(self):
+        self.assertEqual(self.game.price_label, f'{self.game.formatted_price} / 15 min')
+        self.assertEqual(self.game.option_list, ['Call of Duty', '2K25', 'Gran Turismo Sport'])
+        self.assertEqual(self.rice.price_label, self.rice.formatted_price)
+
+    def test_service_ignores_stock(self):
+        self.game.stock = 0
+        self.assertTrue(self.game.in_stock)
+        self.assertFalse(self.game.low_stock)
+        self.assertFalse(self.game.orderable)
+        self.assertTrue(self.rice.orderable)
+
+    def test_service_cannot_go_to_the_cart(self):
+        self.login(self.buyer)
+        self.add(self.game)
+        self.assertFalse(CartLine.objects.filter(product=self.game).exists())
+        self.add(self.rice)
+        self.assertTrue(CartLine.objects.filter(product=self.rice).exists())
+
+    def test_pages_show_the_service_clearly(self):
+        self.login(self.buyer)
+        html = self.client.get(self.game.get_absolute_url()).content.decode()
+        self.assertIn('/ 15 min', html)
+        self.assertIn('Jeux disponibles', html)
+        self.assertIn('<li>Gran Turismo Sport</li>', html)
+        self.assertIn('bq-onsite', html)
+        self.assertNotIn('en stock', html)
+        self.assertNotIn(reverse('boutique:cart_add', args=[self.shop.slug, self.game.pk]), html)
+        shop = self.client.get(self.shop.get_absolute_url()).content.decode()
+        self.assertIn('Sur place', shop)
+        self.assertNotIn(reverse('boutique:cart_add', args=[self.shop.slug, self.game.pk]), shop)
+        self.assertIn(reverse('boutique:cart_add', args=[self.shop.slug, self.rice.pk]), shop)
+
+    def test_form_saves_a_service_without_stock(self):
+        self.login(self.owner)
+        self.client.post(reverse('boutique:product_new', args=[self.shop.slug]), {
+            'kind': 'service', 'name': 'Impression', 'price': 500, 'price_unit': 'la page', 'stock': 7,
+            'options_title': 'Formats', 'options': 'A4\nA3', 'is_available': 'on'})
+        p = Product.objects.get(name='Impression')
+        self.assertTrue(p.is_service)
+        self.assertIsNone(p.stock)
+        self.assertEqual(p.option_list, ['A4', 'A3'])
+
+    def test_article_turned_into_service_leaves_carts(self):
+        self.login(self.buyer)
+        self.add(self.rice)
+        self.login(self.owner)
+        self.client.post(reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk]), {
+            'kind': 'service', 'name': 'Riz', 'price': 10000, 'is_available': 'on'})
+        self.assertFalse(CartLine.objects.filter(product=self.rice).exists())
+
+    def test_announced_service_shows_its_unit(self):
+        from post.models import Post
+        from post.products import shop_product_payload
+        self.login(self.owner)
+        self.client.post(reverse('boutique:product_announce', args=[self.shop.slug, self.game.pk]))
+        self.assertIn('/ 15 min', Post.objects.get(shop_product=self.game).body)
+        payload = shop_product_payload(self.game)
+        self.assertTrue(payload['available'])
+        self.assertIn('/ 15 min', payload['price'])
+        self.assertEqual(payload['cta'], 'Voir')

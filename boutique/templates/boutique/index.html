@@ -60,6 +60,7 @@
                 <div class="vz-card__meta">
                     <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">place</i><span>{{ shop.address }}</span></span>
                     <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">inventory_2</i><span>{% blocktrans count n=shop.n_products %}{{ n }} article{% plural %}{{ n }} articles{% endblocktrans %}</span></span>
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">rss_feed</i><span>{{ shop.n_followers }} {% trans "abonnés" %}</span></span>
                     {% if shop.offers_delivery %}<span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">local_shipping</i><span>{% trans "Livraison" %}</span></span>{% endif %}
                 </div>
             </div>

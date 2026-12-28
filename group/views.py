@@ -317,7 +317,8 @@ def page_list(request):
     category = request.GET.get('cat', '').strip()
     tab      = request.GET.get('tab', 'all')
     qs = (Group.objects.filter(kind=Group.KIND_PAGE, creator__is_active=True)
-          .annotate(num_members=Count('memberships')).select_related('creator'))
+          .annotate(num_members=Count('memberships', filter=~Q(memberships__role=GroupMembership.ADMIN)))
+          .select_related('creator'))
     if query:
         qs = qs.filter(Q(name__icontains=query) | Q(description__icontains=query))
     if category:
@@ -444,6 +445,8 @@ def group_detail(request, slug):
     # ── Statistiques ──────────────────────────────────────────────
     post_count   = Post.objects.filter(group=group).count()
     member_count = group.memberships.count()
+    if is_page:      # abonnés d'une page : sans qui la gère
+        member_count = group.memberships.exclude(role=GroupMembership.ADMIN).count()
 
     return render(request, 'group/group_detail.html', {
         'group':              group,

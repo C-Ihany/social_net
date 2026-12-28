@@ -79,7 +79,8 @@ def index(request):
     cat = request.GET.get('cat', '')
     country = request.GET.get('pays', '')
     shops = (Shop.objects.filter(is_approved=True, is_active=True, owner__is_active=True)
-             .annotate(n_products=Count('products', filter=Q(products__is_available=True)))
+             .annotate(n_products=Count('products', filter=Q(products__is_available=True), distinct=True),
+                       n_followers=Count('followers', distinct=True))
              .order_by('-is_open', '-created_at'))
     if q:
         shops = shops.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(address__icontains=q)
@@ -188,6 +189,8 @@ def cart_add(request, slug, pk):
         error = _('Vous ne pouvez pas commander dans votre propre boutique.')
     elif not shop.can_order:
         error = _('Cette boutique ne prend pas de commande pour le moment.')
+    elif product.is_service:
+        error = _('Ce service se prend sur place, à la boutique : il ne se commande pas en ligne.')
     elif not product.in_stock:
         error = _('Cet article n\'est plus disponible.')
     if error is None:

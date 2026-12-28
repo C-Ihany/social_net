@@ -117,7 +117,7 @@ def announce_product(product, author):
         return None
     if Post.objects.filter(shop_product=product, post_date=timezone.localdate()).exists():
         return None
-    body = f'{escape(product.name)} — {escape(product.formatted_price)}'
+    body = f'{escape(product.name)} — {escape(product.price_label)}'
     if product.description:
         text = product.description.strip()
         body += '\n\n' + escape(text[:400] + ('…' if len(text) > 400 else ''))
@@ -168,6 +168,9 @@ def product_form(request, slug, pk=None):
             item = form.save(commit=False)
             item.shop = shop
             item.save()
+            if item.is_service:           # devenu un service : il sort des paniers
+                from .models import CartLine
+                CartLine.objects.filter(product=item).delete()
             if product is None and request.POST.get('announce') and announce_product(item, request.user):
                 messages.success(request, _('Article enregistré et annoncé à vos abonnés.'))
             else:

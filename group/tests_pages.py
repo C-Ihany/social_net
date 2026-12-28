@@ -139,3 +139,11 @@ class PageTests(TestCase):
     def test_profile_links_to_the_members_pages(self):
         html = self.client.get(reverse('account:view', args=[self.artist.pk])).content.decode()
         self.assertIn(reverse('group:detail', args=[self.page.slug]), html)
+
+    def test_follower_count_leaves_the_creator_out_and_shows_on_buttons(self):
+        self.follow(self.fan)
+        self.client.force_login(self.other)
+        html = self.client.get(reverse('group:detail', args=[self.page.slug])).content.decode()
+        self.assertIn('data-follow-count>1<', html)
+        listing = self.client.get(reverse('group:page-list')).content.decode()
+        self.assertIn('data-follow-count>1<', listing)

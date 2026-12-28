@@ -14,20 +14,20 @@
                 <span class="material-icons" aria-hidden="true">rss_feed</span>
                 {% trans "Abonnés et abonnements" %}
             </h1>
-            <p class="vz-page-sub">{% trans "Suivre un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous." %}</p>
+            <p class="vz-page-sub">{% trans "S’abonner à un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous." %}</p>
         </div>
     </div>
 
     <div class="fl-tools">
         <div class="vz-segmented" role="group" aria-label="{% trans 'Filtrer' %}">
             <a class="vz-seg{% if tab == 'abonnes' %} active{% endif %}" href="{% url 'post:follow-lists' %}"{% if tab == 'abonnes' %} aria-current="page"{% endif %}>{% trans "Mes abonnés" %} · {{ followers_count }}</a>
-            <a class="vz-seg{% if tab == 'abonnements' %} active{% endif %}" href="{% url 'post:follow-lists' %}?tab=abonnements"{% if tab == 'abonnements' %} aria-current="page"{% endif %}>{% trans "Je suis" %} · {{ following_count }}</a>
+            <a class="vz-seg{% if tab == 'abonnements' %} active{% endif %}" href="{% url 'post:follow-lists' %}?tab=abonnements"{% if tab == 'abonnements' %} aria-current="page"{% endif %}>{% trans "Mes abonnements" %} · {{ following_count }}</a>
         </div>
     </div>
 
     {% if members %}
     <div class="vz-stack">
-        {% for member, i_follow in members %}
+        {% for member, i_follow, n_followers in members %}
         <div class="vz-card vz-card--row fl-card">
             <a class="vz-card__avatar-wrap" href="{% url 'account:view' user_id=member.pk %}">
                 <img class="vz-card__avatar" src="{{ member.profile_image.url }}" alt="" loading="lazy">
@@ -40,7 +40,7 @@
             <div class="vz-card__actions vz-card__actions--end">
                 <button type="button" class="vz-btn vz-btn--sm {% if i_follow %}vz-btn--secondary{% else %}vz-btn--tonal{% endif %} js-follow"
                         data-url="{% url 'post:follow' user_id=member.pk %}" aria-pressed="{{ i_follow|yesno:'true,false' }}">
-                    <span class="material-icons" aria-hidden="true">{% if i_follow %}check{% else %}add{% endif %}</span><span class="js-follow-label">{% if i_follow %}{% trans "Abonné" %}{% else %}{% trans "Suivre" %}{% endif %}</span>
+                    <span class="material-icons" aria-hidden="true">{% if i_follow %}check{% else %}add{% endif %}</span><span class="js-follow-label">{% if i_follow %}{% trans "Abonné" %}{% else %}{% trans "S’abonner" %}{% endif %}</span><span class="vz-follow-count" data-follow-count>{{ n_followers }}</span>
                 </button>
             </div>
         </div>
@@ -55,7 +55,7 @@
         <p class="vz-empty-text">{% trans "Publiez : les membres qui aiment vos publications pourront s’abonner depuis votre profil." %}</p>
         {% else %}
         <div class="vz-empty-title">{% trans "Vous ne suivez personne" %}</div>
-        <p class="vz-empty-text">{% trans "Ouvrez le profil d’un membre et touchez « Suivre » pour voir ses publications dans votre fil." %}</p>
+        <p class="vz-empty-text">{% trans "Ouvrez le profil d’un membre et touchez « S’abonner » pour voir ses publications dans votre fil." %}</p>
         <a href="{% url 'recherche' %}" class="vz-btn vz-btn--primary">
             <span class="material-icons" aria-hidden="true">person_search</span>{% trans "Find people" %}
         </a>
@@ -67,7 +67,7 @@
 
 <script>
 (function () {
-    var ON = '{% trans "Abonné"|escapejs %}', OFF = '{% trans "Suivre"|escapejs %}';
+    var ON = '{% trans "Abonné"|escapejs %}', OFF = '{% trans "S’abonner"|escapejs %}';
     function cookie(name) {
         var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
         return m ? decodeURIComponent(m[1]) : '';
@@ -86,6 +86,7 @@
                 btn.classList.toggle('vz-btn--tonal', !d.following);
                 btn.querySelector('.material-icons').textContent = d.following ? 'check' : 'add';
                 btn.querySelector('.js-follow-label').textContent = d.following ? ON : OFF;
+                btn.querySelector('[data-follow-count]').textContent = d.followers;
             })
             .catch(function () { btn.classList.remove('is-loading'); });
         });

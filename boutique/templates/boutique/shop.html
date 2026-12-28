@@ -39,7 +39,7 @@
                 <form method="post" action="{% url 'boutique:shop_follow' shop.slug %}">{% csrf_token %}
                     <button type="submit" class="vz-btn vz-btn--sm {% if is_following %}vz-btn--secondary{% else %}vz-btn--primary{% endif %}" aria-pressed="{{ is_following|yesno:'true,false' }}"
                             title="{% trans 'Voir les nouveautés de cette boutique dans votre fil' %}">
-                        <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span>{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "Suivre" %}{% endif %}
+                        <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span>{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "S’abonner" %}{% endif %}<span class="vz-follow-count" data-follow-count>{{ followers_count }}</span>
                     </button>
                 </form>
                 <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire à la boutique" %}</a>

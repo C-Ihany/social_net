@@ -168,13 +168,27 @@ class Section(models.Model):
 
 
 class Product(models.Model):
+    # Un article se met au panier et se commande. Un service se prend sur place, à la
+    # boutique (jeu à la minute, impression, connexion…) : ni panier ni stock, mais un
+    # tarif à l'unité et, au besoin, une liste de ce qui est proposé.
+    ARTICLE = 'article'
+    SERVICE = 'service'
+    KIND_CHOICES = [(ARTICLE, _('Article à vendre')), (SERVICE, _('Service sur place'))]
+
     shop    = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='products', verbose_name=_('Boutique'))
+    kind    = models.CharField(max_length=10, choices=KIND_CHOICES, default=ARTICLE, verbose_name=_('Type'))
     section = models.ForeignKey(Section, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name='products', verbose_name=_('Rayon'))
     name        = models.CharField(max_length=140, verbose_name=_("Nom de l'article"))
     description = models.TextField(blank=True, default='', verbose_name=_('Description'),
                                    help_text=_('Taille, couleur, poids, matière, conditionnement…'))
     price = models.DecimalField(max_digits=12, decimal_places=0, verbose_name=_('Prix'))
+    price_unit = models.CharField(max_length=40, blank=True, default='', verbose_name=_('Pour'),
+                                  help_text=_('Ce que couvre ce prix : 15 min, l’heure, la page, le kg… Laissez vide pour un prix à la pièce.'))
+    options_title = models.CharField(max_length=60, blank=True, default='', verbose_name=_('Titre de la liste'),
+                                     help_text=_('Ex : Jeux disponibles, Formats, Parfums'))
+    options = models.TextField(blank=True, default='', max_length=2000, verbose_name=_('Liste au choix'),
+                               help_text=_('Un élément par ligne. Ils s’affichent en liste claire sous le prix.'))
     image = models.ImageField(upload_to='boutique/articles/%Y/%m/', null=True, blank=True, verbose_name=_('Photo'))
     # Vide = stock non suivi (l'article reste commandable tant qu'il est « en vente »)
     stock = models.PositiveIntegerField(null=True, blank=True, verbose_name=_('Quantité en stock'),
@@ -201,7 +215,27 @@ class Product(models.Model):
         return _fmt(self.price, self.shop.currency)
 
     @property
+    def is_service(self):
+        return self.kind == self.SERVICE
+
+    @property
+    def price_label(self):
+        """Prix affiché : « 1 000 Ar / 15 min » quand une unité est donnée."""
+        return f'{self.formatted_price} / {self.price_unit}' if self.price_unit else self.formatted_price
+
+    @property
+    def option_list(self):
+        return [line.strip() for line in self.options.splitlines() if line.strip()][:60]
+
+    @property
+    def orderable(self):
+        """Peut aller au panier : un article en vente et en stock (jamais un service)."""
+        return not self.is_service and self.in_stock
+
+    @property
     def in_stock(self):
+        if self.is_service:
+            return self.is_available
         return self.is_available and (self.stock is None or self.stock > 0)
 
     @property
@@ -211,7 +245,7 @@ class Product(models.Model):
 
     @property
     def low_stock(self):
-        return self.stock is not None and 0 < self.stock <= 3
+        return not self.is_service and self.stock is not None and 0 < self.stock <= 3
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

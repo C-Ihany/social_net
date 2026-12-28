@@ -90,4 +90,16 @@
         });
         syncReview();
     }
+    /* ── Fiche d'un article : un service n'a pas de stock ── */
+    var kindBox = document.querySelector('[data-bq-kind]');
+    if (kindBox) {
+        var syncKind = function () {
+            var checked = kindBox.querySelector('input[name="kind"]:checked');
+            var service = !!checked && checked.value === 'service';
+            kindBox.querySelectorAll('[data-bq-article-only]').forEach(function (el) { el.hidden = service; });
+            kindBox.querySelectorAll('[data-bq-service-only]').forEach(function (el) { el.hidden = !service; });
+        };
+        kindBox.querySelectorAll('input[name="kind"]').forEach(function (input) { input.addEventListener('change', syncKind); });
+        syncKind();
+    }
 })();

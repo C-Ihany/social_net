@@ -8576,7 +8576,7 @@ msgid "abonnés"
 msgstr "followers"
 
 msgid "Abonné"
-msgstr "Following"
+msgstr "Subscribed"
 
 msgid "Suivre"
 msgstr "Follow"
@@ -8816,3 +8816,77 @@ msgstr "shop"
 
 msgid "abonné"
 msgstr "follower"
+
+# ── Services sur place ──
+msgid "Article à vendre"
+msgstr "Item for sale"
+
+msgid "Service sur place"
+msgstr "On-site service"
+
+msgid "Pour"
+msgstr "For"
+
+msgid "Ce que couvre ce prix : 15 min, l’heure, la page, le kg… Laissez vide pour un prix à la pièce."
+msgstr "What this price covers: 15 min, an hour, a page, a kg… Leave empty for a price per item."
+
+msgid "Titre de la liste"
+msgstr "List title"
+
+msgid "Ex : Jeux disponibles, Formats, Parfums"
+msgstr "E.g. Available games, Sizes, Flavours"
+
+msgid "Liste au choix"
+msgstr "List of choices"
+
+msgid "Un élément par ligne. Ils s’affichent en liste claire sous le prix."
+msgstr "One item per line. They are shown as a clear list under the price."
+
+msgid "Ex : 15 min, l’heure, la page"
+msgstr "E.g. 15 min, an hour, a page"
+
+msgid "Ex : Jeux disponibles"
+msgstr "E.g. Available games"
+
+msgid "Un élément par ligne"
+msgstr "One item per line"
+
+msgid "Ce service se prend sur place, à la boutique : il ne se commande pas en ligne."
+msgstr "This service is provided on site, at the shop: it cannot be ordered online."
+
+msgid "Ce service se prend sur place, à la boutique. Il ne se commande pas en ligne."
+msgstr "This service is provided on site, at the shop. It cannot be ordered online."
+
+msgid "Sur place"
+msgstr "On site"
+
+msgid "Au choix"
+msgstr "Choices"
+
+msgid "service sur place"
+msgstr "on-site service"
+
+msgid "Un service se prend chez vous : jeu à la minute, impression, connexion, réparation… Il n’a ni panier ni stock. Indiquez le tarif et ce qu’il couvre."
+msgstr "A service is provided at your place: gaming by the minute, printing, internet access, repairs… It has no cart and no stock. Give the rate and what it covers."
+
+# ── Bouton « S’abonner » ──
+msgid "S’abonner"
+msgstr "Subscribe"
+
+msgid "S’abonner à la page"
+msgstr "Subscribe to page"
+
+msgid "Se connecter pour s’abonner"
+msgstr "Sign in to subscribe"
+
+msgid "Se désabonner de cette page ?"
+msgstr "Unsubscribe from this page?"
+
+msgid "Ouvrez le profil d’un membre et touchez « S’abonner » pour voir ses publications dans votre fil."
+msgstr "Open a member’s profile and tap “Subscribe” to see their posts in your feed."
+
+msgid "Mes abonnements"
+msgstr "My subscriptions"
+
+msgid "S’abonner à un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous."
+msgstr "Subscribing to a member means seeing their posts in your feed, without a friend request. Only you can see these lists."
