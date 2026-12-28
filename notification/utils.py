@@ -103,7 +103,7 @@ class LazyNotificationEncoder(Serializer):
 				}
 			})
 
-		if ctype in ("Order", "Restaurant", "Meetup"):
+		if ctype in ("Order", "Restaurant", "Meetup", "Follow"):
 			# Resto Vazimba : commande (statut, nouvelle commande) ou restaurant (rattachement livreur)
 			dump_object.update({'notification_type': 'Post'})   # rendu générique (verbe + lien) côté JS
 			dump_object.update({'notification_id': str(obj.pk)})
@@ -140,10 +140,12 @@ class LazyNotificationEncoder(Serializer):
 
 def extra_general_cts():
 	"""Types de contenu supplémentaires de la cloche (rendu générique : verbe + lien) :
-	les rendez-vous du chat."""
+	les rendez-vous du chat, les abonnements, les commandes et validations de boutique."""
 	from django.contrib.contenttypes.models import ContentType
+	from boutique.models import Order, Shop
 	from chat.models import Meetup
-	return [ContentType.objects.get_for_model(Meetup)]
+	from post.models import Follow
+	return [ContentType.objects.get_for_model(m) for m in (Meetup, Follow, Order, Shop)]
 
 
 def mark_general_seen(user):

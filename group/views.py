@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 
 from post.models import Post, Comment, Reaction, PostMedia, Repost
 from post.visibility import visible_posts
-from .forms import GroupForm
+from .forms import GroupForm, PageForm
 from .models import Group, GroupMembership, GroupEvent, GroupJoinRequest
 
 # ── Regex pour extraire les hashtags du texte brut / HTML ────────────────────
@@ -158,7 +158,7 @@ def _get_recommended_groups(user, exclude_ids, limit=6):
     if not user.is_authenticated:
         return (
             Group.objects
-            .filter(privacy=Group.PUBLIC)
+            .filter(privacy=Group.PUBLIC, kind=Group.KIND_GROUP)
             .exclude(id__in=exclude_ids)
             .annotate(num_members=Count('memberships'))
             .order_by('-num_members')
@@ -174,7 +174,7 @@ def _get_recommended_groups(user, exclude_ids, limit=6):
 
     qs = (
         Group.objects
-        .filter(privacy=Group.PUBLIC)
+        .filter(privacy=Group.PUBLIC, kind=Group.KIND_GROUP)
         .exclude(id__in=exclude_ids)
         .annotate(num_members=Count('memberships'))
         .select_related('creator')
@@ -213,7 +213,7 @@ def group_list(request):
 
     # Groupes de base (publics ou le tout pour les membres)
     qs = (
-        Group.objects
+        Group.objects.filter(kind=Group.KIND_GROUP)
         .annotate(num_members=Count('memberships'))
         .select_related('creator')
     )
@@ -307,6 +307,64 @@ def group_create(request):
     })
 
 
+MAX_PAGES = 5   # pages par membre
+
+
+def page_list(request):
+    """Annuaire des pages (artistes, spécialistes, associations…) — ouvert à tous.
+    Onglets : toutes | celles que je suis | les miennes. Filtres : catégorie, recherche."""
+    query    = request.GET.get('q', '').strip()
+    category = request.GET.get('cat', '').strip()
+    tab      = request.GET.get('tab', 'all')
+    qs = (Group.objects.filter(kind=Group.KIND_PAGE, creator__is_active=True)
+          .annotate(num_members=Count('memberships')).select_related('creator'))
+    if query:
+        qs = qs.filter(Q(name__icontains=query) | Q(description__icontains=query))
+    if category:
+        qs = qs.filter(category=category)
+    followed_ids = set()
+    if request.user.is_authenticated:
+        followed_ids = set(GroupMembership.objects.filter(user=request.user, group__kind=Group.KIND_PAGE)
+                           .values_list('group_id', flat=True))
+        if tab == 'followed':
+            qs = qs.filter(id__in=followed_ids).exclude(creator=request.user)
+        elif tab == 'mine':
+            qs = qs.filter(creator=request.user)
+        else:
+            tab = 'all'
+    else:
+        tab = 'all'
+    page = Paginator(qs.order_by('-num_members', '-created_at'), 24).get_page(request.GET.get('page'))
+    filters = '&'.join(f'{k}={v}' for k, v in (('tab', tab if tab != 'all' else ''), ('q', query), ('cat', category)) if v)
+    return render(request, 'group/page_list.html', {
+        'pages': page, 'page_obj': page, 'followed_ids': followed_ids,
+        'query': query, 'category': category, 'tab': tab,
+        'category_choices': _sorted_categories(), 'filters_qs': filters,
+    })
+
+
+@login_required
+def page_create(request):
+    """Création d'une page — son créateur en est l'administrateur et le seul à publier."""
+    if Group.objects.filter(kind=Group.KIND_PAGE, creator=request.user).count() >= MAX_PAGES:
+        messages.error(request, _("Vous avez déjà %(n)s pages : c’est le maximum.") % {'n': MAX_PAGES})
+        return redirect('group:page-list')
+    if request.method == 'POST':
+        form = PageForm(request.POST, request.FILES)
+        if form.is_valid():
+            page = form.save(commit=False)
+            page.creator = request.user
+            page.kind = Group.KIND_PAGE
+            page.privacy = Group.PUBLIC
+            page.save()
+            GroupMembership.objects.create(user=request.user, group=page, role=GroupMembership.ADMIN)
+            messages.success(request, _("Votre page est en ligne. Publiez votre première œuvre !"))
+            return redirect('group:detail', slug=page.slug)
+    else:
+        form = PageForm()
+    return render(request, 'group/group_form.html', {'form': form, 'is_create': True, 'is_page': True})
+
+
 def group_detail(request, slug):
     """Page de détail d'un groupe : infos, membres, posts, actions."""
     group = get_object_or_404(Group.objects.select_related('creator'), slug=slug)
@@ -325,7 +383,13 @@ def group_detail(request, slug):
                    and GroupJoinRequest.objects.filter(group=group, user=request.user).exists())
         return render(request, 'group/group_private.html', {'group': group, 'join_pending': pending})
 
-    members = group.memberships.select_related('user').all()
+    # Page : la liste des abonnés n'est visible que par qui la gère
+    is_page  = group.is_page
+    can_post = group.can_publish(request.user, membership)
+    if is_page and not is_admin:
+        members = group.memberships.none()
+    else:
+        members = group.memberships.select_related('user').all()
 
     # ── Filtre hashtag ────────────────────────────────────────────
     hashtag_filter = request.GET.get('hashtag', '').strip().lstrip('#').lower()
@@ -387,6 +451,8 @@ def group_detail(request, slug):
         'is_member':          is_member,
         'is_admin':           is_admin,
         'is_mod':             is_mod,
+        'is_page':            is_page,
+        'can_post':           can_post,
         'join_requests':      (group.join_requests.select_related('user') if is_mod else []),
         'members':            members,
         'pinned_posts':       pinned_posts,
@@ -416,11 +482,13 @@ def group_hashtag(request, slug, tag):
 def group_add_post(request, slug):
     """Créer un post dans un groupe (AJAX ou POST classique)."""
     group = get_object_or_404(Group, slug=slug)
-    # Vérifier que l'utilisateur est membre
-    if not GroupMembership.objects.filter(group=group, user=request.user).exists():
+    # Groupe : il faut en être membre. Page : seul qui la gère publie.
+    if not group.can_publish(request.user):
+        error = (_("Seul le créateur de la page peut y publier.") if group.is_page
+                 else _("Vous devez être membre du groupe pour publier."))
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return JsonResponse({'ok': False, 'error': _('Vous devez être membre du groupe pour publier.')}, status=403)
-        return HttpResponseForbidden(_("Vous devez être membre du groupe pour publier."))
+            return JsonResponse({'ok': False, 'error': error}, status=403)
+        return HttpResponseForbidden(error)
 
     if request.method == 'POST':
         title = request.POST.get('title', '').strip()
@@ -463,7 +531,7 @@ def group_add_post(request, slug):
             )
             return JsonResponse({'ok': True, 'html': html})
 
-        messages.success(request, _("Post publié dans le groupe."))
+        messages.success(request, _("Publié sur la page.") if group.is_page else _("Post publié dans le groupe."))
         return redirect('group:detail', slug=group.slug)
 
     return redirect('group:detail', slug=group.slug)
@@ -485,7 +553,8 @@ def group_join(request, slug):
                 messages.info(request, _("Votre demande est déjà en attente."))
             return redirect('group:detail', slug=group.slug)
         GroupMembership.objects.create(user=request.user, group=group, role=GroupMembership.MEMBER)
-        messages.success(request, _("Vous avez rejoint le groupe."))
+        messages.success(request, _("Vous suivez cette page : ses publications apparaîtront dans votre fil.")
+                         if group.is_page else _("Vous avez rejoint le groupe."))
     return redirect('group:detail', slug=group.slug)
 
 
@@ -520,7 +589,8 @@ def group_leave(request, slug):
             messages.error(request, _("Le créateur ne peut pas quitter son propre groupe."))
         else:
             GroupMembership.objects.filter(user=request.user, group=group).delete()
-            messages.success(request, _("Vous avez quitté le groupe."))
+            messages.success(request, _("Vous ne suivez plus cette page.") if group.is_page
+                             else _("Vous avez quitté le groupe."))
     return redirect('group:detail', slug=group.slug)
 
 
@@ -609,7 +679,8 @@ def group_event_create(request, slug):
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     group = get_object_or_404(Group, slug=slug)
 
-    if not GroupMembership.objects.filter(group=group, user=request.user).exists():
+    # (sur une page, seul qui la gère annonce un événement)
+    if not group.can_publish(request.user):
         if is_ajax:
             return JsonResponse({'ok': False, 'error': _('Vous devez être membre du groupe.')}, status=403)
         return HttpResponseForbidden()
@@ -712,7 +783,8 @@ def group_invite_member(request, slug):
     group = get_object_or_404(Group, slug=slug)
     membership = GroupMembership.objects.filter(group=group, user=request.user).first()
     is_mod = membership and membership.role in (GroupMembership.ADMIN, GroupMembership.MODERATOR)
-    if not is_mod:
+    # On ne s'abonne à une page que de soi-même : personne n'y est ajouté d'office.
+    if not is_mod or group.is_page:
         return JsonResponse({'ok': False, 'error': 'Non autorisé'}, status=403)
 
     if request.method == 'POST':
@@ -765,18 +837,20 @@ def group_edit(request, slug):
     if not (request.user == group.creator or is_admin):
         return HttpResponseForbidden("Action non autorisée.")
 
+    Form = PageForm if group.is_page else GroupForm
     if request.method == 'POST':
-        form = GroupForm(request.POST, request.FILES, instance=group)
+        form = Form(request.POST, request.FILES, instance=group)
         if form.is_valid():
             form.save()
-            messages.success(request, _("Groupe mis à jour."))
+            messages.success(request, _("Page mise à jour.") if group.is_page else _("Groupe mis à jour."))
             return redirect('group:detail', slug=group.slug)
     else:
-        form = GroupForm(instance=group)
+        form = Form(instance=group)
     return render(request, 'group/group_form.html', {
         'form': form,
         'is_create': False,
         'group': group,
+        'is_page': group.is_page,
     })
 
 
@@ -787,7 +861,8 @@ def group_delete(request, slug):
     if request.user != group.creator:
         return HttpResponseForbidden("Seul le créateur peut supprimer le groupe.")
     if request.method == 'POST':
+        was_page = group.is_page
         group.delete()
-        messages.success(request, _("Groupe supprimé."))
-        return redirect('group:list')
+        messages.success(request, _("Page supprimée.") if was_page else _("Groupe supprimé."))
+        return redirect('group:page-list' if was_page else 'group:list')
     return render(request, 'group/group_confirm_delete.html', {'group': group})

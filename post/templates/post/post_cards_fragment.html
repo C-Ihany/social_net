@@ -291,7 +291,9 @@
             {% endfor %}
         </div>
 
-        {% if request.user.is_authenticated %}
+        {% if post.group and post.group.is_page and not post.group.comments_open and post.group.creator_id != request.user.id %}
+        <p class="pc-comments-closed"><span class="material-icons" aria-hidden="true">comments_disabled</span>{% trans "Les commentaires sont fermés sur cette page." %}</p>
+        {% elif request.user.is_authenticated %}
         <div class="pc-comment-form">
             <img class="cmt-form-avatar" src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}">
             <div class="pc-comment-input-wrap">

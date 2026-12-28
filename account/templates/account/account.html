@@ -24,7 +24,7 @@
 
         {% if is_self %}
         {# Bouton visible sur la couverture #}
-        <button class="vz-btn vz-btn--sm cover-edit-btn" onclick="document.getElementById('cover-file-input').click()" type="button">
+        <button class="vz-btn vz-btn--sm cover-edit-btn" onclick="openCoverPicker()" type="button">
             <span class="material-icons" aria-hidden="true">photo_camera</span>
             {% trans "Change cover" %}
         </button>
@@ -33,6 +33,36 @@
                onchange="uploadCoverImage(this)">
         {% endif %}
     </div>
+
+    {% if is_self %}
+    {# Choix de la couverture : mosaïque de ses photos déjà publiées, ou une photo glissée, collée ou prise sur l'appareil #}
+    <dialog class="cv-pick" id="cover-picker" aria-labelledby="cv-pick-title">
+        <div class="cv-pick__head">
+            <h2 id="cv-pick-title"><span class="material-icons" aria-hidden="true">photo_camera</span>{% trans "Photo de couverture" %}</h2>
+            <button type="button" class="vz-icon-btn vz-icon-btn--lg" onclick="closeCoverPicker()" aria-label="{% trans 'Fermer' %}"><span class="material-icons" aria-hidden="true">close</span></button>
+        </div>
+        <div class="cv-pick__body">
+            <div class="cv-pick__drop" id="cover-drop">
+                <span class="material-icons" aria-hidden="true">add_photo_alternate</span>
+                <p class="cv-pick__drop-title">{% trans "Glissez une photo ici" %}</p>
+                <p class="cv-pick__drop-text">{% trans "Depuis l’application Photos, le bureau ou un dossier. Vous pouvez aussi coller une image copiée." %}</p>
+                <button type="button" class="vz-btn vz-btn--primary vz-btn--sm" onclick="document.getElementById('cover-file-input').click()">
+                    <span class="material-icons" aria-hidden="true">upload</span>{% trans "Choisir sur l’appareil" %}
+                </button>
+            </div>
+            {% if photos %}
+            <p class="cv-pick__label">{% trans "Ou reprenez une photo déjà publiée" %}</p>
+            <div class="cv-pick__grid">
+                {% for photo in photos %}
+                <button type="button" class="cv-pick__item" onclick="useCoverPhoto({{ photo.media_id }}, this)" aria-label="{% trans 'Utiliser cette photo' %}">
+                    <img src="{{ photo.url }}" alt="" loading="lazy" decoding="async">
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </dialog>
+    {% endif %}
 
     <div class="profile-header">
         <div class="avatar-area">
@@ -67,6 +97,10 @@
                         <span class="material-icons">group</span>
                         <span class="profile-stat-val">{{ friends_count }}</span>&nbsp;{% trans "friends" %}
                     </span>
+                    {% if is_self %}<a class="profile-stat profile-stat--count profile-stat--link" href="{% url 'post:follow-lists' %}">{% else %}<span class="profile-stat profile-stat--count">{% endif %}
+                        <span class="material-icons">rss_feed</span>
+                        <span class="profile-stat-val" id="profile-followers-val">{{ followers_count }}</span>&nbsp;{% trans "abonnés" %}
+                    {% if is_self %}</a>{% else %}</span>{% endif %}
                     {% if location %}
                     <span class="profile-stat">
                         <span class="material-icons">place</span>
@@ -83,6 +117,11 @@
                         <span class="material-icons" aria-hidden="true">public</span> {% trans "Origine" %} : {{ origin_label }}
                     </span>
                     {% endif %}
+                    {% for pg in member_pages %}
+                    <a class="vz-chip" href="{% url 'group:detail' pg.slug %}" title="{% trans 'Page' %}">
+                        <span class="material-icons" aria-hidden="true">auto_awesome</span> {{ pg.name }}
+                    </a>
+                    {% endfor %}
                     <span class="fihav-stat"
                           title="{% trans 'Score de solidarité — entraide et engagement dans la communauté' %}">
                         <span class="fihav-badge-inline">
@@ -148,6 +187,16 @@
                     <span class="material-icons" aria-hidden="true">login</span>{% trans "Se connecter" %}
                 </a>
             {% endif %}
+                {% if request.user.is_authenticated and not is_self and not is_friend and not is_blocked and not blocked_by_them %}
+                {# Suivre : voir ses publications dans son fil, sans demande d'ami. Bascule sans recharger la page. #}
+                <button type="button" class="vz-btn {% if is_following %}vz-btn--secondary{% else %}vz-btn--tonal{% endif %}" id="profile-follow-btn"
+                        data-following="{{ is_following|yesno:'1,0' }}" aria-pressed="{{ is_following|yesno:'true,false' }}"
+                        data-url="{% url 'post:follow' user_id=id %}"
+                        data-on="{% trans 'Abonné' %}" data-off="{% trans 'Suivre' %}"
+                        title="{% trans 'Voir ses publications dans votre fil, sans demande d’ami' %}">
+                    <span class="material-icons" aria-hidden="true">{% if is_following %}check{% else %}add{% endif %}</span><span class="profile-follow-label">{% if is_following %}{% trans "Abonné" %}{% else %}{% trans "Suivre" %}{% endif %}</span>
+                </button>
+                {% endif %}
                 {% if request.user.is_authenticated and not is_self %}
                 {# Bloquer / débloquer : bouton réel, sans affichage propre — c'est l'entrée du menu ⋯ qui le déclenche #}
                 <button type="button" id="profile-block-btn" hidden data-blocked="{{ is_blocked|yesno:'1,0' }}"></button>
@@ -1202,6 +1251,32 @@ window.vzToggleBlock = function(userId, btn) {
     })
     .catch(function(){ if (btn) btn.classList.remove('is-loading'); vzAlert('{% trans "Erreur réseau."|escapejs %}'); });
 };
+/* Suivre / ne plus suivre : le serveur répond l'état réel et le nombre d'abonnés */
+(function () {
+    var btn = document.getElementById('profile-follow-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+        if (btn.classList.contains('is-loading')) return;
+        btn.classList.add('is-loading');
+        fetch(btn.dataset.url, { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            btn.classList.remove('is-loading');
+            if (!d.ok) { vzAlert('{% trans "Action impossible."|escapejs %}'); return; }
+            btn.dataset.following = d.following ? '1' : '0';
+            btn.setAttribute('aria-pressed', d.following ? 'true' : 'false');
+            btn.classList.toggle('vz-btn--secondary', d.following);
+            btn.classList.toggle('vz-btn--tonal', !d.following);
+            btn.querySelector('.material-icons').textContent = d.following ? 'check' : 'add';
+            btn.querySelector('.profile-follow-label').textContent = d.following ? btn.dataset.on : btn.dataset.off;
+            var n = document.getElementById('profile-followers-val');
+            if (n) n.textContent = d.followers;
+            vzToast(d.following ? '{% trans "Vous suivez ce membre : ses publications apparaîtront dans votre fil."|escapejs %}'
+                                : '{% trans "Vous ne suivez plus ce membre."|escapejs %}', 'success');
+        })
+        .catch(function () { btn.classList.remove('is-loading'); vzAlert('{% trans "Erreur réseau."|escapejs %}'); });
+    });
+})();
 function getCookie(name) {
     var val = null;
     if (document.cookie) {
@@ -1618,9 +1693,80 @@ function lbKeyHandler(e) {
 })();
 
 /* ── Photo de couverture ── */
+function openCoverPicker() {
+    var d = document.getElementById('cover-picker');
+    if (!d || !d.showModal) { document.getElementById('cover-file-input').click(); return; }
+    d.showModal();
+}
+function closeCoverPicker() {
+    var d = document.getElementById('cover-picker');
+    if (d && d.open) d.close();
+}
+/* Photo déjà publiée : le serveur la copie comme couverture */
+function useCoverPhoto(mediaId, el) {
+    if (el.classList.contains('is-loading')) return;
+    el.classList.add('is-loading');
+    var fd = new FormData();
+    fd.append('media_id', mediaId);
+    fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    var FAIL = "{% trans 'L’envoi de la photo de couverture a échoué.'|escapejs %}";
+    fetch('{% url "account:update-cover" %}', { method: 'POST', body: fd, credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+        el.classList.remove('is-loading');
+        if (!data.ok) { vzAlert(data.error || FAIL); return; }
+        closeCoverPicker();
+        setCoverPreview(data.url);
+        vzToast("{% trans 'Photo de couverture mise à jour.'|escapejs %}", 'success');
+    })
+    .catch(function () { el.classList.remove('is-loading'); vzAlert(FAIL); });
+}
+function setCoverPreview(src) {
+    var wrap = document.getElementById('profile-cover-wrap');
+    var img = document.getElementById('cover-img');
+    if (img) { img.src = src; return; }
+    var bg    = wrap.querySelector('.profile-cover-bg');
+    var noise = wrap.querySelector('.profile-cover-noise');
+    if (bg)    bg.remove();
+    if (noise) noise.remove();
+    img = document.createElement('img');
+    img.id        = 'cover-img';
+    img.className = 'profile-cover-img';
+    img.alt       = "{% trans 'Photo de couverture'|escapejs %}";
+    img.src       = src;
+    img.onclick   = function() { openPhotoDirectLb(this.src, this.alt); };
+    wrap.insertBefore(img, wrap.firstChild);
+}
+/* Glisser-déposer et coller dans la fenêtre de choix */
+(function () {
+    var d = document.getElementById('cover-picker'), drop = document.getElementById('cover-drop');
+    if (!d || !drop) return;
+    function firstImage(list) {
+        for (var i = 0; list && i < list.length; i++) if ((list[i].type || '').indexOf('image/') === 0) return list[i];
+        return null;
+    }
+    function take(file) {
+        if (!file) { vzAlert("{% trans 'Ce fichier n’est pas une image.'|escapejs %}"); return; }
+        uploadCoverImage({ files: [file], value: '' });
+    }
+    ['dragenter', 'dragover'].forEach(function (ev) {
+        d.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+        d.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+    });
+    d.addEventListener('drop', function (e) { take(firstImage(e.dataTransfer && e.dataTransfer.files)); });
+    d.addEventListener('paste', function (e) {
+        var items = (e.clipboardData && e.clipboardData.files) || [];
+        if (items.length) { e.preventDefault(); take(firstImage(items)); }
+    });
+    /* Clic sur le fond assombri : fermer */
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+})();
 function uploadCoverImage(input) {
     var rawFile = input.files && input.files[0];
     if (!rawFile) return;
+    closeCoverPicker();
 
     var wrap = document.getElementById('profile-cover-wrap');
     var btn  = wrap ? wrap.querySelector('.cover-edit-btn') : null;
@@ -1637,23 +1783,7 @@ function uploadCoverImage(input) {
         // Prévisualisation immédiate
         var reader = new FileReader();
         reader.onload = function(e) {
-            var img = document.getElementById('cover-img');
-            if (img) {
-                img.src = e.target.result;
-            } else {
-                // Pas encore d'image — créer + supprimer le dégradé
-                var bg    = wrap.querySelector('.profile-cover-bg');
-                var noise = wrap.querySelector('.profile-cover-noise');
-                if (bg)    bg.remove();
-                if (noise) noise.remove();
-                img = document.createElement('img');
-                img.id        = 'cover-img';
-                img.className = 'profile-cover-img';
-                img.alt       = "{% trans 'Photo de couverture'|escapejs %}";
-                img.src       = e.target.result;
-                img.onclick   = function() { openPhotoDirectLb(this.src, this.alt); };
-                wrap.insertBefore(img, wrap.firstChild);
-            }
+            setCoverPreview(e.target.result);
         };
         reader.readAsDataURL(file);
 

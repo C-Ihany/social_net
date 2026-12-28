@@ -8,8 +8,12 @@
 <div class="gp-form-wrapper">
     <div class="gp-form-card">
         <h1 class="gp-form-title">
-            {% if is_create %}{% trans "Create a group" %}{% else %}{% trans "Edit group" %}{% endif %}
+            {% if is_page %}{% if is_create %}{% trans "Créer une page" %}{% else %}{% trans "Modifier la page" %}{% endif %}
+            {% elif is_create %}{% trans "Create a group" %}{% else %}{% trans "Edit group" %}{% endif %}
         </h1>
+        {% if is_page and is_create %}
+        <p class="gp-help gp-form-intro">{% trans "Une page est votre vitrine : vous seul y publiez vos œuvres ou votre actualité. Les autres s’abonnent d’un clic, sans devenir vos amis." %}</p>
+        {% endif %}
 
         <form method="post" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
@@ -19,21 +23,25 @@
             {% endif %}
 
             {% for field in form %}
-            <div class="gp-field">
+            <div class="gp-field{% if field.name == 'comments_open' %} gp-field--check{% endif %}">
+                {% if field.name == 'comments_open' %}
+                <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+                {% else %}
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
+                {% endif %}
                 {% if field.help_text %}<div class="gp-help">{{ field.help_text }}</div>{% endif %}
                 {% if field.errors %}<div class="gp-errors">{{ field.errors }}</div>{% endif %}
             </div>
             {% endfor %}
 
             <div class="vz-actions">
-                <a class="vz-btn vz-btn--muted" href="{% if is_create %}{% url 'group:list' %}{% else %}{% url 'group:detail' group.slug %}{% endif %}">
+                <a class="vz-btn vz-btn--muted" href="{% if is_create and is_page %}{% url 'group:page-list' %}{% elif is_create %}{% url 'group:list' %}{% else %}{% url 'group:detail' group.slug %}{% endif %}">
                     {% trans "Annuler" %}
                 </a>
                 <button type="submit" class="vz-btn vz-btn--primary">
                     <span class="material-icons" aria-hidden="true">{% if is_create %}add{% else %}save{% endif %}</span>
-                    {% if is_create %}{% trans "Créer le groupe" %}{% else %}{% trans "Enregistrer" %}{% endif %}
+                    {% if is_create and is_page %}{% trans "Créer la page" %}{% elif is_create %}{% trans "Créer le groupe" %}{% else %}{% trans "Enregistrer" %}{% endif %}
                 </button>
             </div>
         </form>

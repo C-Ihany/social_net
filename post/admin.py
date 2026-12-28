@@ -11,9 +11,10 @@ admin.site.register(Country)
 
 @admin.register(Follow)
 class FollowAdmin(admin.ModelAdmin):
-    list_display  = ('user', 'user_follower')
-    search_fields = ('user__username', 'user_follower__username')
-    raw_id_fields = ('user', 'user_follower')
+    list_display  = ('follower', 'followed', 'created')
+    search_fields = ('follower__username', 'followed__username')
+    raw_id_fields = ('follower', 'followed')
+    date_hierarchy = 'created'
 
 
 @admin.register(Post)

@@ -270,7 +270,7 @@ def account_view(request, *args, **kwargs):
 
 		# Photos tab
 		from collections import namedtuple
-		PhotoItem = namedtuple('PhotoItem', ['url', 'title', 'post_id'])
+		PhotoItem = namedtuple('PhotoItem', ['url', 'title', 'post_id', 'media_id'])
 		photo_list = []
 		# Uniquement les photos des posts que le visiteur a le droit de voir :
 		# sans ce filtre, les images des brouillons, des posts programmés et
@@ -280,7 +280,7 @@ def account_view(request, *args, **kwargs):
 		).select_related('post').order_by('-post__post_date')[:50]:
 			media_url = m.url
 			if media_url:
-				photo_list.append(PhotoItem(url=media_url, title=m.post.title, post_id=m.post_id))
+				photo_list.append(PhotoItem(url=media_url, title=m.post.title, post_id=m.post_id, media_id=m.pk))
 
 		context['photos'] = photo_list
 		context['is_self'] = False
@@ -288,9 +288,15 @@ def account_view(request, *args, **kwargs):
 		context['request_sent'] = FriendRequestStatus.NO_REQUEST_SENT.value
 
 		context['is_blocked'] = False
+		context['is_following'] = False
+		context['followers_count'] = Follow.objects.filter(followed=account, follower__is_active=True).count()
+		from group.models import Group
+		context['member_pages'] = list(Group.objects.filter(kind=Group.KIND_PAGE, creator=account)[:5])
 		context['can_see_friends'] = False
 		if request.user.is_authenticated:
 			context['is_blocked'] = UserBlock.objects.filter(blocker=request.user, blocked=account).exists()
+			context['is_following'] = Follow.objects.filter(follower=request.user, followed=account).exists()
+			context['blocked_by_them'] = UserBlock.objects.filter(blocker=account, blocked=request.user).exists()
 			if request.user == account:
 				context['is_self'] = True
 				context['can_see_friends'] = True
@@ -597,12 +603,46 @@ def profile_posts_more(request, *args, **kwargs):
 	})
 
 
+def _cover_from_own_photo(request, media_id):
+	"""Reprend comme couverture une photo d'une de ses propres publications."""
+	import os
+	import uuid
+	from django.core.files.base import ContentFile
+	from post.models import PostMedia
+	try:
+		media = PostMedia.objects.get(pk=int(media_id), post__author=request.user, media_type='image')
+	except (PostMedia.DoesNotExist, ValueError, TypeError):
+		return JsonResponse({'error': _('Photo introuvable.')}, status=404)
+	ext = os.path.splitext(media.file.name)[1].lower()
+	if ext not in ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tiff', '.heic', '.heif'):
+		ext = '.jpg'
+	try:
+		with media.file.open('rb') as fh:
+			content = ContentFile(fh.read())
+		account = request.user
+		if account.cover_image and account.cover_image.name:
+			try:
+				account.cover_image.delete(save=False)
+			except Exception:
+				pass
+		account.cover_image.save(f"cover_images/{uuid.uuid4().hex}{ext}", content, save=True)
+		return JsonResponse({'ok': True, 'url': account.cover_image.url})
+	except Exception as e:
+		logger.exception("update_cover_image (photo existante) FAILED: %s", e)
+		return JsonResponse({'error': _("L'envoi de l'image a échoué.")}, status=500)
+
+
 def update_cover_image(request):
 	"""AJAX endpoint pour changer la photo de couverture."""
 	if not request.user.is_authenticated:
 		return JsonResponse({'error': _('Non authentifié.')}, status=401)
 	if request.method != 'POST':
 		return JsonResponse({'error': _('Méthode non autorisée.')}, status=405)
+
+	# Photo déjà publiée sur Vazimba, choisie dans la mosaïque : on la copie comme couverture.
+	media_id = request.POST.get('media_id')
+	if media_id:
+		return _cover_from_own_photo(request, media_id)
 
 	cover_file = request.FILES.get('cover')
 	if not cover_file:
@@ -841,6 +881,9 @@ def toggle_block(request, user_id):
 			models_Q(sender=request.user, receiver=other) | models_Q(sender=other, receiver=request.user),
 			is_active=True,
 		).update(is_active=False)
+		Follow.objects.filter(
+			models_Q(follower=request.user, followed=other) | models_Q(follower=other, followed=request.user),
+		).delete()
 	except Exception:
 		logger.exception("toggle_block: nettoyage amitié")
 	return JsonResponse({'ok': True, 'blocked': True})

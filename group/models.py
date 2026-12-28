@@ -8,6 +8,14 @@ class Group(models.Model):
     PRIVATE = 'private'
     PRIVACY_CHOICES = [(PUBLIC, 'Public'), (PRIVATE, 'Privé')]
 
+    # Un groupe est un lieu d'échange : chaque membre publie. Une page est la vitrine
+    # d'un artiste, d'un spécialiste, d'une association… : seul son créateur publie,
+    # les autres s'abonnent d'un clic. Même moteur (publications, médias, abonnés).
+    KIND_GROUP = 'group'
+    KIND_PAGE  = 'page'
+    KIND_CHOICES = [(KIND_GROUP, 'Groupe'), (KIND_PAGE, 'Page')]
+    RESERVED_SLUGS = {'pages', 'create'}
+
     # ── Catégories thématiques ────────────────────────────────────
     CAT_SPORT      = 'sport'
     CAT_MUSIQUE    = 'musique'
@@ -60,6 +68,11 @@ class Group(models.Model):
     creator     = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='created_groups')
     members     = models.ManyToManyField(Account, through='GroupMembership', related_name='joined_groups', blank=True)
     privacy     = models.CharField(max_length=10, choices=PRIVACY_CHOICES, default=PUBLIC)
+    kind        = models.CharField('type', max_length=10, choices=KIND_CHOICES, default=KIND_GROUP, db_index=True)
+    comments_open = models.BooleanField(
+        'commentaires ouverts', default=True,
+        help_text="Page seulement : décoché, personne d'autre que vous ne peut commenter vos publications.",
+    )
     category    = models.CharField(
         max_length=20, choices=CATEGORY_CHOICES, blank=True, default='',
         verbose_name='Catégorie', db_index=True,
@@ -90,7 +103,7 @@ class Group(models.Model):
             base = slugify(self.name) or 'group'
             slug = base
             i = 1
-            while Group.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+            while slug in self.RESERVED_SLUGS or Group.objects.filter(slug=slug).exclude(pk=self.pk).exists():
                 slug = f"{base}-{i}"
                 i += 1
             self.slug = slug
@@ -99,6 +112,26 @@ class Group(models.Model):
     def get_absolute_url(self):
         from django.urls import reverse
         return reverse('group:detail', args=[self.slug])
+
+    @property
+    def is_page(self):
+        return self.kind == self.KIND_PAGE
+
+    def can_publish(self, user, membership=None):
+        """Groupe : tout membre publie. Page : son créateur et ses administrateurs seulement."""
+        if not getattr(user, 'is_authenticated', False):
+            return False
+        if membership is None:
+            membership = self.memberships.filter(user=user).first()
+        if membership is None:
+            return False
+        return membership.role == GroupMembership.ADMIN if self.is_page else True
+
+    def can_comment(self, user):
+        """Sur une page aux commentaires fermés, seuls ses administrateurs commentent."""
+        if not self.is_page or self.comments_open:
+            return True
+        return self.can_publish(user)
 
     @property
     def member_count(self):

@@ -31,6 +31,8 @@ _PATTERNS = [
      lambda n: _("Vous avez annulé votre demande d’ami à %(name)s") % {'name': n}),
     (re.compile(r"^(?P<name>.+?) cancelled the friend request sent to you\.?$"),
      lambda n: _("%(name)s a annulé sa demande d’ami") % {'name': n}),
+    (re.compile(r"^(?P<name>.+?) started following you\.?$"),
+     lambda n: _("%(name)s s’est abonné(e) à vous") % {'name': n}),
 ]
 
 

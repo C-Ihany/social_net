@@ -718,3 +718,8 @@
     .feed-main .pc-gal-item:hover .pc-gal-img { transform: none; }
 }
 
+
+/* Page dont le créateur a fermé les commentaires */
+.pc-comments-closed { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .6rem 1.1rem .75rem;
+    border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-subtle); }
+.pc-comments-closed .material-icons { font-size: 1rem; }

@@ -8570,3 +8570,196 @@ msgstr "Order %(n)s: the customer confirms receipt."
 
 msgid "Merci, réception confirmée."
 msgstr "Thank you, receipt confirmed."
+
+# ── Abonnements (suivre un membre) ──
+msgid "abonnés"
+msgstr "followers"
+
+msgid "Abonné"
+msgstr "Following"
+
+msgid "Suivre"
+msgstr "Follow"
+
+msgid "Voir ses publications dans votre fil, sans demande d’ami"
+msgstr "See their posts in your feed, without a friend request"
+
+msgid "Vous suivez ce membre : ses publications apparaîtront dans votre fil."
+msgstr "You are following this member: their posts will appear in your feed."
+
+msgid "Vous ne suivez plus ce membre."
+msgstr "You no longer follow this member."
+
+msgid "Abonnés et abonnements"
+msgstr "Followers and following"
+
+msgid "Suivre un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous."
+msgstr "Following a member means seeing their posts in your feed, without a friend request. Only you can see these lists."
+
+msgid "Mes abonnés"
+msgstr "My followers"
+
+msgid "Je suis"
+msgstr "Following"
+
+msgid "Personne ne vous suit encore"
+msgstr "No one follows you yet"
+
+msgid "Publiez : les membres qui aiment vos publications pourront s’abonner depuis votre profil."
+msgstr "Post something: members who like your posts can follow you from your profile."
+
+msgid "Vous ne suivez personne"
+msgstr "You are not following anyone"
+
+msgid "Ouvrez le profil d’un membre et touchez « Suivre » pour voir ses publications dans votre fil."
+msgstr "Open a member's profile and tap “Follow” to see their posts in your feed."
+
+#, python-format
+msgid "%(name)s s’est abonné(e) à vous"
+msgstr "%(name)s started following you"
+
+# ── Pages, photo de couverture ──
+msgid "Glissez une photo ici"
+msgstr "Drag a photo here"
+
+msgid "Depuis l’application Photos, le bureau ou un dossier. Vous pouvez aussi coller une image copiée."
+msgstr "From the Photos app, the desktop or a folder. You can also paste a copied image."
+
+msgid "Choisir sur l’appareil"
+msgstr "Choose from device"
+
+msgid "Ou reprenez une photo déjà publiée"
+msgstr "Or reuse a photo you already posted"
+
+msgid "Utiliser cette photo"
+msgstr "Use this photo"
+
+msgid "Page"
+msgstr "Page"
+
+msgid "Photo de couverture mise à jour."
+msgstr "Cover photo updated."
+
+msgid "Ce fichier n’est pas une image."
+msgstr "This file is not an image."
+
+msgid "Photo introuvable."
+msgstr "Photo not found."
+
+msgid "Nom de la page (votre nom d’artiste, votre atelier, votre spécialité…)"
+msgstr "Page name (your artist name, your studio, your speciality…)"
+
+msgid "Présentez-vous et ce que vous publiez ici…"
+msgstr "Introduce yourself and what you post here…"
+
+msgid "Nom de la page"
+msgstr "Page name"
+
+msgid "Image de couverture"
+msgstr "Cover image"
+
+msgid "Autoriser les commentaires sous mes publications"
+msgstr "Allow comments under my posts"
+
+msgid "Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter."
+msgstr "Untick to post in peace: followers can still react, but no longer comment."
+
+msgid "Toutes les pages"
+msgstr "All pages"
+
+msgid "Les commentaires sont fermés sur cette page."
+msgstr "Comments are closed on this page."
+
+msgid "Suivre la page"
+msgstr "Follow page"
+
+msgid "Se connecter pour suivre"
+msgstr "Sign in to follow"
+
+msgid "Abonnés"
+msgstr "Followers"
+
+msgid "Aucune publication pour l’instant."
+msgstr "No posts yet."
+
+msgid "Publiez votre première œuvre : vos abonnés la verront dans leur fil."
+msgstr "Post your first work: your followers will see it in their feed."
+
+msgid "visibles par vous seul"
+msgstr "visible only to you"
+
+msgid "Ne plus suivre cette page ?"
+msgstr "Stop following this page?"
+
+msgid "Publiez une œuvre, une actualité…"
+msgstr "Post a work, some news…"
+
+msgid "Créer une page"
+msgstr "Create a page"
+
+msgid "Modifier la page"
+msgstr "Edit page"
+
+msgid "Une page est votre vitrine : vous seul y publiez vos œuvres ou votre actualité. Les autres s’abonnent d’un clic, sans devenir vos amis."
+msgstr "A page is your showcase: only you post your work or news there. Others follow with one tap, without becoming your friends."
+
+msgid "Créer la page"
+msgstr "Create page"
+
+msgid "Pages"
+msgstr "Pages"
+
+#, python-format
+msgid "Vous avez déjà %(n)s pages : c’est le maximum."
+msgstr "You already have %(n)s pages: that is the maximum."
+
+msgid "Votre page est en ligne. Publiez votre première œuvre !"
+msgstr "Your page is live. Post your first work!"
+
+msgid "Seul le créateur de la page peut y publier."
+msgstr "Only the page creator can post on it."
+
+msgid "Publié sur la page."
+msgstr "Posted on the page."
+
+msgid "Vous suivez cette page : ses publications apparaîtront dans votre fil."
+msgstr "You are following this page: its posts will appear in your feed."
+
+msgid "Vous ne suivez plus cette page."
+msgstr "You no longer follow this page."
+
+msgid "Page mise à jour."
+msgstr "Page updated."
+
+msgid "Page supprimée."
+msgstr "Page deleted."
+
+msgid "Artistes, artisans, spécialistes, associations : suivez leurs pages pour voir leurs publications dans votre fil."
+msgstr "Artists, craftspeople, specialists, associations: follow their pages to see their posts in your feed."
+
+msgid "Mes pages"
+msgstr "My pages"
+
+msgid "Ma page"
+msgstr "My page"
+
+msgid "Aucune page ne correspond à votre recherche."
+msgstr "No page matches your search."
+
+msgid "Vous ne suivez encore aucune page."
+msgstr "You are not following any page yet."
+
+msgid "Voir toutes les pages"
+msgstr "See all pages"
+
+msgid "Vous n’avez pas encore de page."
+msgstr "You do not have a page yet."
+
+msgid "Aucune page pour l’instant. Créez la première !"
+msgstr "No pages yet. Create the first one!"
+
+msgid "Chercher une page…"
+msgstr "Search for a page…"
+
+msgid "Le pays où vous exercez, pour que l’on vous trouve plus facilement."
+msgstr "The country where you work, so people can find you more easily."

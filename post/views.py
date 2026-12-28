@@ -327,7 +327,7 @@ def _friends_of(user):
 def _feed_page(user, tab, page_number, friends):
     """
     Page de posts pour l'onglet demandé :
-      - 'feed'   : soi + amis, chronologique
+      - 'feed'   : soi + amis + membres suivis, chronologique
       - 'region' : posts de la région de l'utilisateur
       - 'foryou' : recommandation (post/foryou.py)
     Renvoie (page, tab_normalisé). Toutes les listes passent par visible_posts().
@@ -344,8 +344,13 @@ def _feed_page(user, tab, page_number, friends):
         return Paginator(qs, 5).get_page(page_number), 'region'
     if tab == 'foryou':
         return foryou_page(user, page_number), 'foryou'
+    authors = {f.pk for f in friends} | Follow.followed_ids(user) | {user.pk}
+    # … et les pages auxquelles on est abonné
+    my_pages = list(Group_model.objects.filter(kind='page', memberships__user=user).values_list('id', flat=True)) \
+        if Group_model is not None else []
+    from django.db.models import Q
     qs = visible_posts(
-        Post.objects.filter(author__in=list(friends) + [user])
+        Post.objects.filter(Q(author_id__in=authors) | Q(group_id__in=my_pages))
         .select_related('author', 'group').order_by('-id'),
         user,
     )
@@ -404,7 +409,7 @@ def post_feed_view(request):
     my_groups = []
     if Group_model is not None:
         my_groups = list(
-            Group_model.objects.filter(memberships__user=user)
+            Group_model.objects.filter(memberships__user=user, kind='group')
             .select_related('creator')
             .distinct()[:6]
         )
@@ -552,7 +557,7 @@ class AddPostView(LoginRequiredMixin, CreateView):
         elif files:
             messages.warning(self.request, _("Les fichiers joints n'ont pas pu être enregistrés."))
 
-        # Notifier les amis seulement si le post est publié immédiatement
+        # Notifier amis et abonnés seulement si le post est publié immédiatement
         if post.status == Post.STATUS_PUBLISHED:
             try:
                 author = self.request.user
@@ -561,6 +566,10 @@ class AddPostView(LoginRequiredMixin, CreateView):
                     friends = list(friend_list.friends.all())
                 except Exception:
                     friends = []
+                # … et les abonnés, qui voient aussi ce post dans leur fil
+                seen = {f.pk for f in friends}
+                friends += list(Account.objects.filter(following_links__followed=author, is_active=True)
+                                .exclude(pk__in=seen))
                 channel_layer = get_channel_layer()
                 if channel_layer and friends:
                     for friend in friends:
@@ -794,32 +803,76 @@ def like_post(request):
 # ──────────────────────────────────────────────
 # Follow / Unfollow
 # ──────────────────────────────────────────────
-@login_required(login_url="login")
-def follow(request):
-    if request.method != "POST":
-        return redirect("post:post-view")
-    userfollow_name = request.POST.get("userfollow", "")
+def _follow_notify(follower, followed, link):
+    """Prévient le membre suivi (cloche + push), une fois par jour au plus pour une même paire."""
     try:
-        current_user = Account.objects.get(pk=request.user.id)
-        user_to_follow = Account.objects.get(username=userfollow_name)
-        Follow.objects.get_or_create(user=current_user, user_follower=user_to_follow)
-        return redirect("account:view", user_id=user_to_follow.id)
-    except Account.DoesNotExist:
-        return redirect("post:post-view")
+        from datetime import timedelta
+        from django.contrib.contenttypes.models import ContentType
+        from notification.models import Notification, PushSubscription
+        ct = ContentType.objects.get_for_model(Follow)
+        recent = Notification.objects.filter(
+            target=followed, from_user=follower, content_type=ct,
+            timestamp__gte=timezone.now() - timedelta(days=1))
+        if recent.exists():
+            return
+        url = reverse('account:view', kwargs={'user_id': follower.pk})
+        Notification.objects.create(
+            target=followed, from_user=follower, redirect_url=url,
+            verb=f"{follower.username} started following you.",
+            content_type=ct, object_id=link.pk)
+        PushSubscription.send_notification(
+            followed, 'Vazimba',
+            _("%(name)s s’est abonné(e) à vous") % {'name': follower.username}, url)
+    except Exception:
+        _logger.exception("follow : notification")
+
+
+@require_POST
+def follow_toggle(request, user_id):
+    """POST /post/follow/<id>/ — s'abonne ou se désabonne ; renvoie {ok, following, followers}.
+    Suivre ne demande aucun accord : les publications visibles le sont déjà pour tous."""
+    if not request.user.is_authenticated:
+        return JsonResponse({'ok': False, 'error': 'auth'}, status=401)
+    other = Account.objects.filter(pk=user_id, is_active=True).first()
+    if other is None or not other.visible_to(request.user):
+        return JsonResponse({'ok': False, 'error': 'introuvable'}, status=404)
+    if other.pk == request.user.pk:
+        return JsonResponse({'ok': False, 'error': 'self'}, status=400)
+    existing = Follow.objects.filter(follower=request.user, followed=other)
+    if existing.exists():
+        existing.delete()
+        following = False
+    else:
+        from account.models import UserBlock
+        if other.pk in UserBlock.hidden_user_ids(request.user):
+            return JsonResponse({'ok': False, 'error': 'bloque'}, status=403)
+        link, created = Follow.objects.get_or_create(follower=request.user, followed=other)
+        if created:
+            _follow_notify(request.user, other, link)
+        following = True
+    return JsonResponse({'ok': True, 'following': following,
+                         'followers': Follow.objects.filter(followed=other).count()})
 
 
 @login_required(login_url="login")
-def unfollow(request):
-    if request.method != "POST":
-        return redirect("post:post-view")
-    userfollow_name = request.POST.get("userfollow", "")
-    try:
-        current_user = Account.objects.get(pk=request.user.id)
-        user_to_unfollow = Account.objects.get(username=userfollow_name)
-        Follow.objects.filter(user=current_user, user_follower=user_to_unfollow).delete()
-        return redirect("account:view", user_id=user_to_unfollow.id)
-    except Account.DoesNotExist:
-        return redirect("post:post-view")
+def follow_lists(request):
+    """Mes abonnés / mes abonnements. Listes personnelles : seul le nombre d'abonnés est public."""
+    tab = 'abonnements' if request.GET.get('tab') == 'abonnements' else 'abonnes'
+    if tab == 'abonnes':
+        qs = Account.objects.filter(following_links__followed=request.user, is_active=True)\
+            .order_by('-following_links__id')
+    else:
+        qs = Account.objects.filter(follower_links__follower=request.user, is_active=True)\
+            .order_by('-follower_links__id')
+    page = Paginator(qs, 30).get_page(request.GET.get('page'))
+    mine = Follow.followed_ids(request.user)
+    return render(request, 'post/follow_lists.html', {
+        'tab': tab, 'page_obj': page,
+        'filters_qs': 'tab=abonnements' if tab == 'abonnements' else '',
+        'members': [(m, m.pk in mine) for m in page],
+        'followers_count': Follow.objects.filter(followed=request.user, follower__is_active=True).count(),
+        'following_count': Follow.objects.filter(follower=request.user, followed__is_active=True).count(),
+    })
 
 
 # ──────────────────────────────────────────────
@@ -863,6 +916,9 @@ def add_comment(request, post_id):
     post = get_visible_post_or_404(request.user, post_id)
     if request.method != "POST":
         return JsonResponse({"error": "Méthode non autorisée."}, status=405)
+    # Page dont le créateur a fermé les commentaires
+    if post.group_id and not post.group.can_comment(request.user):
+        return JsonResponse({"error": _("Les commentaires sont fermés sur cette page.")}, status=403)
 
     form = CommentForm(request.POST)
     if form.is_valid():

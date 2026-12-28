@@ -1,0 +1,141 @@
+"""Pages : la vitrine d'un artiste ou d'un spécialiste — lui seul publie, on s'abonne d'un clic."""
+from django.core.cache import cache
+from django.test import TestCase
+from django.urls import reverse
+
+from account.models import Account
+from group.models import Group, GroupMembership
+from post.models import Post
+
+
+def member(name):
+    return Account.objects.create_user(email=f'{name}@example.com', username=name, password='x-Pass-1234')
+
+
+class PageTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.artist, self.fan, self.other = member('artiste'), member('fan'), member('autre')
+        self.client.force_login(self.artist)
+        self.client.post(reverse('group:page-create'), {'name': 'Atelier Soa', 'category': 'art',
+                                                        'description': 'Peintures', 'comments_open': 'on'})
+        self.page = Group.objects.get(name='Atelier Soa')
+
+    def follow(self, user):
+        self.client.force_login(user)
+        return self.client.post(reverse('group:join', args=[self.page.slug]))
+
+    def test_creation_makes_a_public_page_run_by_its_creator(self):
+        self.assertTrue(self.page.is_page)
+        self.assertEqual(self.page.privacy, Group.PUBLIC)
+        self.assertEqual(self.page.creator, self.artist)
+        self.assertTrue(GroupMembership.objects.filter(group=self.page, user=self.artist, role='admin').exists())
+
+    def test_page_cannot_be_made_private_through_the_form(self):
+        self.client.post(reverse('group:edit', args=[self.page.slug]),
+                         {'name': 'Atelier Soa', 'category': 'art', 'privacy': 'private', 'comments_open': 'on'})
+        self.page.refresh_from_db()
+        self.assertEqual(self.page.privacy, Group.PUBLIC)
+
+    def test_reserved_slug_is_never_given(self):
+        self.client.post(reverse('group:page-create'), {'name': 'Pages', 'comments_open': 'on'})
+        self.assertNotEqual(Group.objects.get(name='Pages').slug, 'pages')
+
+    def test_page_limit(self):
+        for i in range(6):
+            self.client.post(reverse('group:page-create'), {'name': f'Page {i}', 'comments_open': 'on'})
+        self.assertEqual(Group.objects.filter(kind='page', creator=self.artist).count(), 5)
+
+    def test_following_is_immediate_and_reversible(self):
+        self.follow(self.fan)
+        self.assertTrue(GroupMembership.objects.filter(group=self.page, user=self.fan, role='member').exists())
+        self.client.post(reverse('group:leave', args=[self.page.slug]))
+        self.assertFalse(GroupMembership.objects.filter(group=self.page, user=self.fan).exists())
+
+    def test_only_the_creator_publishes(self):
+        self.follow(self.fan)
+        r = self.client.post(reverse('group:add-post', args=[self.page.slug]), {'body': 'Je squatte'})
+        self.assertEqual(r.status_code, 403)
+        self.assertFalse(Post.objects.filter(group=self.page).exists())
+        self.client.force_login(self.artist)
+        self.client.post(reverse('group:add-post', args=[self.page.slug]), {'body': 'Nouvelle toile'})
+        self.assertEqual(Post.objects.get(group=self.page).author, self.artist)
+
+    def test_followers_cannot_create_events_and_nobody_is_added_by_force(self):
+        self.follow(self.fan)
+        r = self.client.post(reverse('group:event-create', args=[self.page.slug]),
+                             {'title': 'Fête', 'event_date': '2030-01-01T10:00'})
+        self.assertEqual(r.status_code, 403)
+        self.client.force_login(self.artist)
+        r = self.client.post(reverse('group:invite-member', args=[self.page.slug]), {'user_id': self.other.pk})
+        self.assertEqual(r.status_code, 403)
+        self.assertFalse(GroupMembership.objects.filter(group=self.page, user=self.other).exists())
+
+    def test_page_shows_composer_to_its_creator_only(self):
+        html = self.client.get(reverse('group:detail', args=[self.page.slug])).content.decode()
+        self.assertIn('id="gd-post-body"', html)
+        self.follow(self.fan)
+        html = self.client.get(reverse('group:detail', args=[self.page.slug])).content.decode()
+        self.assertNotIn('id="gd-post-body"', html)
+        self.assertIn('Abonné', html)
+
+    def test_followers_list_is_for_the_creator_only(self):
+        self.follow(self.fan)
+        self.client.force_login(self.other)
+        html = self.client.get(reverse('group:detail', args=[self.page.slug])).content.decode()
+        self.assertNotIn('title="fan"', html)
+        self.client.force_login(self.artist)
+        html = self.client.get(reverse('group:detail', args=[self.page.slug])).content.decode()
+        self.assertIn('fan', html)
+
+    def test_page_posts_reach_followers_feed(self):
+        Post.objects.create(author=self.artist, group=self.page, title='', body='Vernissage samedi')
+        self.client.force_login(self.fan)
+        self.assertNotIn('Vernissage samedi', self.client.get('/feed/?tab=feed', follow=True).content.decode())
+        self.follow(self.fan)
+        self.assertIn('Vernissage samedi', self.client.get('/feed/?tab=feed', follow=True).content.decode())
+
+    def test_closed_comments(self):
+        post = Post.objects.create(author=self.artist, group=self.page, title='', body='Toile')
+        self.page.comments_open = False
+        self.page.save()
+        self.follow(self.fan)
+        r = self.client.post(reverse('post:add-comment', args=[post.pk]), {'body': 'Bravo'})
+        self.assertEqual(r.status_code, 403)
+        html = self.client.get(reverse('group:detail', args=[self.page.slug])).content.decode()
+        self.assertIn('pc-comments-closed', html)
+        self.client.force_login(self.artist)
+        r = self.client.post(reverse('post:add-comment', args=[post.pk]), {'body': 'Merci à tous'})
+        self.assertNotEqual(r.status_code, 403)
+
+    def test_open_comments_by_default(self):
+        post = Post.objects.create(author=self.artist, group=self.page, title='', body='Toile')
+        self.client.force_login(self.fan)
+        r = self.client.post(reverse('post:add-comment', args=[post.pk]), {'body': 'Bravo'})
+        self.assertNotEqual(r.status_code, 403)
+
+    def test_directories_are_separate(self):
+        Group.objects.create(name='Club de lecture', creator=self.other)
+        pages = self.client.get(reverse('group:page-list')).content.decode()
+        groups = self.client.get(reverse('group:list')).content.decode()
+        self.assertIn('Atelier Soa', pages)
+        self.assertNotIn('Club de lecture', pages)
+        self.assertIn('Club de lecture', groups)
+        self.assertNotIn('Atelier Soa', groups)
+
+    def test_page_list_is_public_and_creation_needs_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('group:page-list')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('group:detail', args=[self.page.slug])).status_code, 200)
+        self.assertEqual(self.client.get(reverse('group:page-create')).status_code, 302)
+
+    def test_groups_still_let_members_publish(self):
+        club = Group.objects.create(name='Club', creator=self.other)
+        GroupMembership.objects.create(group=club, user=self.fan)
+        self.client.force_login(self.fan)
+        self.client.post(reverse('group:add-post', args=[club.slug]), {'body': 'Bonjour le club'})
+        self.assertTrue(Post.objects.filter(group=club, author=self.fan).exists())
+
+    def test_profile_links_to_the_members_pages(self):
+        html = self.client.get(reverse('account:view', args=[self.artist.pk])).content.decode()
+        self.assertIn(reverse('group:detail', args=[self.page.slug]), html)

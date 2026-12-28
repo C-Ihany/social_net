@@ -112,6 +112,9 @@
                 <a class="dropdown-item" href="{% url 'group:list' %}">
                     <span class="material-icons">groups</span> {% trans "Groupes" %}
                 </a>
+                <a class="dropdown-item" href="{% url 'group:page-list' %}">
+                    <span class="material-icons">auto_awesome</span> {% trans "Pages" %}
+                </a>
                 <a class="dropdown-item zoot-tint-danger" href="{% url 'video:live-list' %}">
                     <span class="material-icons">radio_button_checked</span>
                     Live
@@ -271,8 +274,14 @@
                 <a class="dropdown-item" href="{% url 'friend:list' user_id=request.user.id %}">
                     <span class="material-icons">group</span> {% trans "My friends" %}
                 </a>
+                <a class="dropdown-item" href="{% url 'post:follow-lists' %}">
+                    <span class="material-icons">rss_feed</span> {% trans "Abonnés et abonnements" %}
+                </a>
                 <a class="dropdown-item" href="{% url 'group:list' %}">
                     <span class="material-icons">groups</span> {% trans "Groups" %}
+                </a>
+                <a class="dropdown-item" href="{% url 'group:page-list' %}">
+                    <span class="material-icons">auto_awesome</span> {% trans "Pages" %}
                 </a>
                 <a class="dropdown-item" href="{% url 'bazar:index' %}">
                     <span class="material-icons">storefront</span> {% trans "Bazar" %}
@@ -426,6 +435,9 @@
     <p class="zoot-mobile-label">{% trans "Communauté" %}</p>
     <a href="{% url 'group:list' %}" class="zoot-mobile-link">
         <span class="material-icons">groups</span> {% trans "Groupes" %}
+    </a>
+    <a href="{% url 'group:page-list' %}" class="zoot-mobile-link">
+        <span class="material-icons">auto_awesome</span> {% trans "Pages" %}
     </a>
     <a href="{% url 'video:live-list' %}" class="zoot-mobile-link zoot-tint-danger">
         <span class="material-icons">radio_button_checked</span> Live

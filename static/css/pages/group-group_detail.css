@@ -421,3 +421,5 @@
 .gd-see-all { margin-left: auto; }
 .gd-wrapper .vz-pager { margin: 1rem 0; }
 .gd-wrapper > .vz-back { margin-bottom: .75rem; }
+
+.gd-inline-icon { font-size: 1rem; vertical-align: -3px; }

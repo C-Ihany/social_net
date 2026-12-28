@@ -1,5 +1,6 @@
 from django.urls import path
 
+from ZOOT.ratelimit import ratelimit
 from . import views
 
 app_name = 'group'
@@ -7,6 +8,8 @@ app_name = 'group'
 urlpatterns = [
     path('', views.group_list, name='list'),
     path('create/', views.group_create, name='create'),
+    path('pages/', views.page_list, name='page-list'),
+    path('pages/creer/', ratelimit('10/h')(views.page_create), name='page-create'),
     path('<slug:slug>/', views.group_detail, name='detail'),
     path('<slug:slug>/hashtag/<str:tag>/', views.group_hashtag, name='hashtag'),
     path('<slug:slug>/edit/', views.group_edit, name='edit'),

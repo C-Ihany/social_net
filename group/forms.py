@@ -46,3 +46,26 @@ class GroupForm(forms.ModelForm):
         if len(name) < 3:
             raise forms.ValidationError(_("Le nom doit contenir au moins 3 caractères."))
         return name
+
+
+class PageForm(GroupForm):
+    """Création / édition d'une page : toujours publique, pas de choix de confidentialité."""
+
+    class Meta(GroupForm.Meta):
+        fields = ['name', 'category', 'region', 'description', 'cover', 'comments_open']
+        widgets = dict(GroupForm.Meta.widgets, **{
+            'name': forms.TextInput(attrs={
+                'class': 'gp-input', 'maxlength': 100, 'autofocus': True,
+                'placeholder': _('Nom de la page (votre nom d’artiste, votre atelier, votre spécialité…)'),
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'gp-input', 'rows': 4, 'maxlength': 500,
+                'placeholder': _('Présentez-vous et ce que vous publiez ici…'),
+            }),
+        })
+        labels = dict(GroupForm.Meta.labels, **{
+            'name': _('Nom de la page'),
+            'cover': _('Image de couverture'),
+            'comments_open': _('Autoriser les commentaires sous mes publications'),
+        })
+        help_texts = {'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.')}

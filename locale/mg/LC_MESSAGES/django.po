@@ -8649,3 +8649,196 @@ msgstr "Baiko %(n)s: manamafy ny fandraisana ny mpividy."
 
 msgid "Merci, réception confirmée."
 msgstr "Misaotra, voamarina ny fandraisana."
+
+# ── Abonnements (suivre un membre) ──
+msgid "abonnés"
+msgstr "mpanaraka"
+
+msgid "Abonné"
+msgstr "Manaraka"
+
+msgid "Suivre"
+msgstr "Hanaraka"
+
+msgid "Voir ses publications dans votre fil, sans demande d’ami"
+msgstr "Jereo ao amin'ny pejinao ny zavatra avoakany, tsy mila fangatahana ho namana"
+
+msgid "Vous suivez ce membre : ses publications apparaîtront dans votre fil."
+msgstr "Manaraka ity mpikambana ity ianao: hiseho ao amin'ny pejinao ny zavatra avoakany."
+
+msgid "Vous ne suivez plus ce membre."
+msgstr "Tsy manaraka ity mpikambana ity intsony ianao."
+
+msgid "Abonnés et abonnements"
+msgstr "Mpanaraka sy arahina"
+
+msgid "Suivre un membre, c’est voir ses publications dans votre fil, sans demande d’ami. Ces listes ne sont visibles que par vous."
+msgstr "Ny manaraka mpikambana dia mahita ny zavatra avoakany ao amin'ny pejinao, tsy mila fangatahana ho namana. Ianao irery no mahita ireto lisitra ireto."
+
+msgid "Mes abonnés"
+msgstr "Ny mpanaraka ahy"
+
+msgid "Je suis"
+msgstr "Arahiko"
+
+msgid "Personne ne vous suit encore"
+msgstr "Mbola tsy misy manaraka anao"
+
+msgid "Publiez : les membres qui aiment vos publications pourront s’abonner depuis votre profil."
+msgstr "Mamoaha zavatra: afaka manaraka anao avy ao amin'ny mombamomba anao ireo mpikambana tia ny zavatra avoakanao."
+
+msgid "Vous ne suivez personne"
+msgstr "Tsy manaraka olona ianao"
+
+msgid "Ouvrez le profil d’un membre et touchez « Suivre » pour voir ses publications dans votre fil."
+msgstr "Sokafy ny mombamomba ny mpikambana iray dia tsindrio ny « Hanaraka » mba hahitana ny zavatra avoakany ao amin'ny pejinao."
+
+#, python-format
+msgid "%(name)s s’est abonné(e) à vous"
+msgstr "Manaraka anao i %(name)s"
+
+# ── Pages, photo de couverture ──
+msgid "Glissez une photo ici"
+msgstr "Sintony eto ny sary"
+
+msgid "Depuis l’application Photos, le bureau ou un dossier. Vous pouvez aussi coller une image copiée."
+msgstr "Avy amin'ny rindranasa Sary, ny birao na lahatahiry iray. Azonao apetaka koa ny sary nadika."
+
+msgid "Choisir sur l’appareil"
+msgstr "Hisafidy ao amin'ny fitaovana"
+
+msgid "Ou reprenez une photo déjà publiée"
+msgstr "Na ampiasao sary efa navoakanao"
+
+msgid "Utiliser cette photo"
+msgstr "Ampiasao ity sary ity"
+
+msgid "Page"
+msgstr "Pejy"
+
+msgid "Photo de couverture mise à jour."
+msgstr "Nohavaozina ny sary fonony."
+
+msgid "Ce fichier n’est pas une image."
+msgstr "Tsy sary io rakitra io."
+
+msgid "Photo introuvable."
+msgstr "Tsy hita ny sary."
+
+msgid "Nom de la page (votre nom d’artiste, votre atelier, votre spécialité…)"
+msgstr "Anaran'ny pejy (anaranao amin'ny maha-mpanakanto, ny atrikasanao, ny taranjanao…)"
+
+msgid "Présentez-vous et ce que vous publiez ici…"
+msgstr "Ampahafantaro ny tenanao sy izay avoakanao eto…"
+
+msgid "Nom de la page"
+msgstr "Anaran'ny pejy"
+
+msgid "Image de couverture"
+msgstr "Sary fonony"
+
+msgid "Autoriser les commentaires sous mes publications"
+msgstr "Avela hisy fanehoan-kevitra eo ambanin'ny zavatra avoakako"
+
+msgid "Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter."
+msgstr "Esory ny marika raha te hamoaka am-pilaminana: mbola afaka maneho fihetseham-po ny mpanaraka, fa tsy afaka maneho hevitra intsony."
+
+msgid "Toutes les pages"
+msgstr "Ny pejy rehetra"
+
+msgid "Les commentaires sont fermés sur cette page."
+msgstr "Mihidy ny fanehoan-kevitra amin'ity pejy ity."
+
+msgid "Suivre la page"
+msgstr "Hanaraka ny pejy"
+
+msgid "Se connecter pour suivre"
+msgstr "Midira mba hanaraka"
+
+msgid "Abonnés"
+msgstr "Mpanaraka"
+
+msgid "Aucune publication pour l’instant."
+msgstr "Mbola tsy misy zavatra navoaka."
+
+msgid "Publiez votre première œuvre : vos abonnés la verront dans leur fil."
+msgstr "Avoahy ny asanao voalohany: ho hitan'ny mpanaraka anao ao amin'ny pejiny izany."
+
+msgid "visibles par vous seul"
+msgstr "ianao irery no mahita"
+
+msgid "Ne plus suivre cette page ?"
+msgstr "Tsy hanaraka ity pejy ity intsony?"
+
+msgid "Publiez une œuvre, une actualité…"
+msgstr "Mamoaha asa, vaovao…"
+
+msgid "Créer une page"
+msgstr "Hamorona pejy"
+
+msgid "Modifier la page"
+msgstr "Hanova ny pejy"
+
+msgid "Une page est votre vitrine : vous seul y publiez vos œuvres ou votre actualité. Les autres s’abonnent d’un clic, sans devenir vos amis."
+msgstr "Ny pejy dia fampirantianao: ianao irery no mamoaka ny asanao na ny vaovaonao ao. Ny hafa manaraka amin'ny tsindry iray, tsy mila ho namanao."
+
+msgid "Créer la page"
+msgstr "Hamorona ny pejy"
+
+msgid "Pages"
+msgstr "Pejy"
+
+#, python-format
+msgid "Vous avez déjà %(n)s pages : c’est le maximum."
+msgstr "Efa manana pejy %(n)s ianao: izay no fetra."
+
+msgid "Votre page est en ligne. Publiez votre première œuvre !"
+msgstr "Efa mandeha ny pejinao. Avoahy ny asanao voalohany!"
+
+msgid "Seul le créateur de la page peut y publier."
+msgstr "Ny namorona ny pejy ihany no afaka mamoaka ao."
+
+msgid "Publié sur la page."
+msgstr "Navoaka tao amin'ny pejy."
+
+msgid "Vous suivez cette page : ses publications apparaîtront dans votre fil."
+msgstr "Manaraka ity pejy ity ianao: hiseho ao amin'ny pejinao ny zavatra avoakany."
+
+msgid "Vous ne suivez plus cette page."
+msgstr "Tsy manaraka ity pejy ity intsony ianao."
+
+msgid "Page mise à jour."
+msgstr "Nohavaozina ny pejy."
+
+msgid "Page supprimée."
+msgstr "Voafafa ny pejy."
+
+msgid "Artistes, artisans, spécialistes, associations : suivez leurs pages pour voir leurs publications dans votre fil."
+msgstr "Mpanakanto, mpanao asa tanana, manam-pahaizana, fikambanana: araho ny pejin'izy ireo mba hahitana ny zavatra avoakany ao amin'ny pejinao."
+
+msgid "Mes pages"
+msgstr "Ny pejiko"
+
+msgid "Ma page"
+msgstr "Ny pejiko"
+
+msgid "Aucune page ne correspond à votre recherche."
+msgstr "Tsy misy pejy mifanaraka amin'ny fikarohanao."
+
+msgid "Vous ne suivez encore aucune page."
+msgstr "Mbola tsy manaraka pejy ianao."
+
+msgid "Voir toutes les pages"
+msgstr "Hijery ny pejy rehetra"
+
+msgid "Vous n’avez pas encore de page."
+msgstr "Mbola tsy manana pejy ianao."
+
+msgid "Aucune page pour l’instant. Créez la première !"
+msgstr "Mbola tsy misy pejy. Mamoròna ny voalohany!"
+
+msgid "Chercher une page…"
+msgstr "Hitady pejy…"
+
+msgid "Le pays où vous exercez, pour que l’on vous trouve plus facilement."
+msgstr "Ny firenena iasanao, mba ho mora kokoa ny mahita anao."

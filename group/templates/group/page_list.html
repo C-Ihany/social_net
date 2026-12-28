@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load vz_tags %}
+{% block page_title %}{% trans "Pages" %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/group-group_list.css' %}">
+
+<div class="gp-wrapper">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">auto_awesome</span>{% trans "Pages" %}</h1>
+            <p class="vz-page-sub">{% trans "Artistes, artisans, spécialistes, associations : suivez leurs pages pour voir leurs publications dans votre fil." %}</p>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="vz-page-head__actions">
+            <a class="vz-btn vz-btn--primary vz-btn--sm" href="{% url 'group:page-create' %}">
+                <span class="material-icons" aria-hidden="true">add</span> {% trans "Créer une page" %}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <form class="gp-search-bar" method="get" action="" role="search">
+        {% if tab != 'all' %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
+        {% if category %}<input type="hidden" name="cat" value="{{ category }}">{% endif %}
+        <input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Chercher une page…' %}" aria-label="{% trans 'Chercher une page…' %}">
+        <button type="submit" class="vz-icon-btn vz-icon-btn--lg vz-icon-btn--solid" aria-label="{% trans 'Rechercher' %}"><span class="material-icons" aria-hidden="true">search</span></button>
+        {% if query %}
+        <a href="?tab={{ tab }}&amp;cat={{ category }}" class="vz-icon-btn vz-icon-btn--lg" aria-label="{% trans 'Effacer' %}"><i class="material-icons" aria-hidden="true">close</i></a>
+        {% endif %}
+    </form>
+
+    {% if user.is_authenticated %}
+    <nav class="vz-segmented gp-tabs" aria-label="{% trans 'Filtrer' %}">
+        <a href="?tab=all{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'all' %}active{% endif %}">{% trans "All" %}</a>
+        <a href="?tab=followed{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'followed' %}active{% endif %}">{% trans "Je suis" %}</a>
+        <a href="?tab=mine{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&cat={{ category }}{% endif %}" class="vz-seg {% if tab == 'mine' %}active{% endif %}">{% trans "Mes pages" %}</a>
+    </nav>
+    {% endif %}
+
+    <div class="gp-cat-row">
+        <div class="gp-cat-select-wrap">
+            <select class="gp-cat-select" aria-label="{% trans 'Catégorie' %}" onchange="gpFilterCat(this.value)">
+                <option value="">{% trans "Toutes les catégories" %}</option>
+                {% for cat_key, cat_label in category_choices %}
+                <option value="{{ cat_key }}" {% if category == cat_key %}selected{% endif %}>{{ cat_label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <script>
+    function gpFilterCat(val) {
+        var u = new URL(window.location.href);
+        if (val) u.searchParams.set('cat', val); else u.searchParams.delete('cat');
+        u.searchParams.delete('page');
+        window.location = u.toString();
+    }
+    </script>
+
+    {% if pages %}
+    <div class="gp-grid">
+        {% for page in pages %}
+        <div class="vz-card vz-card--link gp-card">
+            <div class="vz-card__media vz-card__media--wide">
+                <a href="{% url 'group:detail' page.slug %}" class="gp-cover-link" aria-label="{{ page.name }}">
+                    <div class="gp-cover" {% if page.cover_url %}style="background-image:url('{{ page.cover_url }}')"{% endif %}></div>
+                </a>
+                {% if page.category %}
+                <span class="vz-card__badge vz-card__badge--right"><i class="material-icons" aria-hidden="true">{{ page.category|vz_group_icon }}</i> {{ page.get_category_display }}</span>
+                {% endif %}
+            </div>
+            <div class="vz-card__body">
+                <a class="vz-card__title gp-card-name" href="{% url 'group:detail' page.slug %}">{{ page.name }}</a>
+                <div class="vz-card__meta">
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">rss_feed</i><span>{{ page.num_members }} {% trans "abonnés" %}</span></span>
+                </div>
+                {% if page.description %}<p class="vz-card__text">{{ page.description }}</p>{% endif %}
+                <div class="vz-card__actions gp-card-footer">
+                    {% if page.creator_id == user.id %}
+                    <span class="vz-chip vz-chip--sm vz-chip--accent vz-chip--static"><i class="material-icons" aria-hidden="true">edit</i> {% trans "Ma page" %}</span>
+                    {% elif page.id in followed_ids %}
+                    <span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><i class="material-icons" aria-hidden="true">check</i> {% trans "Abonné" %}</span>
+                    {% elif user.is_authenticated %}
+                    <form method="post" action="{% url 'group:join' page.slug %}">
+                        {% csrf_token %}
+                        <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm"><i class="material-icons" aria-hidden="true">add</i> {% trans "Suivre" %}</button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'group:detail' page.slug %}" class="vz-btn vz-btn--ghost vz-btn--sm">{% trans "View" %}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% include 'tourisme/_pager.html' %}
+    {% else %}
+    <div class="vz-empty gp-empty">
+        <span class="material-icons" aria-hidden="true">auto_awesome</span>
+        {% if query or category %}
+        <p class="vz-empty-title">{% trans "Aucune page ne correspond à votre recherche." %}</p>
+        <a class="vz-btn vz-btn--secondary" href="?tab={{ tab }}">{% trans "Clear filters" %}</a>
+        {% elif tab == 'followed' %}
+        <p class="vz-empty-title">{% trans "Vous ne suivez encore aucune page." %}</p>
+        <a class="vz-btn vz-btn--secondary" href="{% url 'group:page-list' %}">{% trans "Voir toutes les pages" %}</a>
+        {% else %}
+        <p class="vz-empty-title">{% if tab == 'mine' %}{% trans "Vous n’avez pas encore de page." %}{% else %}{% trans "Aucune page pour l’instant. Créez la première !" %}{% endif %}</p>
+        {% if user.is_authenticated %}
+        <a class="vz-btn vz-btn--primary" href="{% url 'group:page-create' %}"><span class="material-icons" aria-hidden="true">add</span> {% trans "Créer une page" %}</a>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

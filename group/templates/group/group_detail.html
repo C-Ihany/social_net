@@ -10,9 +10,15 @@
 <link rel="stylesheet" href="{% static 'css/pages/group-group_detail.css' %}">
 
 <div class="gd-wrapper">
+    {% if is_page %}
+    <a href="{% url 'group:page-list' %}" class="vz-back">
+        <span class="material-icons" aria-hidden="true">arrow_back</span> {% trans "Toutes les pages" %}
+    </a>
+    {% else %}
     <a href="{% url 'group:list' %}" class="vz-back">
         <span class="material-icons" aria-hidden="true">arrow_back</span> {% trans "All groups" %}
     </a>
+    {% endif %}
 
     {% if messages %}
     {% for message in messages %}
@@ -29,18 +35,25 @@
                 <h1 class="gd-title">{{ group.name }}</h1>
             </div>
             <div class="gd-meta">
+                {% if is_page %}
+                <span class="gd-badge"><span class="material-icons">auto_awesome</span> {% trans "Page" %}</span>
+                {% else %}
                 <span class="gd-badge">
                     <span class="material-icons">{% if group.privacy == 'private' %}lock{% else %}public{% endif %}</span>
                     {{ group.get_privacy_display }}
                 </span>
+                {% endif %}
                 <span class="gd-badge gd-badge--cat">
                     <i class="material-icons" aria-hidden="true">{{ group.category|vz_group_icon }}</i>
                     {{ group.get_category_display }}
                 </span>
-                <span><span class="material-icons">group</span> {{ group.member_count }} {% trans "members" %}</span>
+                <span><span class="material-icons">{% if is_page %}rss_feed{% else %}group{% endif %}</span> {{ group.member_count }} {% if is_page %}{% trans "abonnés" %}{% else %}{% trans "members" %}{% endif %}</span>
                 <span><span class="material-icons">schedule</span> {{ group.created_at|date:"d M Y" }}</span>
             </div>
             {% if group.description %}<p class="gd-desc vz-usertext">{{ group.description }}</p>{% endif %}
+            {% if is_page and not group.comments_open %}
+            <p class="gd-creator"><span class="material-icons gd-inline-icon" aria-hidden="true">comments_disabled</span> {% trans "Les commentaires sont fermés sur cette page." %}</p>
+            {% endif %}
             <p class="gd-creator">
                 {% trans "Created by" %}
                 <a href="{% url 'account:view' user_id=group.creator.id %}">{{ group.creator.username }}</a>
@@ -54,16 +67,16 @@
                 <form method="post" action="{% url 'group:join' group.slug %}" class="gd-inline-form">
                     {% csrf_token %}
                     <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm">
-                        <span class="material-icons" aria-hidden="true">add</span> {% trans "Join group" %}
+                        <span class="material-icons" aria-hidden="true">add</span> {% if is_page %}{% trans "Suivre la page" %}{% else %}{% trans "Join group" %}{% endif %}
                     </button>
                 </form>
                 {% else %}
                 <a class="vz-btn vz-btn--primary vz-btn--sm" href="{% url 'login' %}?next={{ request.path|urlencode }}">
-                    <span class="material-icons" aria-hidden="true">login</span> {% trans "Sign in to join" %}
+                    <span class="material-icons" aria-hidden="true">login</span> {% if is_page %}{% trans "Se connecter pour suivre" %}{% else %}{% trans "Sign in to join" %}{% endif %}
                 </a>
                 {% endif %}
             {% endif %}
-            {% if is_member %}
+            {% if can_post %}
             <form method="post" action="{% url 'video:live-create' %}" class="gd-inline-form">
                 {% csrf_token %}
                 <input type="hidden" name="group_id" value="{{ group.pk }}">
@@ -74,7 +87,7 @@
                 </button>
             </form>
             {% endif %}
-            {% if is_mod %}
+            {% if is_mod and not is_page %}
             <button class="vz-btn vz-btn--secondary vz-btn--sm" onclick="gdOpenInviteModal()" type="button">
                 <span class="material-icons" aria-hidden="true">person_add</span> {% trans "Add member" %}
             </button>
@@ -86,11 +99,17 @@
             {% endif %}
             {% if is_member and request.user != group.creator %}
             <form method="post" action="{% url 'group:leave' group.slug %}" class="gd-inline-form"
-                  data-vz-confirm="{% trans 'Quitter ce groupe ?' %}" data-vz-danger>
+                  data-vz-confirm="{% if is_page %}{% trans 'Ne plus suivre cette page ?' %}{% else %}{% trans 'Quitter ce groupe ?' %}{% endif %}" data-vz-danger>
                 {% csrf_token %}
+                {% if is_page %}
+                <button type="submit" class="vz-btn vz-btn--secondary vz-btn--sm">
+                    <span class="material-icons" aria-hidden="true">check</span> {% trans "Abonné" %}
+                </button>
+                {% else %}
                 <button type="submit" class="vz-btn vz-btn--danger-soft vz-btn--sm">
                     <span class="material-icons" aria-hidden="true">logout</span> {% trans "Leave group" %}
                 </button>
+                {% endif %}
             </form>
             {% endif %}
             {% if request.user == group.creator %}
@@ -105,7 +124,7 @@
         </div>
 
         <!-- Members strip -->
-        <div class="gd-members-strip">
+        <div class="gd-members-strip"{% if is_page %} hidden{% endif %}>
             <p>{% trans "Members" %}</p>
             {% for m in members|slice:":8" %}
             <img class="gd-mini-avatar" src="{{ m.user.profile_image.url }}" alt="{{ m.user.username }}" title="{{ m.user.username }}">
@@ -118,15 +137,15 @@
         </div>
     </div>
 
-    <!-- ── Create post box (members only) ── -->
-    {% if is_member %}
+    <!-- ── Create post box (groupe : membres ; page : qui la gère) ── -->
+    {% if can_post %}
     <div class="gd-create-box">
         <div class="gd-create-row">
             <img src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}">
             <div class="gd-create-fields">
                 <textarea id="gd-post-body"
                           class="gd-post-body-input"
-                          placeholder="{% trans 'Share something with the group…' %}"></textarea>
+                          placeholder="{% if is_page %}{% trans 'Publiez une œuvre, une actualité…' %}{% else %}{% trans 'Share something with the group…' %}{% endif %}"></textarea>
             </div>
         </div>
         <!-- Prévisualisation des médias sélectionnés -->
@@ -156,9 +175,9 @@
             <span>{% trans "posts" %}</span>
         </div>
         <div class="gd-stat">
-            <span class="material-icons">group</span>
+            <span class="material-icons">{% if is_page %}rss_feed{% else %}group{% endif %}</span>
             <strong>{{ member_count }}</strong>
-            <span>{% trans "members" %}</span>
+            <span>{% if is_page %}{% trans "abonnés" %}{% else %}{% trans "members" %}{% endif %}</span>
         </div>
         <div class="gd-stat">
             <span class="material-icons">calendar_today</span>
@@ -201,11 +220,11 @@
         <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="media" onclick="gdSwitchTab('media', this)" type="button">
             <span class="material-icons" aria-hidden="true">photo_library</span> <span class="gd-tab-label">{% trans "Media" %}</span>
         </button>
-        <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="events" onclick="gdSwitchTab('events', this)" type="button">
+        <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="events" onclick="gdSwitchTab('events', this)" type="button"{% if is_page and not can_post and not upcoming_events %} hidden{% endif %}>
             <span class="material-icons" aria-hidden="true">event</span> <span class="gd-tab-label">{% trans "Events" %}</span>
         </button>
-        <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="members" onclick="gdSwitchTab('members', this)" type="button">
-            <span class="material-icons" aria-hidden="true">group</span> <span class="gd-tab-label">{% trans "Members" %}</span>
+        <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="members" onclick="gdSwitchTab('members', this)" type="button"{% if is_page and not is_admin %} hidden{% endif %}>
+            <span class="material-icons" aria-hidden="true">group</span> <span class="gd-tab-label">{% if is_page %}{% trans "Abonnés" %}{% else %}{% trans "Members" %}{% endif %}</span>
             <span class="gd-tab-badge">{{ member_count }}</span>
         </button>
     </div>
@@ -250,8 +269,13 @@
             {% else %}
             <div class="vz-empty gd-empty-state">
                 <span class="material-icons" aria-hidden="true">article</span>
+                {% if is_page %}
+                <p class="vz-empty-title">{% trans "Aucune publication pour l’instant." %}</p>
+                {% if can_post %}<p class="vz-empty-text">{% trans "Publiez votre première œuvre : vos abonnés la verront dans leur fil." %}</p>{% endif %}
+                {% else %}
                 <p class="vz-empty-title">{% trans "No posts yet in this group." %}</p>
                 {% if is_member %}<p class="vz-empty-text">{% trans "Be the first to share something!" %}</p>{% endif %}
+                {% endif %}
             </div>
             {% endif %}
         </div>
@@ -316,7 +340,7 @@
     <!-- ── Onglet Événements ── -->
     <div id="gd-tab-events" class="gd-tab-pane" hidden>
 
-        {% if is_member %}
+        {% if can_post %}
         <div class="gd-event-create-card">
             <p class="gd-section-label"><span class="material-icons">add_circle</span> {% trans "Create an event" %}</p>
             <form id="gd-event-form" method="post" action="{% url 'group:event-create' group.slug %}">
@@ -383,7 +407,9 @@
     <!-- ── Onglet Membres ── -->
     <div id="gd-tab-members" class="gd-tab-pane" hidden>
 
-        {% if is_mod %}
+        {% if is_page %}
+        <p class="gd-section-label"><span class="material-icons">rss_feed</span> {% trans "Abonnés" %} ({{ member_count }}) — {% trans "visibles par vous seul" %}</p>
+        {% elif is_mod %}
         <div class="gd-members-head">
             <p class="gd-section-label">
                 <span class="material-icons">group</span>

@@ -73,6 +73,8 @@ def live_create(request):
             from group.models import Group
             # On ne peut lancer un live que dans un groupe dont on est membre.
             group = Group.objects.get(pk=group_id, memberships__user=request.user)
+            if not group.can_publish(request.user):   # page : seul qui la gère
+                group = None
         except Exception:
             pass
 

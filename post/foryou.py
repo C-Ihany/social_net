@@ -46,7 +46,7 @@ def ranked_feed_post_ids(user):
                     .values_list('post_id').annotate(c=Count('id')).values_list('post_id', 'c'))
     with_media = set(PostMedia.objects.filter(post_id__in=post_ids).values_list('post_id', flat=True))
     friends = _friend_ids(user)
-    followed = set(Follow.objects.filter(user_follower=user).values_list('user_id', flat=True))
+    followed = Follow.followed_ids(user)
     my_region = getattr(user, 'region', '') or ''
     today = timezone.localdate()
 

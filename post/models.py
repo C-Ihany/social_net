@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.urls import reverse
+from django.utils import timezone
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
@@ -317,20 +318,33 @@ class PostMedia(models.Model):
         return f"{self.media_type} #{self.order} → {self.post}"
 
 
-# ── Follow ────────────────────────────────────────────────────────────────────
+# ── Abonnements ───────────────────────────────────────────────────────────────
 class Follow(models.Model):
-    user          = models.ForeignKey(Account, on_delete=models.CASCADE,
-                                      related_name='follower')
-    user_follower = models.ForeignKey(Account, on_delete=models.CASCADE,
-                                      related_name='be_follwed')
+    """`follower` suit `followed` : il voit ses publications dans son fil, sans
+    demande ni accord, et sans que l'autre le suive en retour (≠ amitié)."""
+    followed = models.ForeignKey(Account, on_delete=models.CASCADE,
+                                 related_name='follower_links', verbose_name='membre suivi')
+    follower = models.ForeignKey(Account, on_delete=models.CASCADE,
+                                 related_name='following_links', verbose_name='abonné')
+    created  = models.DateTimeField('depuis le', default=timezone.now)
 
     class Meta:
         verbose_name = 'Abonnement'
         verbose_name_plural = 'Abonnements'
-        indexes = [models.Index(fields=['user_follower', 'user'], name='follow_pair_idx')]
+        constraints = [models.UniqueConstraint(fields=['follower', 'followed'], name='follow_unique_pair')]
+        indexes = [models.Index(fields=['followed', '-id'], name='follow_followed_idx')]
 
     def __str__(self):
-        return f"{self.user_follower} follows {self.user}"
+        return f"{self.follower} suit {self.followed}"
+
+    @property
+    def get_cname(self):
+        return 'Follow'
+
+    @classmethod
+    def followed_ids(cls, user):
+        """Identifiants des membres que `user` suit."""
+        return set(cls.objects.filter(follower=user).values_list('followed_id', flat=True))
 
 
 # ── Hashtag ───────────────────────────────────────────────────────────────────

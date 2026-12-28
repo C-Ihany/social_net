@@ -24,3 +24,8 @@
 textarea.gp-input { resize: vertical; }
 .gp-help { font-size: .76rem; color: var(--text-muted); margin-top: .3rem; }
 .gp-errors { color: var(--danger); font-size: .8rem; margin-top: .3rem; }
+
+/* Pages : intro et case à cocher */
+.gp-form-intro { margin: -.4rem 0 1.1rem; line-height: 1.55; }
+.gp-field--check label { display: flex; align-items: center; gap: .55rem; cursor: pointer; }
+.gp-field--check input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); flex-shrink: 0; }
