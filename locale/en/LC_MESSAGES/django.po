@@ -8967,3 +8967,6 @@ msgstr "Choice"
 
 msgid "Éléments au choix"
 msgstr "Choices"
+
+msgid "Toutes les boutiques"
+msgstr "All shops"

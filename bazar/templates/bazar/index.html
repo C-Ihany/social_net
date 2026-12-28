@@ -150,6 +150,29 @@
 <p class="bazar-price-note"><i class="material-icons" aria-hidden="true">payments</i>{% blocktrans with c=price_currency_symbol %}Prix en {{ c }} : seules les annonces dans cette devise sont affichées.{% endblocktrans %}</p>
 {% endif %}
 
+<!-- ── Boutiques ── -->
+{% if shops %}
+<section class="bazar-shops" aria-labelledby="bazar-shops-title">
+    <div class="bazar-shops-head">
+        <h2 class="bazar-shops-title" id="bazar-shops-title"><i class="material-icons" aria-hidden="true">store</i>{% trans "Boutiques" %}</h2>
+        <a href="{% url 'boutique:index' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="bazar-results-link">{% trans "Toutes les boutiques" %} <i class="material-icons" aria-hidden="true">arrow_forward</i></a>
+    </div>
+    <ul class="bazar-shops-row">
+        {% for shop in shops %}
+        <li>
+            <a class="vz-card bazar-shop" href="{{ shop.get_absolute_url }}">
+                <span class="bazar-shop-banner">{% if shop.banner %}<img src="{{ shop.banner.url }}" alt="" loading="lazy">{% endif %}</span>
+                <span class="bazar-shop-logo">{% if shop.logo %}<img src="{{ shop.logo.url }}" alt="" loading="lazy">{% else %}<i class="material-icons" aria-hidden="true">{{ shop.icon }}</i>{% endif %}</span>
+                <span class="bazar-shop-name">{{ shop.name }}</span>
+                <span class="bazar-shop-sub">{{ shop.get_category_display }}</span>
+                <span class="bazar-shop-sub">{% blocktrans count n=shop.n_products %}{{ n }} article{% plural %}{{ n }} articles{% endblocktrans %}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 <!-- ── Compteur de résultats ── -->
 <div class="bazar-results-bar">
     <p class="bazar-results-count mb-0">

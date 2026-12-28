@@ -828,3 +828,26 @@ class ChoiceCardsTests(Base):
         self.login(self.owner)
         self.client.post(reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk]), self.data())
         self.assertEqual([c.name for c in self.rice.option_list], ['Parfumé'])
+
+
+class MarketplaceShopsTests(Base):
+    """Les boutiques apparaissent sur la page du Bazar, au-dessus des annonces."""
+
+    def test_shops_show_on_the_bazar_page(self):
+        url = reverse('bazar:index')
+        page = self.client.get(url)
+        self.assertContains(page, 'bazar-shops-row')
+        self.assertContains(page, 'Épicerie Test')
+        self.assertContains(page, self.shop.get_absolute_url())
+
+    def test_search_and_listing_filters(self):
+        url = reverse('bazar:index')
+        self.assertContains(self.client.get(url, {'q': 'riz'}), 'Épicerie Test')          # par un article
+        self.assertNotContains(self.client.get(url, {'q': 'introuvable'}), 'bazar-shops-row')
+        for params in ({'cat': 'vehicules'}, {'type': 'location'}, {'pmax': '5000'}, {'verified': '1'}):
+            self.assertNotContains(self.client.get(url, params), 'bazar-shops-row', msg_prefix=str(params))
+
+    def test_hidden_shops_stay_out(self):
+        self.shop.is_approved = False
+        self.shop.save()
+        self.assertNotContains(self.client.get(reverse('bazar:index')), 'bazar-shops-row')

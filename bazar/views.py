@@ -180,7 +180,16 @@ def bazar_index(request):
 
     from regions import region_choices_for
 
+    # Les boutiques ont leur place sur la première page du Bazar, sauf quand un filtre
+    # ne vaut que pour les annonces (catégorie, état, prix, vente ou location, vérifiés).
+    shops = []
+    if page_obj.number == 1 and not (category or condition or location or price_min or price_max
+                                     or listing_type or only_verified or sort != 'recent'):
+        from boutique.views import marketplace_shops
+        shops = marketplace_shops(q[:80], region, near_q if near else None)
+
     context = {
+        'shops':           shops,
         'page_obj':        page_obj,
         'categories':      Annonce.CATEGORY_CHOICES,
         'conditions':      Annonce.CONDITION_CHOICES,

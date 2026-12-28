@@ -235,3 +235,19 @@
     font-size: .82rem; color: var(--text-muted);
 }
 .bazar-price-note .material-icons { font-size: 1rem; }
+
+/* ── Boutiques : rangée qui défile, au-dessus des annonces ── */
+.bazar-shops { max-width: 1200px; margin: 1.2rem auto 0; padding: 0 1rem; }
+.bazar-shops-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .6rem; }
+.bazar-shops-title { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); }
+.bazar-shops-title .material-icons { font-size: 1.25rem; color: var(--accent); }
+.bazar-shops-row { display: flex; gap: .8rem; margin: 0; padding: .2rem .1rem .6rem; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.bazar-shops-row > li { flex: 0 0 10.5rem; scroll-snap-align: start; }
+.bazar-shop { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 0 .7rem .8rem; overflow: hidden; text-align: center; text-decoration: none; }
+.bazar-shop-banner { display: block; align-self: stretch; height: 3.6rem; margin: 0 -.7rem; background: rgba(var(--accent-rgb), .14); overflow: hidden; }
+.bazar-shop-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bazar-shop-logo { display: flex; align-items: center; justify-content: center; width: 3.4rem; height: 3.4rem; margin-top: -1.7rem; border: 3px solid var(--bg-card); border-radius: 50%; background: var(--bg-secondary); color: var(--accent); overflow: hidden; flex-shrink: 0; }
+.bazar-shop-logo img { width: 100%; height: 100%; object-fit: cover; }
+.bazar-shop-name { margin-top: .45rem; font-weight: 800; font-size: .92rem; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bazar-shop-sub { font-size: .78rem; color: var(--text-muted); line-height: 1.4; }
+[data-theme="dark"] a.bazar-shop .bazar-shop-name { color: var(--text); }

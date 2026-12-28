@@ -9046,3 +9046,6 @@ msgstr "Safidy"
 
 msgid "Éléments au choix"
 msgstr "Safidy"
+
+msgid "Toutes les boutiques"
+msgstr "Ny fivarotana rehetra"

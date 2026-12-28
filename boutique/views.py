@@ -74,6 +74,23 @@ def cart_summary(user, shop):
 
 # ── Annuaire ──────────────────────────────────────────────────────────────────
 
+def marketplace_shops(q='', region='', near_q=None, limit=12):
+    """Les boutiques à montrer sur la page du Bazar, au-dessus des annonces : mêmes mot
+    cherché et pays que les annonces. Celles qui prennent des commandes passent d'abord."""
+    shops = (Shop.objects.filter(is_approved=True, is_active=True, owner__is_active=True)
+             .annotate(n_products=Count('products', filter=Q(products__is_available=True), distinct=True))
+             .order_by('-is_open', '-created_at'))
+    if q:
+        shops = shops.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(address__icontains=q)
+                             | Q(products__name__icontains=q, products__is_available=True)).distinct()
+    if region:
+        from regions import filter_codes
+        shops = shops.filter(region__in=filter_codes(region))
+    if near_q is not None:
+        shops = shops.filter(near_q)
+    return list(shops[:limit])
+
+
 def index(request):
     q = (request.GET.get('q') or '').strip()[:80]
     cat = request.GET.get('cat', '')
