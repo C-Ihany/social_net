@@ -196,6 +196,7 @@ def _queue():
     from resto.models import Courier, Restaurant
     from tourisme.models import GuideTouristique, LieuTouristique
     from sante.models import Practitioner
+    from boutique.models import Shop
 
     queue = [
         {'label': 'Signalements à traiter', 'icon': 'flag', 'urgent': True,
@@ -204,6 +205,9 @@ def _queue():
         {'label': 'Vendeurs à vérifier', 'icon': 'storefront',
          'count': SellerVerification.objects.filter(status='pending').count(),
          'url': _admin_url('bazar_sellerverification_changelist', '?status__exact=pending')},
+        {'label': 'Boutiques à valider', 'icon': 'store',
+         'count': Shop.objects.filter(is_approved=False, is_active=True).count(),
+         'url': _admin_url('boutique_shop_changelist', '?is_approved__exact=0')},
         {'label': 'Restaurants à approuver', 'icon': 'restaurant',
          'count': Restaurant.objects.filter(is_approved=False).count(),
          'url': _admin_url('resto_restaurant_changelist', '?is_approved__exact=0')},

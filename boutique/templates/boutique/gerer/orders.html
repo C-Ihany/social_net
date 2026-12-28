@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Commandes" %} — {{ shop.name }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    {% include 'boutique/gerer/_nav.html' %}
+    <div class="vz-chip-row bq-cats">
+        <a class="vz-chip{% if vue == 'encours' %} active{% endif %}" href="?vue=encours">{% trans "En cours" %}</a>
+        <a class="vz-chip{% if vue == 'terminees' %} active{% endif %}" href="?vue=terminees">{% trans "Terminées" %}</a>
+    </div>
+    <div class="vz-stack">
+        {% for order in page_obj %}{% include 'boutique/_order_row.html' with seller=True %}
+        {% empty %}
+        <div class="vz-empty">
+            <span class="material-icons" aria-hidden="true">receipt_long</span>
+            <div class="vz-empty-title">{% if vue == 'terminees' %}{% trans "Aucune commande terminée" %}{% else %}{% trans "Aucune commande en cours" %}{% endif %}</div>
+            <p class="vz-empty-text">{% trans "Vous recevrez une notification à chaque nouvelle commande." %}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% include 'tourisme/_pager.html' with page_obj=page_obj filters_qs='vue='|add:vue %}
+</div>
+{% endblock %}

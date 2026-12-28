@@ -99,6 +99,7 @@ INSTALLED_APPS = [
     'tourisme',
     'resto',
     'sante',         # professionnels de santé : annuaire, rendez-vous, dossiers patients
+    'boutique',      # boutiques du Bazar : catalogue, panier, commandes, livraison
     'pwa',
     'crispy_forms',
     # FIX : django-crispy-forms 2.x a extrait les template packs en packages séparés.

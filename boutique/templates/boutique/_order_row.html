@@ -1,0 +1,16 @@
+{% load i18n %}{% comment %}Une commande dans une liste. `seller` : vue du commerçant (montre le client).{% endcomment %}
+<a class="vz-card vz-card--row bq-order-row{% if seller and order.status == 'pending' or not seller and order.status == 'partial' %} vz-card--unread{% endif %}" href="{{ order.get_absolute_url }}">
+    <div class="vz-card__body">
+        <h2 class="vz-card__title">{% if seller %}{{ order.customer_name }}{% else %}{{ order.shop.name }}{% endif %}</h2>
+        <p class="vz-card__subtitle">{% for line in order.lines.all|slice:":3" %}{{ line.ordered_quantity }} × {{ line.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if order.lines.all|length > 3 %}…{% endif %}</p>
+        <div class="vz-card__meta">
+            <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">receipt_long</i><span>{{ order.number }}</span></span>
+            <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">{% if order.is_delivery %}local_shipping{% else %}storefront{% endif %}</i><span>{{ order.get_mode_display }}</span></span>
+            <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">schedule</i><span>{{ order.created_at|date:"j M, H:i" }}</span></span>
+        </div>
+    </div>
+    <div class="bq-order-row__side">
+        <span class="bq-order-row__total">{{ order.formatted_total }}</span>
+        {% include 'boutique/_status.html' %}
+    </div>
+</a>

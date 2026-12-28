@@ -1,0 +1,1 @@
+{% comment %}Pastille d'état d'une commande.{% endcomment %}<span class="vz-chip vz-chip--sm vz-chip--static{% if order.status_tone != 'soft' %} vz-chip--{{ order.status_tone }}{% else %} vz-chip--soft{% endif %}">{{ order.status_label }}</span>

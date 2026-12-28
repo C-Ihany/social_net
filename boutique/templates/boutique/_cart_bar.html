@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}Barre de panier collée en bas d'une boutique. Mise à jour par boutique.js.{% endcomment %}
+<a class="bq-cartbar{% if not cart.count %} is-empty{% endif %}" href="{% url 'boutique:cart' shop.slug %}" data-bq-cartbar>
+    <span class="material-icons" aria-hidden="true">shopping_cart</span>
+    <span class="bq-cartbar__label">{% trans "Voir mon panier" %}</span>
+    <span class="bq-cartbar__count" data-bq-count aria-label="{% trans 'Articles dans le panier' %}">{{ cart.count }}</span>
+    <span class="bq-cartbar__total" data-bq-total>{{ cart.formatted_subtotal }}</span>
+</a>

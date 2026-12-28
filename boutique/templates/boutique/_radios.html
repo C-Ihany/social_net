@@ -1,0 +1,5 @@
+{% comment %}Un choix unique en grandes cases : {% include 'boutique/_radios.html' with field=form.mode %}{% endcomment %}<fieldset class="bq-radios">
+    <legend>{{ field.label }}</legend>
+    {% for radio in field %}<label class="bq-radio">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+    {% for e in field.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
+</fieldset>

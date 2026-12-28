@@ -1,0 +1,2 @@
+{% comment %}Une case à cocher : {% include 'boutique/_check.html' with field=form.offers_pickup %}{% endcomment %}<label class="bq-check">{{ field }}<span>{{ field.label }}</span></label>
+{% for e in field.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}

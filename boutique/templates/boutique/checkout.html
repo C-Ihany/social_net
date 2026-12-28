@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Commander" %} — {{ shop.name }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'boutique:cart' shop.slug %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Mon panier" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">shopping_bag</span>{% trans "Commander" %}</h1>
+            <p class="vz-page-sub">{{ shop.name }}</p>
+        </div>
+    </div>
+
+    <form method="post" novalidate data-bq-checkout data-fee="{{ shop.delivery_fee }}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="bq-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{{ form.non_field_errors.0 }}</div>{% endif %}
+
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Réception" %}</h2>
+            {% include 'boutique/_radios.html' with field=form.mode %}
+            <div data-bq-delivery>
+                {% include 'boutique/_field.html' with field=form.delivery_address %}
+                {% if shop.delivery_zones or shop.delivery_delay %}<p class="bq-muted"><span class="material-icons" aria-hidden="true">info</span>{% if shop.delivery_zones %}{% trans "Zones livrées" %} : {{ shop.delivery_zones }}. {% endif %}{% if shop.delivery_delay %}{% trans "Délai" %} : {{ shop.delivery_delay }}.{% endif %}</p>{% endif %}
+            </div>
+            {% if shop.offers_pickup %}<p class="bq-muted" data-bq-pickup hidden><span class="material-icons" aria-hidden="true">place</span>{% trans "À retirer ici" %} : {{ shop.address }}{% if shop.opening_hours %} ({{ shop.opening_hours }}){% endif %}</p>{% endif %}
+        </section>
+
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">person</span>{% trans "Vos coordonnées" %}</h2>
+            <div class="bq-row2">
+                {% include 'boutique/_field.html' with field=form.customer_name %}
+                {% include 'boutique/_field.html' with field=form.customer_phone %}
+            </div>
+            {% include 'boutique/_field.html' with field=form.note %}
+        </section>
+
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">payments</span>{% trans "Paiement" %}</h2>
+            {% include 'boutique/_radios.html' with field=form.payment_method %}
+            <p class="bq-muted"><span class="material-icons" aria-hidden="true">info</span>{% trans "Vous réglez directement la boutique, à la réception. Vazimba n'encaisse rien." %} <a href="{% url 'legal:cgu' %}" target="_blank" rel="noopener">CGU</a></p>
+        </section>
+
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">receipt_long</span>{% trans "Récapitulatif" %}</h2>
+            <ul class="bq-recap">
+                {% for line in cart.lines %}<li><span>{{ line.quantity }} × {{ line.product.name }}</span><span>{{ line.product.formatted_price }}</span></li>{% endfor %}
+            </ul>
+            <dl class="bq-totals">
+                <div><dt>{% trans "Sous-total" %}</dt><dd>{{ cart.formatted_subtotal }}</dd></div>
+                <div data-bq-delivery><dt>{% trans "Livraison" %}</dt><dd>{{ shop.formatted_delivery_fee }}</dd></div>
+                <div class="bq-totals__total"><dt>{% trans "Total" %}</dt><dd><span data-bq-delivery>{{ total_delivery }}</span><span data-bq-pickup hidden>{{ cart.formatted_subtotal }}</span></dd></div>
+            </dl>
+            <p class="bq-muted"><span class="material-icons" aria-hidden="true">fact_check</span>{% trans "La boutique vérifie d'abord ses rayons. S'il manque un article, vous choisissez : prendre le reste, attendre ou annuler." %}</p>
+        </section>
+
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--ghost" href="{% url 'boutique:cart' shop.slug %}">{% trans "Retour au panier" %}</a>
+            <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg"><span class="material-icons" aria-hidden="true">send</span>{% trans "Envoyer la commande" %}</button>
+        </div>
+    </form>
+</div>
+<script src="{% static 'js/boutique.js' %}" defer></script>
+{% endblock %}

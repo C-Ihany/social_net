@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% if product %}{{ product.name }}{% else %}{% trans "Nouvel article" %}{% endif %} — {{ shop.name }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'boutique:products' shop.slug %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Articles" %}</a>
+        <div class="vz-page-head__main"><h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">inventory_2</span>{% if product %}{% trans "Modifier l'article" %}{% else %}{% trans "Nouvel article" %}{% endif %}</h1></div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}<div class="bq-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{% trans "Corrigez les champs signalés ci-dessous." %}</div>{% endif %}
+        <section class="vz-card vz-card--panel bq-block">
+            {% include 'boutique/_field.html' with field=form.name %}
+            <div class="bq-row2">
+                <div class="vz-field{% if form.price.errors %} has-error{% endif %}">
+                    <label for="{{ form.price.id_for_label }}">{% trans "Prix" %} ({{ shop.currency_symbol }})<span class="vz-req" aria-hidden="true">*</span></label>
+                    {{ form.price }}
+                    {% for e in form.price.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
+                </div>
+                {% include 'boutique/_field.html' with field=form.stock %}
+            </div>
+            {% include 'boutique/_field.html' with field=form.section %}
+            {% include 'boutique/_field.html' with field=form.description %}
+            <div class="vz-field{% if form.image.errors %} has-error{% endif %}">
+                <label for="{{ form.image.id_for_label }}">{% trans "Photo" %}</label>
+                {% if product.image %}<img class="bq-preview" src="{{ product.image.url }}" alt="">{% endif %}
+                {{ form.image }}
+                {% for e in form.image.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
+            </div>
+            {% include 'boutique/_check.html' with field=form.is_available %}
+        </section>
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--ghost" href="{% url 'boutique:products' shop.slug %}">{% trans "Annuler" %}</a>
+            {% if not product %}<button type="submit" name="again" value="1" class="vz-btn vz-btn--secondary"><span class="material-icons" aria-hidden="true">playlist_add</span>{% trans "Enregistrer et ajouter un autre" %}</button>{% endif %}
+            <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg"><span class="material-icons" aria-hidden="true">check</span>{% trans "Enregistrer" %}</button>
+        </div>
+    </form>
+
+    {% if product %}
+    <form method="post" action="{% url 'boutique:product_delete' shop.slug product.pk %}" class="bq-quiet" data-vz-danger data-vz-confirm="{% trans 'Supprimer définitivement cet article ?' %}">{% csrf_token %}
+        <button type="submit" class="vz-btn vz-btn--sm vz-btn--danger-soft"><span class="material-icons" aria-hidden="true">delete_outline</span>{% trans "Supprimer l'article" %}</button>
+    </form>
+    <script src="{% static 'js/boutique.js' %}" defer></script>
+    {% endif %}
+</div>
+{% endblock %}

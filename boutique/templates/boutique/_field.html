@@ -1,0 +1,6 @@
+{% comment %}Un champ de formulaire : {% include 'boutique/_field.html' with field=form.name %}{% endcomment %}<div class="vz-field{% if field.errors %} has-error{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="vz-req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<span class="vz-field-help">{{ field.help_text }}</span>{% endif %}
+    {% for e in field.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
+</div>

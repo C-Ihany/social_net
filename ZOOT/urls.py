@@ -57,6 +57,7 @@ urlpatterns = [
     path('groups/', include('group.urls', namespace='group')),
     path('live/',   include('video.urls', namespace='video')),
     path('legal/',  include('legal.urls', namespace='legal')),
+    path('bazar/boutiques/', include('boutique.urls', namespace='boutique')),   # avant « bazar/ »
     path('bazar/',    include('bazar.urls', namespace='bazar')),
     path('tourisme/', include('tourisme.urls', namespace='tourisme')),
     path('resto/',    include('resto.urls', namespace='resto')),

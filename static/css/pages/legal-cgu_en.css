@@ -46,3 +46,6 @@
 }
 .legal-pdf:hover { border-color: var(--accent); }
 .legal-pdf .material-icons { font-size: 1.1rem; }
+
+/* Sous-titres d’une section (Bazar, boutiques et commandes) */
+.legal-section h3 { font-size: .95rem; font-weight: 800; color: var(--text); margin: 1.1rem 0 .5rem; }

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Mes commandes" %} — {% trans "Boutiques" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'boutique:index' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Boutiques" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">receipt_long</span>{% trans "Mes commandes" %}</h1>
+        </div>
+    </div>
+
+    {% if carts %}
+    <h2 class="bq-section">{% trans "Paniers en cours" %}</h2>
+    <div class="vz-stack bq-block">
+        {% for c in carts %}
+        <a class="vz-card vz-card--row" href="{% url 'boutique:cart' c.shop.slug %}">
+            <span class="material-icons bq-row-icon" aria-hidden="true">shopping_cart</span>
+            <div class="vz-card__body"><h3 class="vz-card__title">{{ c.shop.name }}</h3>
+                <p class="vz-card__subtitle">{% blocktrans count n=c.n %}{{ n }} article différent{% plural %}{{ n }} articles différents{% endblocktrans %}</p></div>
+            <span class="material-icons vz-card__chevron" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endfor %}
+    </div>
+    <h2 class="bq-section">{% trans "Commandes" %}</h2>
+    {% endif %}
+
+    <div class="vz-stack">
+        {% for order in page_obj %}{% include 'boutique/_order_row.html' with seller=False %}
+        {% empty %}
+        <div class="vz-empty">
+            <span class="material-icons" aria-hidden="true">receipt_long</span>
+            <div class="vz-empty-title">{% trans "Aucune commande pour l'instant" %}</div>
+            <p class="vz-empty-text">{% trans "Parcourez les boutiques et remplissez votre premier panier." %}</p>
+            <a class="vz-btn vz-btn--primary" href="{% url 'boutique:index' %}">{% trans "Voir les boutiques" %}</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% include 'tourisme/_pager.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

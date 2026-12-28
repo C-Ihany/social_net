@@ -7923,3 +7923,729 @@ msgstr "Eoropa, Etazonia ary firenena manana tolotra ofisialy eken'ny fanjakana:
 
 msgid "L'envoi de documents n'est pas encore ouvert sur Vazimba Santé."
 msgstr "Tsy mbola misokatra ny fandefasana antontan-taratasy ao amin'ny Vazimba Fahasalamana."
+
+
+# ── Boutiques du Bazar ──
+
+msgid "Commandes de la boutique"
+msgstr "Baikon'ny fivarotana"
+
+msgid "Avancement de la commande"
+msgstr "Fandrosoan'ny baiko"
+
+msgid "La boutique n'a pas pu honorer cette commande."
+msgstr "Tsy afaka nanatanteraka ity baiko ity ny fivarotana."
+
+msgid "Cette commande a été annulée."
+msgstr "Nofoanana ity baiko ity."
+
+msgid "La boutique n'a pas tout en rayon"
+msgstr "Tsy manana ny entana rehetra ny fivarotana"
+
+msgid "Vous attendez les articles manquants"
+msgstr "Miandry ny entana tsy ampy ianao"
+
+msgid "La boutique vous préviendra dès que tout sera disponible. Vous pouvez encore changer d'avis."
+msgstr "Hampahafantatra anao ny fivarotana raha vao feno ny entana. Mbola azonao ovaina ny safidinao."
+
+msgid "indisponible"
+msgstr "tsy misy"
+
+msgid "Prendre ce qui est disponible"
+msgstr "Raisina izay misy"
+
+msgid "Je prends ce qu'il y a"
+msgstr "Raisiko izay misy"
+
+msgid "Attendre que tout soit là"
+msgstr "Miandry ho feno ny entana"
+
+msgid "La commande reste entière et en attente. La boutique la confirme quand elle a tous les articles."
+msgstr "Mijanona feno sy miandry ny baiko. Hohamafisin'ny fivarotana rehefa feno ny entana rehetra."
+
+msgid "J'attends le reste"
+msgstr "Miandry ny ambiny aho"
+
+msgid "La commande est annulée, sans aucun frais."
+msgstr "Foanana ny baiko, tsy misy saran-javatra."
+
+msgid "J'annule"
+msgstr "Foanako"
+
+msgid "Le client est prévenu. Il choisit de prendre ce qui est disponible, d'attendre ou d'annuler."
+msgstr "Efa nampahafantarina ny mpividy. Izy no misafidy: maka izay misy, miandry, na manafoana."
+
+msgid "Le client attend la commande complète. Confirmez-la dès que tous les articles sont là."
+msgstr "Miandry ny baiko feno ny mpividy. Hamafiso raha vao tonga ny entana rehetra."
+
+msgid "La boutique vérifie la disponibilité de vos articles. Vous serez prévenu dès qu'elle aura répondu."
+msgstr "Mijery raha misy ny entanao ny fivarotana. Hampahafantarina anao raha vao mamaly izy."
+
+msgid "Vérifiez vos rayons"
+msgstr "Jereo ny talantalanao"
+
+msgid "Indiquez pour chaque article la quantité que vous pouvez fournir. Si tout est là, la commande est confirmée ; sinon le client choisit la suite."
+msgstr "Soraty isaky ny entana ny isa azonao omena. Raha feno dia voamarina ny baiko; raha tsy izany dia ny mpividy no misafidy ny tohiny."
+
+msgid "Aucun"
+msgstr "Tsy misy"
+
+msgid "Message au client (s'il manque quelque chose)"
+msgstr "Hafatra ho an'ny mpividy (raha misy tsy ampy)"
+
+msgid "Ex : le reste arrive vendredi"
+msgstr "Ohatra: ho tonga ny zoma ny ambiny"
+
+msgid "Tout est disponible : confirmer"
+msgstr "Misy daholo: hamafisina"
+
+msgid "Prévenir le client de ce qui manque"
+msgstr "Ampahafantarina ny mpividy izay tsy ampy"
+
+msgid "Rien de disponible : refuser"
+msgstr "Tsy misy na inona na inona: lavina"
+
+msgid "Articles"
+msgstr "Entana"
+
+msgid "Écrire au client"
+msgstr "Manoratra amin'ny mpividy"
+
+msgid "Écrire à la boutique"
+msgstr "Manoratra amin'ny fivarotana"
+
+msgid "Refuser ou annuler cette commande"
+msgstr "Mandà na manafoana ity baiko ity"
+
+msgid "Motif (visible du client)"
+msgstr "Antony (hitan'ny mpividy)"
+
+msgid "Ex : nous ne livrons pas ce quartier"
+msgstr "Ohatra: tsy manatitra amin'io faritra io izahay"
+
+msgid "Refuser la commande"
+msgstr "Lavina ny baiko"
+
+msgid "%(a)s disponible(s) sur %(o)s demandé(s)"
+msgstr "%(a)s misy amin'ny %(o)s nangatahina"
+
+msgid "La commande est réduite aux articles en rayon. Nouveau total : %(t)s."
+msgstr "Ahena ho izay entana misy ny baiko. Fitambarany vaovao: %(t)s."
+
+msgid "%(n)s demandé(s)"
+msgstr "%(n)s nangatahina"
+
+msgid "stock : %(s)s"
+msgstr "tahiry: %(s)s"
+
+msgid "%(o)s demandé(s)"
+msgstr "%(o)s nangatahina"
+
+msgid "Boutiques"
+msgstr "Fivarotana"
+
+msgid "Les boutiques du Bazar Vazimba : parcourez les rayons, remplissez votre panier et faites-vous livrer."
+msgstr "Ny fivarotana ao amin'ny Bazar Vazimba: jereo ny talantalana, fenoy ny haronao ary asaivo aterina."
+
+msgid "Parcourez les rayons, remplissez votre panier, faites-vous livrer ou passez retirer."
+msgstr "Jereo ny talantalana, fenoy ny haronao, asaivo aterina na alaivo eny an-toerana."
+
+msgid "Une boutique, un article, une ville…"
+msgstr "Fivarotana, entana, tanàna…"
+
+msgid "Chercher une boutique ou un article"
+msgstr "Hitady fivarotana na entana"
+
+msgid "Catégories"
+msgstr "Sokajy"
+
+msgid "Commandes suspendues"
+msgstr "Mijanona vetivety ny baiko"
+
+msgid "Aucune boutique ne correspond"
+msgstr "Tsy misy fivarotana mifanaraka"
+
+msgid "Essayez un autre mot ou retirez un filtre."
+msgstr "Andramo teny hafa na esory ny sivana iray."
+
+msgid "Les premières boutiques arrivent"
+msgstr "Ho avy ny fivarotana voalohany"
+
+msgid "Vous tenez un commerce ? Ouvrez la vôtre dès maintenant."
+msgstr "Manana varotra ve ianao? Sokafy dieny izao ny anao."
+
+msgid "Vous êtes commerçant ?"
+msgstr "Mpivarotra ve ianao?"
+
+msgid "Ouvrez votre boutique, rangez vos articles par rayon et recevez des commandes : vous confirmez ce qui est disponible, le client est prévenu à chaque étape."
+msgstr "Sokafy ny fivarotanao, alaharo isan-talantalana ny entanao ary mandraisa baiko: ianao no manamarina izay misy, ary ampahafantarina ny mpividy isaky ny dingana."
+
+msgid "Ouvrir ma boutique"
+msgstr "Hanokatra ny fivarotako"
+
+msgid "Retiré de la vente"
+msgstr "Nesorina tamin'ny varotra"
+
+msgid "Épuisé"
+msgstr "Lany"
+
+msgid "Modifier l'article"
+msgstr "Hanova ny entana"
+
+msgid "Quantité"
+msgstr "Isa"
+
+msgid "Mettre à jour le panier"
+msgstr "Havaozina ny harona"
+
+msgid "Ajouter au panier"
+msgstr "Ampidirina ao anaty harona"
+
+msgid "Cette boutique ne prend pas de commande pour le moment."
+msgstr "Tsy mandray baiko aloha ity fivarotana ity."
+
+msgid "Dans le même rayon"
+msgstr "Ao amin'io talantalana io ihany"
+
+msgid "Plus que %(n)s en stock"
+msgstr "%(n)s sisa no ao amin'ny tahiry"
+
+msgid "Voici votre boutique telle que les clients la voient."
+msgstr "Toy izao no fahitan'ny mpividy ny fivarotanao."
+
+msgid "Votre boutique attend la validation de Vazimba : vous seul la voyez pour l'instant."
+msgstr "Miandry ny fankatoavan'i Vazimba ny fivarotanao: ianao irery aloha no mahita azy."
+
+msgid "Gérer"
+msgstr "Hitantana"
+
+msgid "Retrait en boutique"
+msgstr "Alaina eny amin'ny fivarotana"
+
+msgid "Chercher dans la boutique"
+msgstr "Hitady ato amin'ny fivarotana"
+
+msgid "Rayons"
+msgstr "Talantalana"
+
+msgid "Autres articles"
+msgstr "Entana hafa"
+
+msgid "pour remplir un panier et commander."
+msgstr "mba hameno harona sy hanafatra."
+
+msgid "Aucun article ne correspond"
+msgstr "Tsy misy entana mifanaraka"
+
+msgid "Voir tous les articles"
+msgstr "Hijery ny entana rehetra"
+
+msgid "Les rayons sont encore vides"
+msgstr "Mbola foana ny talantalana"
+
+msgid "Ajouter un article"
+msgstr "Hanampy entana"
+
+msgid "Le paiement se règle directement entre vous et la boutique. Vazimba n'encaisse rien et ne prend aucune commission."
+msgstr "Mivantana eo aminao sy ny fivarotana ny fandoavam-bola. Tsy mandray vola ary tsy maka tambiny i Vazimba."
+
+msgid "Paniers en cours"
+msgstr "Harona mbola misokatra"
+
+msgid "Aucune commande pour l'instant"
+msgstr "Tsy mbola misy baiko"
+
+msgid "Parcourez les boutiques et remplissez votre premier panier."
+msgstr "Jereo ny fivarotana ary fenoy ny haronao voalohany."
+
+msgid "Voir les boutiques"
+msgstr "Hijery ny fivarotana"
+
+msgid "%(n)s article différent"
+msgid_plural "%(n)s articles différents"
+msgstr[0] "Entana %(n)s samihafa"
+msgstr[1] "Entana %(n)s samihafa"
+
+msgid "Réception"
+msgstr "Fandraisana"
+
+msgid "Zones livrées"
+msgstr "Faritra anaterana"
+
+msgid "Délai"
+msgstr "Fe-potoana"
+
+msgid "À retirer ici"
+msgstr "Alaina eto"
+
+msgid "Vos coordonnées"
+msgstr "Ny mombamomba anao"
+
+msgid "Vous réglez directement la boutique, à la réception. Vazimba n'encaisse rien."
+msgstr "Mandoa mivantana amin'ny fivarotana ianao rehefa mandray. Tsy mandray vola i Vazimba."
+
+msgid "Récapitulatif"
+msgstr "Famintinana"
+
+msgid "La boutique vérifie d'abord ses rayons. S'il manque un article, vous choisissez : prendre le reste, attendre ou annuler."
+msgstr "Mijery ny talantalany aloha ny fivarotana. Raha misy entana tsy ampy dia ianao no misafidy: maka ny ambiny, miandry na manafoana."
+
+msgid "Retirer du panier"
+msgstr "Esorina ao anaty harona"
+
+msgid "Un de moins"
+msgstr "Ahena iray"
+
+msgid "Un de plus"
+msgstr "Ampiana iray"
+
+msgid "Livraison (si vous la choisissez)"
+msgstr "Fanaterana (raha safidinao)"
+
+msgid "Continuer mes achats"
+msgstr "Hanohy hividy"
+
+msgid "Passer la commande"
+msgstr "Hanafatra"
+
+msgid "Votre panier est vide"
+msgstr "Foana ny haronao"
+
+msgid "Voir les articles"
+msgstr "Hijery ny entana"
+
+msgid "Quantité de %(name)s"
+msgstr "Isan'ny %(name)s"
+
+msgid "Cette boutique demande une commande d'au moins %(m)s."
+msgstr "Mitaky baiko %(m)s farafahakeliny ity fivarotana ity."
+
+msgid "Voir mon panier"
+msgstr "Hijery ny haroko"
+
+msgid "Articles dans le panier"
+msgstr "Entana ao anaty harona"
+
+msgid "Au panier ({n})"
+msgstr "Ao anaty harona ({n})"
+
+msgid "Plus que %(n)s"
+msgstr "%(n)s sisa"
+
+msgid "Ajouter %(name)s au panier"
+msgstr "Ampidirina ao anaty harona ny %(name)s"
+
+msgid "Au panier (%(n)s)"
+msgstr "Ao anaty harona (%(n)s)"
+
+msgid "Vazimba valide votre boutique avant de la montrer à tous. En attendant, remplissez vos rayons."
+msgstr "Mankatoa ny fivarotanao i Vazimba alohan'ny hanehoana azy amin'ny rehetra. Mandra-pahatongan'izany, fenoy ny talantalanao."
+
+msgid "Chercher un article"
+msgstr "Hitady entana"
+
+msgid "Les rayons rangent vos articles (« Épicerie », « Boissons », « Nouveautés »…). Ils sont facultatifs."
+msgstr "Ny talantalana no mandahatra ny entanao (« Sakafo », « Zava-pisotro », « Vaovao »…). Tsy voatery izy ireo."
+
+msgid "Nom du rayon"
+msgstr "Anaran'ny talantalana"
+
+msgid "Renommer"
+msgstr "Hanova anarana"
+
+msgid "Supprimer ce rayon ? Ses articles sont conservés."
+msgstr "Hofafana ve ity talantalana ity? Tehirizina ny entany."
+
+msgid "Nouveau rayon"
+msgstr "Talantalana vaovao"
+
+msgid "Ajouter le rayon"
+msgstr "Hanampy ny talantalana"
+
+msgid "stock non suivi"
+msgstr "tsy arahina ny tahiry"
+
+msgid "épuisé"
+msgstr "lany"
+
+msgid "En vente"
+msgstr "Amidy"
+
+msgid "Retiré"
+msgstr "Nesorina"
+
+msgid "Ajoutez votre premier article"
+msgstr "Ampio ny entanao voalohany"
+
+msgid "Un nom, un prix, une photo : c'est en ligne. Vous pouvez en ajouter autant que vous voulez."
+msgstr "Anarana, vidiny, sary: dia tafiditra. Afaka manampy araka izay tianao ianao."
+
+msgid "Supprimer le rayon %(name)s"
+msgstr "Hofafana ny talantalana %(name)s"
+
+msgid "%(n)s article dans la boutique"
+msgid_plural "%(n)s articles dans la boutique"
+msgstr[0] "Entana %(n)s ao amin'ny fivarotana"
+msgstr[1] "Entana %(n)s ao amin'ny fivarotana"
+
+msgid "%(s)s en stock"
+msgstr "%(s)s ao amin'ny tahiry"
+
+msgid "Modifier %(name)s"
+msgstr "Hanova ny %(name)s"
+
+msgid "Mes boutiques"
+msgstr "Ny fivarotako"
+
+msgid "Ouvrir une autre boutique"
+msgstr "Hanokatra fivarotana hafa"
+
+msgid "%(n)s commande à traiter"
+msgid_plural "%(n)s commandes à traiter"
+msgstr[0] "Baiko %(n)s hokarakaraina"
+msgstr[1] "Baiko %(n)s hokarakaraina"
+
+msgid "Ouverte aux commandes"
+msgstr "Mandray baiko"
+
+msgid "Rouvrir les commandes"
+msgstr "Handray baiko indray"
+
+msgid "Voir ma boutique"
+msgstr "Hijery ny fivarotako"
+
+msgid "Gestion de la boutique"
+msgstr "Fitantanana ny fivarotana"
+
+msgid "Réglages"
+msgstr "Fandrindrana"
+
+msgid "Aucune commande terminée"
+msgstr "Tsy misy baiko vita"
+
+msgid "Aucune commande en cours"
+msgstr "Tsy misy baiko mandeha"
+
+msgid "Vous recevrez une notification à chaque nouvelle commande."
+msgstr "Hahazo fampandrenesana ianao isaky ny misy baiko vaovao."
+
+msgid "Nouvel article"
+msgstr "Entana vaovao"
+
+msgid "Corrigez les champs signalés ci-dessous."
+msgstr "Ahitsio ireo saha voamarika eto ambany."
+
+msgid "Enregistrer et ajouter un autre"
+msgstr "Tehirizina dia hanampy hafa"
+
+msgid "Supprimer définitivement cet article ?"
+msgstr "Hofafana tanteraka ve ity entana ity?"
+
+msgid "Supprimer l'article"
+msgstr "Hamafa ny entana"
+
+msgid "Réglages de la boutique"
+msgstr "Fandrindrana ny fivarotana"
+
+msgid "Deux minutes pour la créer. Vous ajoutez vos articles juste après."
+msgstr "Roa minitra dia vita. Ampianao avy eo ny entanao."
+
+msgid "La boutique"
+msgstr "Ny fivarotana"
+
+msgid "Où vous trouver"
+msgstr "Aiza no ahitana anao"
+
+msgid "Commandes et livraison"
+msgstr "Baiko sy fanaterana"
+
+msgid "Vous assurez vous-même la livraison (ou votre livreur habituel) et vous encaissez directement vos clients."
+msgstr "Ianao ihany (na ny mpanatitra mahazatra anao) no manatitra, ary ianao no mandray mivantana ny vola avy amin'ny mpividy."
+
+msgid "Créer ma boutique"
+msgstr "Hamorona ny fivarotako"
+
+msgid "Ouvrir une boutique"
+msgstr "Hanokatra fivarotana"
+
+msgid "Sécurité des enfants"
+msgstr "Fiarovana ny ankizy"
+
+msgid "Beauté & Soins"
+msgstr "Hatsaran-tarehy & Fikarakarana"
+
+msgid "Matériaux & Bricolage"
+msgstr "Fitaovana & Asa tanana"
+
+msgid "Livres & Papeterie"
+msgstr "Boky & Fitaovam-panoratana"
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Ville, quartier, rue, repère"
+msgstr "Tanàna, fokontany, arabe, mari-pamantarana"
+
+msgid "Ouverte (accepte les commandes)"
+msgstr "Misokatra (mandray baiko)"
+
+msgid "Propose le retrait en boutique"
+msgstr "Azo alaina eny amin'ny fivarotana"
+
+msgid "Les villes ou quartiers où vous livrez"
+msgstr "Ny tanàna na fokontany anateranao"
+
+msgid "Délai de livraison"
+msgstr "Fe-potoana fanaterana"
+
+msgid "Ex : le jour même, sous 48 h"
+msgstr "Ohatra: androany ihany, ao anatin'ny 48 ora"
+
+msgid "Approuvée par Vazimba"
+msgstr "Nankatoavin'i Vazimba"
+
+msgid "Boutique"
+msgstr "Fivarotana"
+
+msgid "Rayon"
+msgstr "Talantalana"
+
+msgid "Nom de l'article"
+msgstr "Anaran'ny entana"
+
+msgid "Taille, couleur, poids, matière, conditionnement…"
+msgstr "Habe, loko, lanja, akora, fonosana…"
+
+msgid "Quantité en stock"
+msgstr "Isa ao amin'ny tahiry"
+
+msgid "Laissez vide si vous ne comptez pas votre stock."
+msgstr "Avelao ho foana raha tsy manisa tahiry ianao."
+
+msgid "En attente de la boutique"
+msgstr "Miandry ny fivarotana"
+
+msgid "Disponibilité partielle"
+msgstr "Misy ampahany ihany"
+
+msgid "En attente des articles manquants"
+msgstr "Miandry ny entana tsy ampy"
+
+msgid "Confirmée"
+msgstr "Voamarina"
+
+msgid "Remise au client"
+msgstr "Natolotra ny mpividy"
+
+msgid "Refusée par la boutique"
+msgstr "Nolavin'ny fivarotana"
+
+msgid "Espèces à la réception"
+msgstr "Vola eo am-pandraisana"
+
+msgid "Mobile money"
+msgstr "Mobile money"
+
+msgid "À convenir avec la boutique"
+msgstr "Ifanarahana amin'ny fivarotana"
+
+msgid "Message à la boutique"
+msgstr "Hafatra ho an'ny fivarotana"
+
+msgid "Message de la boutique"
+msgstr "Hafatra avy amin'ny fivarotana"
+
+msgid "Envoyée"
+msgstr "Lasa"
+
+msgid "En livraison"
+msgstr "Eo am-panaterana"
+
+msgid "Remise"
+msgstr "Natolotra"
+
+msgid "Cette commande ne peut plus être vérifiée."
+msgstr "Tsy azo hamarinina intsony ity baiko ity."
+
+msgid "Aucun article disponible."
+msgstr "Tsy misy entana."
+
+msgid "Cette commande n'attend plus votre choix."
+msgstr "Tsy miandry ny safidinao intsony ity baiko ity."
+
+msgid "Aucun article n'est disponible pour le moment."
+msgstr "Tsy misy entana aloha izao."
+
+msgid "Le client prend les articles disponibles."
+msgstr "Raisin'ny mpividy ny entana misy."
+
+msgid "Le client attend que tout soit disponible."
+msgstr "Miandry ho feno ny entana ny mpividy."
+
+msgid "Cette étape n'est pas possible maintenant."
+msgstr "Tsy azo atao izao io dingana io."
+
+msgid "Partie en livraison"
+msgstr "Lasa aterina"
+
+msgid "Livrée au client"
+msgstr "Tonga any amin'ny mpividy"
+
+msgid "Le nom de votre commerce"
+msgstr "Anaran'ny varotrao"
+
+msgid "Ce que vous vendez, ce qui vous distingue"
+msgstr "Izay amidinao, izay mampiavaka anao"
+
+msgid "+… (indicatif du pays)"
+msgstr "+… (kaodin'ny firenena)"
+
+msgid "Ex : centre-ville et quartiers voisins"
+msgstr "Ohatra: afovoan-tanàna sy ny manodidina"
+
+msgid "Choisissez au moins la livraison ou le retrait en boutique."
+msgstr "Misafidiana farafahakeliny fanaterana na fakana eny amin'ny fivarotana."
+
+msgid "Ex : Riz parfumé 5 kg"
+msgstr "Ohatra: Vary manitra 5 kg"
+
+msgid "Non suivi"
+msgstr "Tsy arahina"
+
+msgid "Sans rayon"
+msgstr "Tsy misy talantalana"
+
+msgid "Indiquez un prix."
+msgstr "Soraty ny vidiny."
+
+msgid "Ville, quartier, rue, porte, repère"
+msgstr "Tanàna, fokontany, arabe, varavarana, mari-pamantarana"
+
+msgid "Une précision pour la boutique (facultatif)"
+msgstr "Fanamarihana ho an'ny fivarotana (tsy voatery)"
+
+msgid "Comment recevoir votre commande ?"
+msgstr "Ahoana no handraisanao ny baikonao?"
+
+msgid "Comment réglerez-vous ?"
+msgstr "Ahoana no handoavanao?"
+
+msgid "Votre téléphone"
+msgstr "Ny findainao"
+
+msgid "Votre boutique « %(s)s » est validée : elle est visible de tous dans le Bazar."
+msgstr "Nankatoavina ny fivarotanao « %(s)s »: hitan'ny rehetra ao amin'ny Bazar izy."
+
+msgid "Vous avez atteint le nombre maximum de boutiques."
+msgstr "Tratranao ny isan'ny fivarotana farany ambony."
+
+msgid "Votre boutique est ouverte. Ajoutez vos articles."
+msgstr "Misokatra ny fivarotanao. Ampio ny entanao."
+
+msgid "Boutique créée. Ajoutez vos articles : elle sera visible de tous dès que Vazimba l'aura validée."
+msgstr "Voaforona ny fivarotana. Ampio ny entanao: ho hitan'ny rehetra izy raha vao ankatoavin'i Vazimba."
+
+msgid "Boutique mise à jour."
+msgstr "Nohavaozina ny fivarotana."
+
+msgid "Boutique ouverte aux commandes."
+msgstr "Mandray baiko ny fivarotana."
+
+msgid "Commandes suspendues : votre boutique reste visible."
+msgstr "Mijanona vetivety ny baiko: mbola hita ny fivarotanao."
+
+msgid "Vous avez atteint le nombre maximum d'articles."
+msgstr "Tratranao ny isan'ny entana farany ambony."
+
+msgid "Article enregistré."
+msgstr "Voatahiry ny entana."
+
+msgid "Article supprimé."
+msgstr "Voafafa ny entana."
+
+msgid "Donnez un nom au rayon."
+msgstr "Omeo anarana ny talantalana."
+
+msgid "Vous avez atteint le nombre maximum de rayons."
+msgstr "Tratranao ny isan'ny talantalana farany ambony."
+
+msgid "Rayon « %(name)s » ajouté."
+msgstr "Nampiana ny talantalana « %(name)s »."
+
+msgid "Rayon supprimé. Ses articles sont conservés."
+msgstr "Voafafa ny talantalana. Tehirizina ny entany."
+
+msgid "Vazimba Boutiques"
+msgstr "Vazimba Fivarotana"
+
+msgid "Vous ne pouvez pas commander dans votre propre boutique."
+msgstr "Tsy afaka manafatra ao amin'ny fivarotanao ianao."
+
+msgid "Cet article n'est plus disponible."
+msgstr "Tsy misy intsony ity entana ity."
+
+msgid "Quantité limitée au stock disponible."
+msgstr "Voafetra amin'ny tahiry misy ny isa."
+
+msgid "« %(name)s » est dans votre panier."
+msgstr "Ao anaty haronao ny « %(name)s »."
+
+msgid "Nouvelle commande %(n)s pour %(s)s (%(t)s)"
+msgstr "Baiko vaovao %(n)s ho an'ny %(s)s (%(t)s)"
+
+msgid "Commande %(n)s envoyée. La boutique vérifie la disponibilité des articles."
+msgstr "Lasa ny baiko %(n)s. Mijery raha misy ny entana ny fivarotana."
+
+msgid "%(s)s a confirmé votre commande %(n)s : tout est disponible."
+msgstr "Nohamafisin'i %(s)s ny baikonao %(n)s: misy daholo."
+
+msgid "Commande confirmée. Le client est prévenu."
+msgstr "Voamarina ny baiko. Efa nampahafantarina ny mpividy."
+
+msgid "Commande %(n)s : %(s)s n'a pas tout en rayon. À vous de choisir la suite."
+msgstr "Baiko %(n)s: tsy manana ny entana rehetra i %(s)s. Ianao no misafidy ny tohiny."
+
+msgid "Le client est prévenu : il choisit de prendre ce qui est disponible, d'attendre ou d'annuler."
+msgstr "Efa nampahafantarina ny mpividy: izy no misafidy maka izay misy, miandry na manafoana."
+
+msgid "%(s)s ne peut pas honorer votre commande %(n)s."
+msgstr "Tsy afaka manatanteraka ny baikonao %(n)s i %(s)s."
+
+msgid "Commande refusée : aucun article n'était disponible."
+msgstr "Nolavina ny baiko: tsy nisy entana."
+
+msgid "Commande refusée. Le client est prévenu."
+msgstr "Nolavina ny baiko. Efa nampahafantarina ny mpividy."
+
+msgid "Votre commande %(n)s est prête chez %(s)s."
+msgstr "Vonona ao amin'ny %(s)s ny baikonao %(n)s."
+
+msgid "Votre commande %(n)s est partie en livraison."
+msgstr "Lasa aterina ny baikonao %(n)s."
+
+msgid "Votre commande %(n)s est marquée comme remise. Merci !"
+msgstr "Voamarika ho natolotra ny baikonao %(n)s. Misaotra!"
+
+msgid "Action inconnue."
+msgstr "Hetsika tsy fantatra."
+
+msgid "Commande %(n)s : le client prend les articles disponibles."
+msgstr "Baiko %(n)s: raisin'ny mpividy ny entana misy."
+
+msgid "C'est noté : votre commande est confirmée avec les articles disponibles."
+msgstr "Voaray: voamarina miaraka amin'ny entana misy ny baikonao."
+
+msgid "Commande %(n)s : le client attend que tout soit disponible."
+msgstr "Baiko %(n)s: miandry ho feno ny entana ny mpividy."
+
+msgid "C'est noté : la boutique vous préviendra quand tout sera disponible."
+msgstr "Voaray: hampahafantatra anao ny fivarotana rehefa feno ny entana."
+
+msgid "Commande %(n)s annulée par le client."
+msgstr "Nofoanan'ny mpividy ny baiko %(n)s."
+
+msgid "Commande %(n)s : le client confirme la réception."
+msgstr "Baiko %(n)s: manamafy ny fandraisana ny mpividy."
+
+msgid "Merci, réception confirmée."
+msgstr "Misaotra, voamarina ny fandraisana."

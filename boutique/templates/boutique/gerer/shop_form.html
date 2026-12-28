@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% if shop %}{% trans "Réglages de la boutique" %}{% else %}{% trans "Ouvrir ma boutique" %}{% endif %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    {% if shop %}{% include 'boutique/gerer/_nav.html' %}{% else %}
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'boutique:index' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Boutiques" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Ouvrir ma boutique" %}</h1>
+            <p class="vz-page-sub">{% trans "Deux minutes pour la créer. Vous ajoutez vos articles juste après." %}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}<div class="bq-error" role="alert"><span class="material-icons" aria-hidden="true">error_outline</span>{% trans "Corrigez les champs signalés ci-dessous." %}</div>{% endif %}
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">badge</span>{% trans "La boutique" %}</h2>
+            {% include 'boutique/_field.html' with field=form.name %}
+            {% include 'boutique/_field.html' with field=form.category %}
+            {% include 'boutique/_field.html' with field=form.description %}
+            <div class="bq-row2">
+                {% include 'boutique/_field.html' with field=form.logo %}
+                {% include 'boutique/_field.html' with field=form.banner %}
+            </div>
+        </section>
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">place</span>{% trans "Où vous trouver" %}</h2>
+            {% include 'boutique/_field.html' with field=form.address %}
+            <div class="bq-row2">
+                {% include 'boutique/_field.html' with field=form.region %}
+                {% include 'boutique/_field.html' with field=form.phone %}
+            </div>
+            {% include 'boutique/_field.html' with field=form.opening_hours %}
+        </section>
+        <section class="vz-card vz-card--panel bq-block">
+            <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Commandes et livraison" %}</h2>
+            <div class="bq-row2">
+                {% include 'boutique/_field.html' with field=form.currency %}
+                {% include 'boutique/_field.html' with field=form.min_order %}
+            </div>
+            {% include 'boutique/_check.html' with field=form.offers_pickup %}
+            {% include 'boutique/_check.html' with field=form.offers_delivery %}
+            <div class="bq-row2">
+                {% include 'boutique/_field.html' with field=form.delivery_fee %}
+                {% include 'boutique/_field.html' with field=form.delivery_delay %}
+            </div>
+            {% include 'boutique/_field.html' with field=form.delivery_zones %}
+            <p class="bq-muted"><span class="material-icons" aria-hidden="true">info</span>{% trans "Vous assurez vous-même la livraison (ou votre livreur habituel) et vous encaissez directement vos clients." %}</p>
+        </section>
+        <div class="vz-actions">
+            <a class="vz-btn vz-btn--ghost" href="{% if shop %}{% url 'boutique:products' shop.slug %}{% else %}{% url 'boutique:index' %}{% endif %}">{% trans "Annuler" %}</a>
+            <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg"><span class="material-icons" aria-hidden="true">check</span>{% if shop %}{% trans "Enregistrer" %}{% else %}{% trans "Créer ma boutique" %}{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

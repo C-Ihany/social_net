@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Mon panier" %} — {{ shop.name }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{{ shop.get_absolute_url }}"><span class="material-icons" aria-hidden="true">arrow_back</span>{{ shop.name }}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">shopping_cart</span>{% trans "Mon panier" %}</h1>
+        </div>
+    </div>
+
+    {% if cart.lines %}
+    <section class="vz-card vz-card--panel bq-block">
+        <ul class="bq-lines">
+            {% for line in cart.lines %}
+            <li class="bq-line">
+                <a class="bq-line__thumb" href="{{ line.product.get_absolute_url }}" tabindex="-1" aria-hidden="true">{% if line.product.image %}<img src="{{ line.product.image.url }}" alt="" loading="lazy">{% else %}<i class="material-icons">inventory_2</i>{% endif %}</a>
+                <div class="bq-line__main">
+                    <a class="bq-line__name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+                    <span class="bq-line__unit">{{ line.product.formatted_price }}</span>
+                </div>
+                <div class="bq-stepper" role="group" aria-label="{% blocktrans with name=line.product.name %}Quantité de {{ name }}{% endblocktrans %}">
+                    <form method="post" action="{% url 'boutique:cart_update' shop.slug line.pk %}">{% csrf_token %}<input type="hidden" name="quantity" value="{{ line.quantity|add:'-1' }}">
+                        <button type="submit" class="vz-icon-btn vz-icon-btn--sm" aria-label="{% if line.quantity == 1 %}{% trans 'Retirer du panier' %}{% else %}{% trans 'Un de moins' %}{% endif %}"><span class="material-icons" aria-hidden="true">{% if line.quantity == 1 %}delete_outline{% else %}remove{% endif %}</span></button></form>
+                    <span class="bq-stepper__n">{{ line.quantity }}</span>
+                    <form method="post" action="{% url 'boutique:cart_update' shop.slug line.pk %}">{% csrf_token %}<input type="hidden" name="quantity" value="{{ line.quantity|add:'1' }}">
+                        <button type="submit" class="vz-icon-btn vz-icon-btn--sm" aria-label="{% trans 'Un de plus' %}"{% if line.quantity >= line.product.max_quantity %} disabled{% endif %}><span class="material-icons" aria-hidden="true">add</span></button></form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        <dl class="bq-totals">
+            <div><dt>{% trans "Sous-total" %}</dt><dd>{{ cart.formatted_subtotal }}</dd></div>
+            {% if shop.offers_delivery %}<div class="bq-totals__muted"><dt>{% trans "Livraison (si vous la choisissez)" %}</dt><dd>{{ shop.formatted_delivery_fee }}</dd></div>{% endif %}
+        </dl>
+    </section>
+
+    {% if below_min %}
+    <div class="bq-banner bq-banner--warn"><span class="material-icons" aria-hidden="true">shopping_basket</span><span>{% blocktrans with m=shop.formatted_min_order %}Cette boutique demande une commande d'au moins {{ m }}.{% endblocktrans %}</span></div>
+    {% elif not shop.can_order %}
+    <div class="bq-banner bq-banner--warn"><span class="material-icons" aria-hidden="true">pause_circle</span><span>{% trans "Cette boutique ne prend pas de commande pour le moment." %}</span></div>
+    {% endif %}
+
+    <div class="vz-actions">
+        <a class="vz-btn vz-btn--ghost" href="{{ shop.get_absolute_url }}">{% trans "Continuer mes achats" %}</a>
+        {% if not below_min and shop.can_order %}<a class="vz-btn vz-btn--primary vz-btn--lg" href="{% url 'boutique:checkout' shop.slug %}">{% trans "Passer la commande" %}<span class="material-icons" aria-hidden="true">arrow_forward</span></a>{% endif %}
+    </div>
+    {% else %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">shopping_cart</span>
+        <div class="vz-empty-title">{% trans "Votre panier est vide" %}</div>
+        <a class="vz-btn vz-btn--primary" href="{{ shop.get_absolute_url }}">{% trans "Voir les articles" %}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

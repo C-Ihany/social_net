@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ product.name }} — {{ shop.name }} — Vazimba{% endblock %}
+{% block meta_description %}{{ product.description|default:product.name|truncatechars:150 }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap bq-wrap--wide{% if user.is_authenticated and not is_owner %} bq-wrap--cartbar{% endif %}">
+    <a class="vz-back" href="{{ shop.get_absolute_url }}"><span class="material-icons" aria-hidden="true">arrow_back</span>{{ shop.name }}</a>
+
+    <article class="vz-card bq-sheet">
+        <div class="bq-sheet__media">
+            {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<span class="vz-card__media-ph"><i class="material-icons" aria-hidden="true">inventory_2</i></span>{% endif %}
+        </div>
+        <div class="bq-sheet__body">
+            {% if product.section %}<p class="bq-sheet__rayon">{{ product.section.name }}</p>{% endif %}
+            <h1 class="bq-sheet__name">{{ product.name }}</h1>
+            <p class="bq-sheet__price">{{ product.formatted_price }}</p>
+            {% if not product.is_available %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--warning">{% trans "Retiré de la vente" %}</span>
+            {% elif not product.in_stock %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--danger">{% trans "Épuisé" %}</span>
+            {% elif product.low_stock %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--warning">{% blocktrans with n=product.stock %}Plus que {{ n }} en stock{% endblocktrans %}</span>
+            {% else %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--success"><span class="material-icons" aria-hidden="true">check</span>{% trans "Disponible" %}</span>{% endif %}
+            {% if product.description %}<p class="bq-sheet__desc vz-usertext">{{ product.description }}</p>{% endif %}
+
+            {% if is_owner %}
+            <a class="vz-btn vz-btn--secondary" href="{% url 'boutique:product_edit' shop.slug product.pk %}"><span class="material-icons" aria-hidden="true">edit</span>{% trans "Modifier l'article" %}</a>
+            {% elif not user.is_authenticated %}
+            <a class="vz-btn vz-btn--primary" href="{% url 'login' %}?next={{ request.path }}">{% trans "Se connecter pour commander" %}</a>
+            {% elif product.in_stock and shop.can_order %}
+            <form method="post" action="{% url 'boutique:cart_add' shop.slug product.pk %}" class="bq-sheet__buy">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><input type="hidden" name="set" value="1">
+                <div class="vz-field bq-sheet__qty">
+                    <label for="bq-qty">{% trans "Quantité" %}</label>
+                    <select id="bq-qty" name="quantity">{% for n in quantities %}<option value="{{ n }}"{% if n == in_cart or not in_cart and n == 1 %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+                </div>
+                <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg"><span class="material-icons" aria-hidden="true">add_shopping_cart</span>{% if in_cart %}{% trans "Mettre à jour le panier" %}{% else %}{% trans "Ajouter au panier" %}{% endif %}</button>
+            </form>
+            {% elif not shop.can_order %}
+            <p class="bq-muted"><span class="material-icons" aria-hidden="true">pause_circle</span>{% trans "Cette boutique ne prend pas de commande pour le moment." %}</p>
+            {% endif %}
+        </div>
+    </article>
+
+    {% if others %}
+    <section class="bq-rayon">
+        <h2 class="bq-rayon__title">{% trans "Dans le même rayon" %}</h2>
+        <div class="vz-grid">
+            {% for p in others %}{% include 'boutique/_product_card.html' with can_add=False %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% if user.is_authenticated and not is_owner %}{% include 'boutique/_cart_bar.html' %}{% endif %}
+{% endblock %}

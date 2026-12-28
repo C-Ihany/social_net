@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Boutiques" %} — Vazimba{% endblock %}
+{% block meta_description %}{% trans "Les boutiques du Bazar Vazimba : parcourez les rayons, remplissez votre panier et faites-vous livrer." %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap bq-wrap--wide">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'bazar:index' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Bazar" %}</a>
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">store</span>{% trans "Boutiques" %}</h1>
+            <p class="vz-page-sub">{% trans "Parcourez les rayons, remplissez votre panier, faites-vous livrer ou passez retirer." %}</p>
+        </div>
+        <div class="vz-page-head__actions">
+            {% if user.is_authenticated %}
+            <a class="vz-btn vz-btn--sm vz-btn--ghost" href="{% url 'boutique:my_orders' %}"><span class="material-icons" aria-hidden="true">receipt_long</span>{% trans "Mes commandes" %}</a>
+            {% if my_shops %}<a class="vz-btn vz-btn--sm vz-btn--primary" href="{% url 'boutique:dashboard' %}"><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Ma boutique" %}</a>{% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <form class="bq-search" method="get" action="{% url 'boutique:index' %}" role="search">
+        <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{% trans 'Une boutique, un article, une ville…' %}" aria-label="{% trans 'Chercher une boutique ou un article' %}">
+        {% if countries %}
+        <select name="pays" aria-label="{% trans 'Pays' %}">
+            <option value="">{% trans "Tous les pays" %}</option>
+            {% for code, label in countries %}<option value="{{ code }}"{% if code == country %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+        <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">search</span>{% trans "Rechercher" %}</button>
+    </form>
+
+    {% if categories %}
+    <div class="vz-chip-row bq-cats" aria-label="{% trans 'Catégories' %}">
+        <a class="vz-chip{% if not cat %} active{% endif %}" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}{% if country %}pays={{ country }}{% endif %}">{% trans "Toutes" %}</a>
+        {% for code, label, icon in categories %}
+        <a class="vz-chip{% if code == cat %} active{% endif %}" href="?cat={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if country %}&amp;pays={{ country }}{% endif %}"><span class="material-icons" aria-hidden="true">{{ icon }}</span>{{ label }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+    <div class="vz-grid vz-grid--wide">
+        {% for shop in page_obj %}
+        <a class="vz-card bq-shop-card" href="{{ shop.get_absolute_url }}">
+            <div class="vz-card__media vz-card__media--wide">
+                {% if shop.banner %}<img src="{{ shop.banner.url }}" alt="" loading="lazy">{% else %}<span class="vz-card__media-ph vz-card__media-ph--accent"><i class="material-icons" aria-hidden="true">{{ shop.icon }}</i></span>{% endif %}
+                {% if not shop.is_open %}<span class="vz-card__badge vz-card__badge--warning">{% trans "Commandes suspendues" %}</span>{% endif %}
+            </div>
+            <div class="vz-card__body">
+                <div class="bq-shop-card__head">
+                    {% if shop.logo %}<img class="bq-logo" src="{{ shop.logo.url }}" alt="" loading="lazy">{% endif %}
+                    <div class="bq-shop-card__names">
+                        <h2 class="vz-card__title">{{ shop.name }}</h2>
+                        <p class="vz-card__subtitle">{{ shop.get_category_display }}</p>
+                    </div>
+                </div>
+                <div class="vz-card__meta">
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">place</i><span>{{ shop.address }}</span></span>
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">inventory_2</i><span>{% blocktrans count n=shop.n_products %}{{ n }} article{% plural %}{{ n }} articles{% endblocktrans %}</span></span>
+                    {% if shop.offers_delivery %}<span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">local_shipping</i><span>{% trans "Livraison" %}</span></span>{% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% include 'tourisme/_pager.html' with page_obj=page_obj %}
+    {% else %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">store</span>
+        {% if q or cat or country %}
+        <div class="vz-empty-title">{% trans "Aucune boutique ne correspond" %}</div>
+        <p class="vz-empty-text">{% trans "Essayez un autre mot ou retirez un filtre." %}</p>
+        <a class="vz-btn vz-btn--secondary" href="{% url 'boutique:index' %}">{% trans "Tout afficher" %}</a>
+        {% else %}
+        <div class="vz-empty-title">{% trans "Les premières boutiques arrivent" %}</div>
+        <p class="vz-empty-text">{% trans "Vous tenez un commerce ? Ouvrez la vôtre dès maintenant." %}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not my_shops %}
+    <section class="vz-card vz-card--panel bq-cta">
+        <span class="material-icons bq-cta__icon" aria-hidden="true">storefront</span>
+        <div class="bq-cta__main">
+            <h2 class="bq-cta__title">{% trans "Vous êtes commerçant ?" %}</h2>
+            <p class="bq-cta__text">{% trans "Ouvrez votre boutique, rangez vos articles par rayon et recevez des commandes : vous confirmez ce qui est disponible, le client est prévenu à chaque étape." %}</p>
+        </div>
+        {% if user.is_authenticated %}
+        <a class="vz-btn vz-btn--primary vz-btn--pill" href="{% url 'boutique:shop_new' %}">{% trans "Ouvrir ma boutique" %}</a>
+        {% else %}
+        <a class="vz-btn vz-btn--primary vz-btn--pill" href="{% url 'login' %}?next={% url 'boutique:shop_new' %}">{% trans "Se connecter" %}</a>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

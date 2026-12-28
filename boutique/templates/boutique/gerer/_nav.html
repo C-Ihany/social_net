@@ -1,0 +1,22 @@
+{% load i18n %}{% comment %}En-tête et onglets de l'espace du commerçant. `tab` : onglet courant, `todo` : commandes à traiter.{% endcomment %}
+<div class="vz-page-head">
+    <a class="vz-back" href="{% url 'boutique:dashboard' %}?toutes=1"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Mes boutiques" %}</a>
+    <div class="vz-page-head__main">
+        <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">storefront</span>{{ shop.name }}</h1>
+        <p class="vz-page-sub">
+            {% if not shop.is_approved %}<span class="vz-chip vz-chip--sm vz-chip--warning vz-chip--static"><span class="material-icons" aria-hidden="true">hourglass_top</span>{% trans "En attente de validation" %}</span>
+            {% elif shop.is_open %}<span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><span class="material-icons" aria-hidden="true">check</span>{% trans "Ouverte aux commandes" %}</span>
+            {% else %}<span class="vz-chip vz-chip--sm vz-chip--warning vz-chip--static"><span class="material-icons" aria-hidden="true">pause</span>{% trans "Commandes suspendues" %}</span>{% endif %}
+        </p>
+    </div>
+    <div class="vz-page-head__actions">
+        <form method="post" action="{% url 'boutique:toggle_open' shop.slug %}">{% csrf_token %}
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--ghost"><span class="material-icons" aria-hidden="true">{% if shop.is_open %}pause{% else %}play_arrow{% endif %}</span>{% if shop.is_open %}{% trans "Suspendre les commandes" %}{% else %}{% trans "Rouvrir les commandes" %}{% endif %}</button></form>
+        <a class="vz-btn vz-btn--sm vz-btn--ghost" href="{{ shop.get_absolute_url }}"><span class="material-icons" aria-hidden="true">visibility</span>{% trans "Voir ma boutique" %}</a>
+    </div>
+</div>
+<nav class="vz-segmented vz-segmented--block bq-tabs" aria-label="{% trans 'Gestion de la boutique' %}">
+    <a class="vz-seg{% if tab == 'articles' %} active{% endif %}" href="{% url 'boutique:products' shop.slug %}"{% if tab == 'articles' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">inventory_2</span>{% trans "Articles" %}</a>
+    <a class="vz-seg{% if tab == 'commandes' %} active{% endif %}" href="{% url 'boutique:shop_orders' shop.slug %}"{% if tab == 'commandes' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">receipt_long</span>{% trans "Commandes" %}{% if todo %}<span class="bq-count">{{ todo }}</span>{% endif %}</a>
+    <a class="vz-seg{% if tab == 'boutique' %} active{% endif %}" href="{% url 'boutique:shop_edit' shop.slug %}"{% if tab == 'boutique' %} aria-current="page"{% endif %}><span class="material-icons" aria-hidden="true">tune</span>{% trans "Réglages" %}</a>
+</nav>

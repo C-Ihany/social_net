@@ -1,0 +1,19 @@
+{% load i18n %}{% comment %}Carte d'un article dans une boutique (avec bouton d'ajout au panier).{% endcomment %}
+<article class="vz-card bq-product{% if not p.in_stock %} bq-product--out{% endif %}">
+    <a class="vz-card__media vz-card__media--square" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy">{% else %}<span class="vz-card__media-ph"><i class="material-icons">inventory_2</i></span>{% endif %}
+        {% if not p.in_stock %}<span class="vz-card__badge vz-card__badge--danger">{% trans "Épuisé" %}</span>{% elif p.low_stock %}<span class="vz-card__badge vz-card__badge--warning">{% blocktrans with n=p.stock %}Plus que {{ n }}{% endblocktrans %}</span>{% endif %}
+    </a>
+    <div class="vz-card__body">
+        <h3 class="vz-card__title"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+        <span class="vz-card__price">{{ p.formatted_price }}</span>
+        {% if can_add and p.in_stock %}
+        <form method="post" action="{% url 'boutique:cart_add' shop.slug p.pk %}" class="bq-add" data-bq-add>
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--block {% if p.in_cart %}vz-btn--tonal{% else %}vz-btn--primary{% endif %}" aria-label="{% blocktrans with name=p.name %}Ajouter {{ name }} au panier{% endblocktrans %}">
+                <span class="material-icons" aria-hidden="true">add_shopping_cart</span><span data-bq-label data-incart="{% trans 'Au panier ({n})' %}">{% if p.in_cart %}{% blocktrans with n=p.in_cart %}Au panier ({{ n }}){% endblocktrans %}{% else %}{% trans "Ajouter" %}{% endif %}</span>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</article>

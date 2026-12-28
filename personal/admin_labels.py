@@ -55,7 +55,7 @@ LABELS = {
 
 # Applications du projet (pas celles de Django)
 _APPS = {'account', 'personal', 'friend', 'public_chat', 'stories', 'chat', 'e2ee', 'notification',
-         'post', 'group', 'video', 'bazar', 'tourisme', 'resto', 'sante'}
+         'post', 'group', 'video', 'bazar', 'tourisme', 'resto', 'sante', 'boutique'}
 
 
 def _label(french, original):

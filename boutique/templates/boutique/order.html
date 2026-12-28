@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Commande" %} {{ order.number }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+{% url 'boutique:order_action' order.number as action_url %}
+<div class="bq-wrap">
+    <div class="vz-page-head">
+        {% if role == 'shop' %}
+        <a class="vz-back" href="{% url 'boutique:shop_orders' shop.slug %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Commandes de la boutique" %}</a>
+        {% else %}
+        <a class="vz-back" href="{% url 'boutique:my_orders' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Mes commandes" %}</a>
+        {% endif %}
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">receipt_long</span>{% trans "Commande" %} {{ order.number }}</h1>
+            <p class="vz-page-sub">{% if role == 'shop' %}{{ order.customer_name }}{% else %}<a href="{{ shop.get_absolute_url }}">{{ shop.name }}</a>{% endif %} · {{ order.created_at|date:"j F Y, H:i" }}</p>
+        </div>
+        <div class="vz-page-head__actions">{% include 'boutique/_status.html' %}</div>
+    </div>
+
+    {% if not order.is_cancelled %}
+    <ol class="bq-steps" aria-label="{% trans 'Avancement de la commande' %}">
+        {% for step in order.progress_steps %}<li class="bq-step{% if step.done %} is-done{% endif %}{% if step.current %} is-current{% endif %}"{% if step.current %} aria-current="step"{% endif %}><span class="bq-step__dot" aria-hidden="true"></span><span class="bq-step__label">{{ step.label }}</span></li>{% endfor %}
+    </ol>
+    {% else %}
+    <div class="bq-banner bq-banner--danger"><span class="material-icons" aria-hidden="true">cancel</span>
+        <span>{% if order.status == 'refused' %}{% trans "La boutique n'a pas pu honorer cette commande." %}{% else %}{% trans "Cette commande a été annulée." %}{% endif %}{% if order.refusal_reason %} {% trans "Motif" %} : {{ order.refusal_reason }}{% endif %}</span></div>
+    {% endif %}
+
+    {# ── L'acheteur doit choisir : il manque des articles ── #}
+    {% if partial and role == 'customer' %}
+    <section class="vz-card vz-card--panel bq-block bq-choice">
+        {% if order.status == 'partial' %}
+        <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">rule</span>{% trans "La boutique n'a pas tout en rayon" %}</h2>
+        {% else %}
+        <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">hourglass_top</span>{% trans "Vous attendez les articles manquants" %}</h2>
+        <p class="bq-muted">{% trans "La boutique vous préviendra dès que tout sera disponible. Vous pouvez encore changer d'avis." %}</p>
+        {% endif %}
+        {% if order.shop_note %}<blockquote class="bq-quote"><strong>{{ shop.name }}</strong> : {{ order.shop_note }}</blockquote>{% endif %}
+        <ul class="bq-missing">
+            {% for line in partial.missing %}
+            <li><span class="material-icons" aria-hidden="true">{% if line.available %}remove_circle_outline{% else %}highlight_off{% endif %}</span>
+                <span><strong>{{ line.name }}</strong> — {% if line.available %}{% blocktrans with a=line.available o=line.ordered_quantity %}{{ a }} disponible(s) sur {{ o }} demandé(s){% endblocktrans %}{% else %}{% trans "indisponible" %}{% endif %}</span></li>
+            {% endfor %}
+        </ul>
+        <div class="bq-options">
+            <form method="post" action="{{ action_url }}" class="bq-option">{% csrf_token %}<input type="hidden" name="action" value="accept">
+                <h3>{% trans "Prendre ce qui est disponible" %}</h3>
+                <p>{% blocktrans with t=partial.formatted_total %}La commande est réduite aux articles en rayon. Nouveau total : {{ t }}.{% endblocktrans %}</p>
+                <button type="submit" class="vz-btn vz-btn--primary vz-btn--block"><span class="material-icons" aria-hidden="true">check</span>{% trans "Je prends ce qu'il y a" %}</button>
+            </form>
+            {% if order.status == 'partial' %}
+            <form method="post" action="{{ action_url }}" class="bq-option">{% csrf_token %}<input type="hidden" name="action" value="wait">
+                <h3>{% trans "Attendre que tout soit là" %}</h3>
+                <p>{% trans "La commande reste entière et en attente. La boutique la confirme quand elle a tous les articles." %}</p>
+                <button type="submit" class="vz-btn vz-btn--secondary vz-btn--block"><span class="material-icons" aria-hidden="true">hourglass_top</span>{% trans "J'attends le reste" %}</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ action_url }}" class="bq-option">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+                <h3>{% trans "Annuler" %}</h3>
+                <p>{% trans "La commande est annulée, sans aucun frais." %}</p>
+                <button type="submit" class="vz-btn vz-btn--danger-soft vz-btn--block"><span class="material-icons" aria-hidden="true">close</span>{% trans "J'annule" %}</button>
+            </form>
+        </div>
+    </section>
+    {% elif order.status == 'partial' and role == 'shop' %}
+    <div class="bq-banner bq-banner--warn"><span class="material-icons" aria-hidden="true">hourglass_top</span><span>{% trans "Le client est prévenu. Il choisit de prendre ce qui est disponible, d'attendre ou d'annuler." %}</span></div>
+    {% elif order.status == 'waiting' and role == 'shop' %}
+    <div class="bq-banner bq-banner--warn"><span class="material-icons" aria-hidden="true">hourglass_top</span><span>{% trans "Le client attend la commande complète. Confirmez-la dès que tous les articles sont là." %}</span></div>
+    {% elif order.status == 'pending' and role == 'customer' %}
+    <div class="bq-banner"><span class="material-icons" aria-hidden="true">fact_check</span><span>{% trans "La boutique vérifie la disponibilité de vos articles. Vous serez prévenu dès qu'elle aura répondu." %}</span></div>
+    {% endif %}
+
+    {# ── La boutique vérifie ses rayons ── #}
+    {% if can_review %}
+    <form method="post" action="{{ action_url }}" class="vz-card vz-card--panel bq-block" data-bq-review>
+        {% csrf_token %}<input type="hidden" name="action" value="review">
+        <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">fact_check</span>{% trans "Vérifiez vos rayons" %}</h2>
+        <p class="bq-muted">{% trans "Indiquez pour chaque article la quantité que vous pouvez fournir. Si tout est là, la commande est confirmée ; sinon le client choisit la suite." %}</p>
+        <ul class="bq-lines">
+            {% for line in lines %}
+            <li class="bq-line">
+                <div class="bq-line__main">
+                    <span class="bq-line__name">{{ line.name }}</span>
+                    <span class="bq-line__unit">{% blocktrans with n=line.ordered_quantity %}{{ n }} demandé(s){% endblocktrans %} · {{ line.formatted_unit_price }}{% if line.product and line.product.stock is not None %} · {% blocktrans with s=line.product.stock %}stock : {{ s }}{% endblocktrans %}{% endif %}</span>
+                </div>
+                <div class="bq-avail">
+                    <label for="av-{{ line.pk }}">{% trans "Disponible" %}</label>
+                    <input type="number" id="av-{{ line.pk }}" name="available_{{ line.pk }}" min="0" max="{{ line.ordered_quantity }}" inputmode="numeric" data-max="{{ line.ordered_quantity }}"
+                           value="{% if line.available is not None %}{{ line.available }}{% else %}{{ line.ordered_quantity }}{% endif %}">
+                    <button type="button" class="vz-btn vz-btn--sm vz-btn--ghost" data-bq-none>{% trans "Aucun" %}</button>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="vz-field">
+            <label for="bq-note">{% trans "Message au client (s'il manque quelque chose)" %}</label>
+            <input type="text" id="bq-note" name="shop_note" maxlength="300" value="{{ order.shop_note }}" placeholder="{% trans 'Ex : le reste arrive vendredi' %}">
+        </div>
+        <div class="vz-actions">
+            <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg"><span class="material-icons" aria-hidden="true">send</span><span data-bq-review-label data-all="{% trans 'Tout est disponible : confirmer' %}" data-some="{% trans 'Prévenir le client de ce qui manque' %}" data-none="{% trans 'Rien de disponible : refuser' %}">{% trans "Tout est disponible : confirmer" %}</span></button>
+        </div>
+    </form>
+    {% endif %}
+
+    {# ── Étape suivante pour la boutique ── #}
+    {% if next_step %}
+    <form method="post" action="{{ action_url }}" class="bq-next">{% csrf_token %}<input type="hidden" name="action" value="advance"><input type="hidden" name="to" value="{{ next_step.0 }}">
+        <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg vz-btn--block"><span class="material-icons" aria-hidden="true">{{ next_step.2 }}</span>{{ next_step.1 }}</button>
+    </form>
+    {% endif %}
+    {% if can_receive %}
+    <form method="post" action="{{ action_url }}" class="bq-next">{% csrf_token %}<input type="hidden" name="action" value="received">
+        <button type="submit" class="vz-btn vz-btn--primary vz-btn--lg vz-btn--block"><span class="material-icons" aria-hidden="true">task_alt</span>{% trans "J'ai bien reçu ma commande" %}</button>
+    </form>
+    {% endif %}
+
+    {# ── Contenu ── #}
+    <section class="vz-card vz-card--panel bq-block">
+        <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">shopping_bag</span>{% trans "Articles" %}</h2>
+        <ul class="bq-recap">
+            {% for line in lines %}
+            <li{% if line.quantity == 0 %} class="is-dropped"{% endif %}>
+                <span>{{ line.quantity }} × {{ line.name }}{% if line.is_reduced %} <em class="bq-recap__note">({% blocktrans with o=line.ordered_quantity %}{{ o }} demandé(s){% endblocktrans %})</em>{% endif %}</span>
+                <span>{{ line.formatted_line_total }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <dl class="bq-totals">
+            <div><dt>{% trans "Sous-total" %}</dt><dd>{{ order.formatted_subtotal }}</dd></div>
+            {% if order.is_delivery %}<div><dt>{% trans "Livraison" %}</dt><dd>{{ order.formatted_delivery_fee }}</dd></div>{% endif %}
+            <div class="bq-totals__total"><dt>{% trans "Total" %}</dt><dd>{{ order.formatted_total }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="vz-card vz-card--panel bq-block">
+        <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">{% if order.is_delivery %}local_shipping{% else %}storefront{% endif %}</span>{{ order.get_mode_display }}</h2>
+        <ul class="bq-facts">
+            {% if order.is_delivery %}<li><span class="material-icons" aria-hidden="true">place</span>{{ order.delivery_address }}</li>
+            {% else %}<li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}{% if shop.opening_hours %} · {{ shop.opening_hours }}{% endif %}</li>{% endif %}
+            <li><span class="material-icons" aria-hidden="true">person</span>{{ order.customer_name }}{% if role == 'shop' %} · <a href="tel:{{ order.customer_phone }}">{{ order.customer_phone }}</a>{% endif %}</li>
+            <li><span class="material-icons" aria-hidden="true">payments</span>{{ order.get_payment_method_display }}</li>
+            {% if order.note %}<li><span class="material-icons" aria-hidden="true">sticky_note_2</span><span class="vz-usertext">{{ order.note }}</span></li>{% endif %}
+        </ul>
+        <div class="vz-btn-row bq-contact">
+            {% if role == 'shop' %}
+            <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ order.customer_id }}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire au client" %}</a>
+            {% else %}
+            <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire à la boutique" %}</a>
+            {% if shop.phone %}<a class="vz-btn vz-btn--sm vz-btn--ghost" href="tel:{{ shop.phone }}"><span class="material-icons" aria-hidden="true">call</span>{{ shop.phone }}</a>{% endif %}
+            {% endif %}
+        </div>
+    </section>
+
+    {% if events %}
+    <section class="vz-card vz-card--panel bq-block">
+        <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">history</span>{% trans "Historique" %}</h2>
+        <ul class="bq-history">
+            {% for e in events %}<li><time datetime="{{ e.at|date:'c' }}">{{ e.at|date:"j M, H:i" }}</time><span><strong>{{ e.get_status_display }}</strong>{% if e.note %} — {{ e.note }}{% endif %}</span></li>{% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {# ── Se retirer ── #}
+    {% if can_cancel and not partial %}
+    <form method="post" action="{{ action_url }}" class="bq-quiet" data-vz-danger data-vz-confirm="{% trans 'Annuler cette commande ?' %}">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+        <button type="submit" class="vz-btn vz-btn--sm vz-btn--danger-soft"><span class="material-icons" aria-hidden="true">close</span>{% trans "Annuler la commande" %}</button>
+    </form>
+    {% endif %}
+    {% if can_refuse %}
+    <details class="bq-refuse">
+        <summary>{% trans "Refuser ou annuler cette commande" %}</summary>
+        <form method="post" action="{{ action_url }}">{% csrf_token %}<input type="hidden" name="action" value="refuse">
+            <div class="vz-field"><label for="bq-reason">{% trans "Motif (visible du client)" %}</label>
+                <input type="text" id="bq-reason" name="reason" maxlength="200" required placeholder="{% trans 'Ex : nous ne livrons pas ce quartier' %}"></div>
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--danger"><span class="material-icons" aria-hidden="true">block</span>{% trans "Refuser la commande" %}</button>
+        </form>
+    </details>
+    {% endif %}
+</div>
+<script src="{% static 'js/boutique.js' %}" defer></script>
+{% endblock %}

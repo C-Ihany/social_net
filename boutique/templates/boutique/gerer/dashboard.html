@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Mes boutiques" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap">
+    <div class="vz-page-head">
+        <a class="vz-back" href="{% url 'boutique:index' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Boutiques" %}</a>
+        <div class="vz-page-head__main"><h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Mes boutiques" %}</h1></div>
+        {% if can_add %}<div class="vz-page-head__actions"><a class="vz-btn vz-btn--sm vz-btn--primary" href="{% url 'boutique:shop_new' %}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Ouvrir une autre boutique" %}</a></div>{% endif %}
+    </div>
+    <div class="vz-stack">
+        {% for shop in shops %}
+        <a class="vz-card vz-card--row" href="{% url 'boutique:products' shop.slug %}">
+            {% if shop.logo %}<img class="bq-logo" src="{{ shop.logo.url }}" alt="">{% else %}<span class="bq-logo bq-logo--ph" aria-hidden="true"><i class="material-icons">{{ shop.icon }}</i></span>{% endif %}
+            <div class="vz-card__body">
+                <h2 class="vz-card__title">{{ shop.name }}</h2>
+                <div class="vz-card__meta">
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">inventory_2</i><span>{% blocktrans count n=shop.n_products %}{{ n }} article{% plural %}{{ n }} articles{% endblocktrans %}</span></span>
+                    {% if shop.n_todo %}<span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">receipt_long</i><span>{% blocktrans count n=shop.n_todo %}{{ n }} commande à traiter{% plural %}{{ n }} commandes à traiter{% endblocktrans %}</span></span>{% endif %}
+                    {% if not shop.is_approved %}<span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">hourglass_top</i><span>{% trans "En attente de validation" %}</span></span>{% endif %}
+                </div>
+            </div>
+            <span class="material-icons vz-card__chevron" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

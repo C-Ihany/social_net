@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Articles" %} — {{ shop.name }} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap bq-wrap--wide">
+    {% include 'boutique/gerer/_nav.html' %}
+
+    {% if not shop.is_approved %}
+    <div class="bq-banner bq-banner--warn"><span class="material-icons" aria-hidden="true">hourglass_top</span><span>{% trans "Vazimba valide votre boutique avant de la montrer à tous. En attendant, remplissez vos rayons." %}</span></div>
+    {% endif %}
+
+    <div class="bq-toolbar">
+        <form class="bq-toolbar__search" method="get" role="search">
+            <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{% trans 'Chercher un article' %}" aria-label="{% trans 'Chercher un article' %}">
+            <button type="submit" class="vz-btn vz-btn--secondary" aria-label="{% trans 'Rechercher' %}"><span class="material-icons" aria-hidden="true">search</span></button>
+        </form>
+        <a class="vz-btn vz-btn--primary" href="{% url 'boutique:product_new' shop.slug %}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Ajouter un article" %}</a>
+    </div>
+
+    <details class="vz-card vz-card--panel bq-block bq-rayons"{% if not sections %} open{% endif %}>
+        <summary class="bq-h2"><span class="material-icons" aria-hidden="true">category</span>{% trans "Rayons" %}<span class="bq-count">{{ sections|length }}</span></summary>
+        <p class="bq-muted">{% trans "Les rayons rangent vos articles (« Épicerie », « Boissons », « Nouveautés »…). Ils sont facultatifs." %}</p>
+        <ul class="bq-rayon-list">
+            {% for s in sections %}
+            <li>
+                <form method="post" action="{% url 'boutique:section_save' shop.slug %}" class="bq-rayon-form">{% csrf_token %}<input type="hidden" name="pk" value="{{ s.pk }}">
+                    <input type="text" name="name" value="{{ s.name }}" maxlength="80" required aria-label="{% trans 'Nom du rayon' %}">
+                    <button type="submit" class="vz-btn vz-btn--sm vz-btn--ghost">{% trans "Renommer" %}</button>
+                </form>
+                <span class="bq-rayon-list__n">{% blocktrans count n=s.n %}{{ n }} article{% plural %}{{ n }} articles{% endblocktrans %}</span>
+                <form method="post" action="{% url 'boutique:section_delete' shop.slug s.pk %}" data-vz-danger data-vz-confirm="{% trans 'Supprimer ce rayon ? Ses articles sont conservés.' %}">{% csrf_token %}
+                    <button type="submit" class="vz-icon-btn vz-icon-btn--sm vz-icon-btn--danger" aria-label="{% blocktrans with name=s.name %}Supprimer le rayon {{ name }}{% endblocktrans %}"><span class="material-icons" aria-hidden="true">delete_outline</span></button></form>
+            </li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{% url 'boutique:section_save' shop.slug %}" class="bq-rayon-form bq-rayon-form--new">{% csrf_token %}
+            <input type="text" name="name" maxlength="80" required placeholder="{% trans 'Nouveau rayon' %}" aria-label="{% trans 'Nouveau rayon' %}">
+            <button type="submit" class="vz-btn vz-btn--sm vz-btn--secondary"><span class="material-icons" aria-hidden="true">add</span>{% trans "Ajouter le rayon" %}</button>
+        </form>
+    </details>
+
+    {% if page_obj.object_list %}
+    <p class="bq-muted">{% blocktrans count n=total %}{{ n }} article dans la boutique{% plural %}{{ n }} articles dans la boutique{% endblocktrans %}</p>
+    <ul class="bq-stock">
+        {% for p in page_obj %}
+        <li class="vz-card bq-stock__row{% if not p.is_available %} is-off{% endif %}">
+            <a class="bq-line__thumb" href="{% url 'boutique:product_edit' shop.slug p.pk %}" tabindex="-1" aria-hidden="true">{% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy">{% else %}<i class="material-icons">inventory_2</i>{% endif %}</a>
+            <div class="bq-line__main">
+                <a class="bq-line__name" href="{% url 'boutique:product_edit' shop.slug p.pk %}">{{ p.name }}</a>
+                <span class="bq-line__unit">{{ p.formatted_price }}{% if p.section %} · {{ p.section.name }}{% endif %} · {% if p.stock is None %}{% trans "stock non suivi" %}{% elif p.stock == 0 %}<strong class="bq-danger">{% trans "épuisé" %}</strong>{% else %}{% blocktrans with s=p.stock %}{{ s }} en stock{% endblocktrans %}{% endif %}</span>
+            </div>
+            <div class="bq-stock__actions">
+                <form method="post" action="{% url 'boutique:product_toggle' shop.slug p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="vz-btn vz-btn--sm {% if p.is_available %}vz-btn--tonal{% else %}vz-btn--muted{% endif %}" aria-pressed="{% if p.is_available %}true{% else %}false{% endif %}">{% if p.is_available %}{% trans "En vente" %}{% else %}{% trans "Retiré" %}{% endif %}</button></form>
+                <a class="vz-icon-btn vz-icon-btn--sm" href="{% url 'boutique:product_edit' shop.slug p.pk %}" aria-label="{% blocktrans with name=p.name %}Modifier {{ name }}{% endblocktrans %}"><span class="material-icons" aria-hidden="true">edit</span></a>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% include 'tourisme/_pager.html' with page_obj=page_obj %}
+    {% else %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">inventory_2</span>
+        {% if q %}<div class="vz-empty-title">{% trans "Aucun article ne correspond" %}</div>
+        {% else %}
+        <div class="vz-empty-title">{% trans "Ajoutez votre premier article" %}</div>
+        <p class="vz-empty-text">{% trans "Un nom, un prix, une photo : c'est en ligne. Vous pouvez en ajouter autant que vous voulez." %}</p>
+        <a class="vz-btn vz-btn--primary" href="{% url 'boutique:product_new' shop.slug %}"><span class="material-icons" aria-hidden="true">add</span>{% trans "Ajouter un article" %}</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+<script src="{% static 'js/boutique.js' %}" defer></script>
+{% endblock %}

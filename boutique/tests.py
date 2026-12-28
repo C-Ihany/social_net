@@ -1,0 +1,526 @@
+"""
+Tests des boutiques du Bazar : annuaire, panier, commande, vérification des rayons,
+choix de l'acheteur quand il manque des articles, livraison, espace du commerçant.
+Lancer :  python manage.py test boutique
+"""
+import tempfile
+
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from notification.models import Notification
+
+from .models import Cart, CartLine, Order, OrderError, Product, Section, Shop
+
+User = get_user_model()
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix='vazimba-test-boutique-'))
+class Base(TestCase):
+    def setUp(self):
+        cache.clear()            # le limiteur de débit ne doit pas se cumuler d'un test à l'autre
+        self.owner = User.objects.create_user(email='shop@test.mg', username='marchand', password='pass12345')
+        self.buyer = User.objects.create_user(email='buyer@test.mg', username='acheteur', password='pass12345')
+        self.other = User.objects.create_user(email='other@test.mg', username='curieux', password='pass12345')
+        self.shop = Shop.objects.create(owner=self.owner, name='Épicerie Test', address='Centre', currency='MGA',
+                                        delivery_fee=3000, is_approved=True)
+        self.rice = Product.objects.create(shop=self.shop, name='Riz', price=10000, stock=5)
+        self.oil = Product.objects.create(shop=self.shop, name='Huile', price=4000, stock=2)
+        self.soap = Product.objects.create(shop=self.shop, name='Savon', price=1000)       # stock non suivi
+
+    def login(self, user):
+        self.client.force_login(user)
+
+    def add(self, product, quantity=1, **extra):
+        return self.client.post(reverse('boutique:cart_add', args=[self.shop.slug, product.pk]),
+                                {'quantity': quantity, **extra})
+
+    def order(self, items=None, mode='delivery'):
+        """Passe une commande pour l'acheteur. items : {produit: quantité}."""
+        self.login(self.buyer)
+        for product, qty in (items or {self.rice: 2, self.oil: 2, self.soap: 1}).items():
+            self.add(product, qty)
+        r = self.client.post(reverse('boutique:checkout', args=[self.shop.slug]), {
+            'mode': mode, 'customer_name': 'Mialy', 'customer_phone': '+261340000000',
+            'delivery_address': 'Lot 12' if mode == 'delivery' else '', 'payment_method': 'cash', 'note': ''})
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        return Order.objects.latest('created_at')
+
+    def act(self, order, user, **data):
+        self.login(user)
+        return self.client.post(reverse('boutique:order_action', args=[order.number]), data)
+
+    def line(self, order, product):
+        return order.lines.get(product=product)
+
+
+class DirectoryTests(Base):
+    def test_index_lists_only_approved_shops(self):
+        Shop.objects.create(owner=self.other, name='Pas encore validée', address='x')
+        r = self.client.get(reverse('boutique:index'))
+        self.assertContains(r, 'Épicerie Test')
+        self.assertNotContains(r, 'Pas encore validée')
+
+    def test_unapproved_shop_is_hidden_except_from_owner(self):
+        hidden = Shop.objects.create(owner=self.other, name='Cachée', address='x')
+        self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
+        self.login(self.buyer)
+        self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
+        self.login(self.other)
+        self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 200)
+
+    def test_shop_of_a_deactivated_account_disappears(self):
+        User.objects.filter(pk=self.owner.pk).update(is_active=False)
+        self.assertNotContains(self.client.get(reverse('boutique:index')), 'Épicerie Test')
+        self.assertEqual(self.client.get(self.shop.get_absolute_url()).status_code, 404)
+
+    def test_shop_page_shows_products_and_hides_withdrawn_ones(self):
+        Product.objects.create(shop=self.shop, name='Article retiré', price=1, is_available=False)
+        r = self.client.get(self.shop.get_absolute_url())
+        self.assertContains(r, 'Riz')
+        self.assertNotContains(r, 'Article retiré')
+
+    def test_search_finds_a_shop_by_product(self):
+        r = self.client.get(reverse('boutique:index'), {'q': 'huile'})
+        self.assertContains(r, 'Épicerie Test')
+        r = self.client.get(reverse('boutique:index'), {'q': 'introuvable'})
+        self.assertNotContains(r, 'Épicerie Test')
+
+    def test_reserved_words_are_never_a_shop_address(self):
+        shop = Shop.objects.create(owner=self.other, name='Mes commandes', address='x')
+        self.assertNotEqual(shop.slug, 'mes-commandes')
+        twin = Shop.objects.create(owner=self.other, name='Épicerie Test', address='x')
+        self.assertNotEqual(twin.slug, self.shop.slug)
+
+    def test_pages_render_in_english_and_malagasy(self):
+        for lang in ('en', 'mg'):
+            self.client.cookies['zoot_language'] = lang
+            self.assertEqual(self.client.get(reverse('boutique:index')).status_code, 200)
+            self.assertEqual(self.client.get(self.shop.get_absolute_url()).status_code, 200)
+
+
+class CartTests(Base):
+    def test_anonymous_is_sent_to_login(self):
+        r = self.add(self.rice)
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('/login/', r['Location'])
+
+    def test_add_accumulates_and_is_capped_by_stock(self):
+        self.login(self.buyer)
+        self.add(self.oil, 1)
+        self.add(self.oil, 5)
+        self.assertEqual(CartLine.objects.get(product=self.oil).quantity, 2)       # stock : 2
+
+    def test_ajax_add_returns_the_cart_state(self):
+        self.login(self.buyer)
+        r = self.client.post(reverse('boutique:cart_add', args=[self.shop.slug, self.rice.pk]),
+                             {'quantity': 2}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(r.json()['count'], 2)
+        self.assertTrue(r.json()['ok'])
+
+    def test_sold_out_or_withdrawn_item_is_refused(self):
+        self.login(self.buyer)
+        Product.objects.filter(pk=self.oil.pk).update(stock=0)
+        self.add(self.oil)
+        Product.objects.filter(pk=self.rice.pk).update(is_available=False)
+        self.add(self.rice)
+        self.assertFalse(CartLine.objects.exists())
+
+    def test_owner_cannot_order_from_own_shop(self):
+        self.login(self.owner)
+        self.add(self.rice)
+        self.assertFalse(CartLine.objects.exists())
+
+    def test_closed_shop_takes_no_cart(self):
+        Shop.objects.filter(pk=self.shop.pk).update(is_open=False)
+        self.login(self.buyer)
+        self.add(self.rice)
+        self.assertFalse(CartLine.objects.exists())
+
+    def test_item_of_another_shop_is_a_404(self):
+        elsewhere = Shop.objects.create(owner=self.other, name='Ailleurs', address='x', is_approved=True)
+        foreign = Product.objects.create(shop=elsewhere, name='Étranger', price=1)
+        self.login(self.buyer)
+        self.assertEqual(self.add(foreign).status_code, 404)
+
+    def test_update_and_remove_a_line(self):
+        self.login(self.buyer)
+        self.add(self.rice, 1)
+        line = CartLine.objects.get()
+        url = reverse('boutique:cart_update', args=[self.shop.slug, line.pk])
+        self.client.post(url, {'quantity': 4})
+        self.assertEqual(CartLine.objects.get().quantity, 4)
+        self.client.post(url, {'quantity': 0})
+        self.assertFalse(CartLine.objects.exists())
+
+    def test_cannot_touch_someone_elses_cart_line(self):
+        self.login(self.buyer)
+        self.add(self.rice, 1)
+        line = CartLine.objects.get()
+        self.login(self.other)
+        r = self.client.post(reverse('boutique:cart_update', args=[self.shop.slug, line.pk]), {'quantity': 0})
+        self.assertEqual(r.status_code, 404)
+        self.assertTrue(CartLine.objects.exists())
+
+    def test_one_cart_per_shop(self):
+        elsewhere = Shop.objects.create(owner=self.other, name='Ailleurs', address='x', is_approved=True)
+        thing = Product.objects.create(shop=elsewhere, name='Chose', price=1)
+        self.login(self.buyer)
+        self.add(self.rice)
+        self.client.post(reverse('boutique:cart_add', args=[elsewhere.slug, thing.pk]), {'quantity': 1})
+        self.assertEqual(Cart.objects.filter(user=self.buyer).count(), 2)
+
+
+class CheckoutTests(Base):
+    def test_order_freezes_lines_totals_and_empties_the_cart(self):
+        order = self.order()
+        self.assertEqual(order.status, Order.PENDING)
+        self.assertEqual(order.lines.count(), 3)
+        self.assertEqual(order.subtotal, 2 * 10000 + 2 * 4000 + 1000)
+        self.assertEqual(order.delivery_fee, 3000)
+        self.assertEqual(order.total, order.subtotal + 3000)
+        self.assertEqual(order.currency, 'MGA')
+        self.assertFalse(Cart.objects.filter(user=self.buyer).exists())
+        self.assertTrue(order.number.startswith('BQ-'))
+        self.assertTrue(Notification.objects.filter(target=self.owner).exists())
+        # Le prix figé ne suit pas un changement de prix ultérieur
+        Product.objects.filter(pk=self.rice.pk).update(price=99999)
+        self.assertEqual(self.line(order, self.rice).unit_price, 10000)
+
+    def test_pickup_has_no_delivery_fee(self):
+        order = self.order(mode='pickup')
+        self.assertEqual(order.delivery_fee, 0)
+        self.assertEqual(order.delivery_address, '')
+
+    def test_delivery_needs_an_address(self):
+        self.login(self.buyer)
+        self.add(self.rice)
+        r = self.client.post(reverse('boutique:checkout', args=[self.shop.slug]), {
+            'mode': 'delivery', 'customer_name': 'M', 'customer_phone': '+2613', 'delivery_address': '',
+            'payment_method': 'cash'})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Order.objects.exists())
+
+    def test_minimum_order_is_enforced(self):
+        Shop.objects.filter(pk=self.shop.pk).update(min_order=50000)
+        self.login(self.buyer)
+        self.add(self.soap)
+        r = self.client.get(reverse('boutique:checkout', args=[self.shop.slug]))
+        self.assertRedirects(r, reverse('boutique:cart', args=[self.shop.slug]))
+
+    def test_mode_not_offered_is_refused(self):
+        Shop.objects.filter(pk=self.shop.pk).update(offers_delivery=False)
+        self.login(self.buyer)
+        self.add(self.rice)
+        r = self.client.post(reverse('boutique:checkout', args=[self.shop.slug]), {
+            'mode': 'delivery', 'customer_name': 'M', 'customer_phone': '+2613', 'delivery_address': 'x',
+            'payment_method': 'cash'})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Order.objects.exists())
+
+    def test_empty_cart_cannot_checkout(self):
+        self.login(self.buyer)
+        r = self.client.get(reverse('boutique:checkout', args=[self.shop.slug]))
+        self.assertRedirects(r, self.shop.get_absolute_url())
+
+
+class OrderAccessTests(Base):
+    def test_only_buyer_and_shop_owner_see_the_order(self):
+        order = self.order()
+        url = order.get_absolute_url()
+        for user, code in ((self.buyer, 200), (self.owner, 200), (self.other, 404)):
+            self.login(user)
+            self.assertEqual(self.client.get(url).status_code, code)
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_stranger_cannot_act(self):
+        order = self.order()
+        self.assertEqual(self.act(order, self.other, action='cancel').status_code, 404)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.PENDING)
+
+    def test_buyer_cannot_confirm_for_the_shop(self):
+        order = self.order()
+        self.act(order, self.buyer, action='review')
+        self.act(order, self.buyer, action='advance', to='ready')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.PENDING)
+
+    def test_shop_cannot_choose_for_the_buyer(self):
+        order = self.order()
+        self.act(order, self.owner, action='review', **{f'available_{self.line(order, self.oil).pk}': 0})
+        self.act(order, self.owner, action='accept')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.PARTIAL)
+
+    def test_my_orders_lists_only_mine(self):
+        order = self.order()
+        self.login(self.buyer)
+        self.assertContains(self.client.get(reverse('boutique:my_orders')), order.number)
+        self.login(self.other)
+        self.assertNotContains(self.client.get(reverse('boutique:my_orders')), order.number)
+
+
+class ReviewTests(Base):
+    def test_everything_available_confirms_and_takes_stock(self):
+        order = self.order()
+        Notification.objects.all().delete()
+        self.act(order, self.owner, action='review')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CONFIRMED)
+        self.rice.refresh_from_db(); self.oil.refresh_from_db(); self.soap.refresh_from_db()
+        self.assertEqual((self.rice.stock, self.oil.stock, self.soap.stock), (3, 0, None))
+        self.assertTrue(Notification.objects.filter(target=self.buyer).exists())
+
+    def test_missing_items_ask_the_buyer(self):
+        order = self.order()
+        oil = self.line(order, self.oil)
+        self.act(order, self.owner, action='review', shop_note='Le reste arrive vendredi',
+                 **{f'available_{oil.pk}': 1})
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.PARTIAL)
+        self.assertEqual(order.shop_note, 'Le reste arrive vendredi')
+        self.assertEqual(self.line(order, self.oil).available, 1)
+        self.rice.refresh_from_db()
+        self.assertEqual(self.rice.stock, 5)                    # rien n'est décompté avant la confirmation
+        self.login(self.buyer)
+        r = self.client.get(order.get_absolute_url())
+        self.assertContains(r, 'Le reste arrive vendredi')
+        self.assertContains(r, 'value="accept"')
+        self.assertContains(r, 'value="wait"')
+
+    def test_buyer_takes_what_is_available(self):
+        order = self.order()
+        self.act(order, self.owner, action='review', **{f'available_{self.line(order, self.oil).pk}': 1,
+                                                        f'available_{self.line(order, self.soap).pk}': 0})
+        self.act(order, self.buyer, action='accept')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CONFIRMED)
+        self.assertEqual(order.subtotal, 2 * 10000 + 1 * 4000)
+        self.assertEqual(order.total, order.subtotal + 3000)
+        self.assertEqual(self.line(order, self.oil).quantity, 1)
+        self.assertEqual(self.line(order, self.oil).ordered_quantity, 2)
+        self.assertEqual(self.line(order, self.soap).quantity, 0)
+        self.oil.refresh_from_db()
+        self.assertEqual(self.oil.stock, 1)
+
+    def test_buyer_waits_then_shop_completes(self):
+        order = self.order()
+        self.act(order, self.owner, action='review', **{f'available_{self.line(order, self.oil).pk}': 0})
+        self.act(order, self.buyer, action='wait')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.WAITING)
+        self.act(order, self.owner, action='review')            # tout est arrivé
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CONFIRMED)
+        self.assertEqual(order.subtotal, 2 * 10000 + 2 * 4000 + 1000)
+        self.assertEqual(self.line(order, self.oil).quantity, 2)
+
+    def test_while_waiting_the_buyer_can_still_take_the_rest_or_cancel(self):
+        order = self.order()
+        self.act(order, self.owner, action='review', **{f'available_{self.line(order, self.oil).pk}': 0})
+        self.act(order, self.buyer, action='wait')
+        self.act(order, self.buyer, action='accept')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CONFIRMED)
+        self.assertEqual(self.line(order, self.oil).quantity, 0)
+
+        second = self.order({self.rice: 1, self.soap: 1})
+        self.act(second, self.owner, action='review', **{f'available_{self.line(second, self.soap).pk}': 0})
+        self.act(second, self.buyer, action='wait')
+        self.act(second, self.buyer, action='cancel')
+        second.refresh_from_db()
+        self.assertEqual(second.status, Order.CANCELLED)
+
+    def test_buyer_cancels_a_partial_order(self):
+        order = self.order()
+        self.act(order, self.owner, action='review', **{f'available_{self.line(order, self.oil).pk}': 0})
+        self.act(order, self.buyer, action='cancel')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CANCELLED)
+        self.rice.refresh_from_db()
+        self.assertEqual(self.rice.stock, 5)
+
+    def test_nothing_available_refuses_the_order(self):
+        order = self.order()
+        self.act(order, self.owner, action='review', **{f'available_{l.pk}': 0 for l in order.lines.all()})
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.REFUSED)
+        self.assertTrue(order.refusal_reason)
+
+    def test_availability_is_clamped_to_what_was_ordered(self):
+        order = self.order()
+        oil = self.line(order, self.oil)
+        order.review({oil.pk: 50, self.line(order, self.rice).pk: -3, self.line(order, self.soap).pk: 'abc'})
+        self.assertEqual(self.line(order, self.oil).available, 2)
+        self.assertEqual(self.line(order, self.rice).available, 0)
+        self.assertEqual(self.line(order, self.soap).available, 1)
+
+    def test_shop_can_refuse_with_a_reason(self):
+        order = self.order()
+        self.act(order, self.owner, action='refuse', reason='Hors zone')
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.refusal_reason), (Order.REFUSED, 'Hors zone'))
+
+    def test_a_confirmed_order_cannot_be_reviewed_again(self):
+        order = self.order()
+        order.review({})
+        with self.assertRaises(OrderError):
+            order.review({})
+
+
+class DeliveryTests(Base):
+    def test_delivery_goes_ready_shipping_delivered(self):
+        order = self.order()
+        self.act(order, self.owner, action='review')
+        self.act(order, self.owner, action='advance', to='delivered')       # étape sautée : refusée
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CONFIRMED)
+        self.act(order, self.owner, action='advance', to='ready')
+        self.act(order, self.owner, action='advance', to='shipping')
+        self.act(order, self.buyer, action='received')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.DELIVERED)
+        self.assertIsNotNone(order.delivered_at)
+
+    def test_pickup_goes_ready_then_handed_over(self):
+        order = self.order(mode='pickup')
+        self.act(order, self.owner, action='review')
+        self.act(order, self.owner, action='advance', to='ready')
+        self.act(order, self.owner, action='advance', to='shipping')        # pas de livraison en retrait
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.READY)
+        self.act(order, self.owner, action='advance', to='delivered')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.DELIVERED)
+
+    def test_buyer_cancels_after_confirmation_and_stock_comes_back(self):
+        order = self.order()
+        self.act(order, self.owner, action='review')
+        self.act(order, self.buyer, action='cancel')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CANCELLED)
+        self.rice.refresh_from_db(); self.oil.refresh_from_db()
+        self.assertEqual((self.rice.stock, self.oil.stock), (5, 2))
+
+    def test_buyer_cannot_cancel_once_ready(self):
+        order = self.order()
+        self.act(order, self.owner, action='review')
+        self.act(order, self.owner, action='advance', to='ready')
+        self.act(order, self.buyer, action='cancel')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.READY)
+
+    def test_buyer_cannot_confirm_receipt_before_shipping(self):
+        order = self.order()
+        self.act(order, self.owner, action='review')
+        self.act(order, self.buyer, action='received')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.CONFIRMED)
+
+
+class MerchantTests(Base):
+    def new_shop(self, user, **extra):
+        self.login(user)
+        data = {'name': 'Ma Boutique', 'category': 'mode', 'address': 'Rue 1', 'currency': 'EUR',
+                'offers_pickup': 'on', 'delivery_fee': 0, 'min_order': 0}
+        data.update(extra)
+        return self.client.post(reverse('boutique:shop_new'), data)
+
+    def test_new_shop_waits_for_approval(self):
+        self.assertEqual(self.new_shop(self.other).status_code, 302)
+        shop = Shop.objects.get(owner=self.other)
+        self.assertFalse(shop.is_approved)
+        self.assertEqual(shop.currency, 'EUR')
+
+    def test_verified_seller_is_approved_at_once(self):
+        from bazar.models import SellerVerification
+        SellerVerification.objects.create(seller=self.other, status=SellerVerification.STATUS_APPROVED)
+        self.new_shop(self.other)
+        self.assertTrue(Shop.objects.get(owner=self.other).is_approved)
+
+    def test_shop_needs_delivery_or_pickup(self):
+        self.login(self.other)
+        r = self.client.post(reverse('boutique:shop_new'), {
+            'name': 'Sans rien', 'category': 'mode', 'address': 'Rue 1', 'currency': 'EUR',
+            'delivery_fee': 0, 'min_order': 0})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Shop.objects.filter(owner=self.other).exists())
+
+    def test_only_the_owner_manages_the_shop(self):
+        urls = [reverse('boutique:products', args=[self.shop.slug]),
+                reverse('boutique:shop_edit', args=[self.shop.slug]),
+                reverse('boutique:shop_orders', args=[self.shop.slug]),
+                reverse('boutique:product_new', args=[self.shop.slug]),
+                reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk])]
+        self.login(self.other)
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, 404, url)
+        r = self.client.post(reverse('boutique:product_delete', args=[self.shop.slug, self.rice.pk]))
+        self.assertEqual(r.status_code, 404)
+        self.assertTrue(Product.objects.filter(pk=self.rice.pk).exists())
+        self.login(self.owner)
+        for url in urls:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_owner_adds_many_items_in_a_row(self):
+        self.login(self.owner)
+        section = Section.objects.create(shop=self.shop, name='Épicerie')
+        url = reverse('boutique:product_new', args=[self.shop.slug])
+        r = self.client.post(url, {'name': 'Sucre', 'price': 5000, 'stock': '', 'section': section.pk,
+                                   'description': '', 'is_available': 'on', 'again': '1'})
+        self.assertRedirects(r, url)
+        sugar = Product.objects.get(name='Sucre')
+        self.assertIsNone(sugar.stock)
+        self.assertEqual(sugar.section, section)
+
+    def test_cannot_file_an_item_in_another_shops_section(self):
+        elsewhere = Shop.objects.create(owner=self.other, name='Ailleurs', address='x')
+        foreign = Section.objects.create(shop=elsewhere, name='Pas à moi')
+        self.login(self.owner)
+        r = self.client.post(reverse('boutique:product_new', args=[self.shop.slug]),
+                             {'name': 'Intrus', 'price': 1, 'section': foreign.pk, 'is_available': 'on'})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Product.objects.filter(name='Intrus').exists())
+
+    def test_sections_add_rename_delete_keep_items(self):
+        self.login(self.owner)
+        self.client.post(reverse('boutique:section_save', args=[self.shop.slug]), {'name': 'Boissons'})
+        section = Section.objects.get(shop=self.shop)
+        Product.objects.filter(pk=self.rice.pk).update(section=section)
+        self.client.post(reverse('boutique:section_save', args=[self.shop.slug]), {'name': 'Liquides', 'pk': section.pk})
+        section.refresh_from_db()
+        self.assertEqual(section.name, 'Liquides')
+        self.client.post(reverse('boutique:section_delete', args=[self.shop.slug, section.pk]))
+        self.assertTrue(Product.objects.filter(pk=self.rice.pk, section__isnull=True).exists())
+
+    def test_toggle_item_and_shop(self):
+        self.login(self.owner)
+        self.client.post(reverse('boutique:product_toggle', args=[self.shop.slug, self.rice.pk]))
+        self.rice.refresh_from_db()
+        self.assertFalse(self.rice.is_available)
+        self.client.post(reverse('boutique:toggle_open', args=[self.shop.slug]))
+        self.shop.refresh_from_db()
+        self.assertFalse(self.shop.is_open)
+
+    def test_orders_page_lists_open_then_finished(self):
+        order = self.order()
+        self.login(self.owner)
+        url = reverse('boutique:shop_orders', args=[self.shop.slug])
+        self.assertContains(self.client.get(url), order.number)
+        order.cancel(by=self.buyer)
+        self.assertNotContains(self.client.get(url), order.number)
+        self.assertContains(self.client.get(url, {'vue': 'terminees'}), order.number)
+
+    def test_dashboard_without_shop_goes_to_creation(self):
+        self.login(self.other)
+        self.assertRedirects(self.client.get(reverse('boutique:dashboard')), reverse('boutique:shop_new'))
+
+    def test_admin_queue_counts_shops_to_approve(self):
+        from personal.admin_dashboard import _queue
+        Shop.objects.create(owner=self.other, name='À valider', address='x')
+        row = next(r for r in _queue() if r['label'] == 'Boutiques à valider')
+        self.assertEqual(row['count'], 1)

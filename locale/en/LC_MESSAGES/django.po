@@ -7838,3 +7838,735 @@ msgstr "Europe, the United States and countries with an official state-recognise
 
 msgid "L'envoi de documents n'est pas encore ouvert sur Vazimba Santé."
 msgstr "Document upload is not yet open on Vazimba Health."
+
+
+# ── Boutiques du Bazar ──
+
+msgid "Commandes de la boutique"
+msgstr "Shop orders"
+
+msgid "Avancement de la commande"
+msgstr "Order progress"
+
+msgid "La boutique n'a pas pu honorer cette commande."
+msgstr "The shop could not fulfil this order."
+
+msgid "Cette commande a été annulée."
+msgstr "This order was cancelled."
+
+msgid "La boutique n'a pas tout en rayon"
+msgstr "The shop does not have everything in stock"
+
+msgid "Vous attendez les articles manquants"
+msgstr "You are waiting for the missing items"
+
+msgid "La boutique vous préviendra dès que tout sera disponible. Vous pouvez encore changer d'avis."
+msgstr "The shop will let you know as soon as everything is available. You can still change your mind."
+
+msgid "indisponible"
+msgstr "unavailable"
+
+msgid "Prendre ce qui est disponible"
+msgstr "Take what is available"
+
+msgid "Je prends ce qu'il y a"
+msgstr "I'll take what's available"
+
+msgid "Attendre que tout soit là"
+msgstr "Wait until everything is there"
+
+msgid "La commande reste entière et en attente. La boutique la confirme quand elle a tous les articles."
+msgstr "The order stays whole and on hold. The shop confirms it once it has every item."
+
+msgid "J'attends le reste"
+msgstr "I'll wait for the rest"
+
+msgid "La commande est annulée, sans aucun frais."
+msgstr "The order is cancelled, at no cost."
+
+msgid "J'annule"
+msgstr "Cancel"
+
+msgid "Le client est prévenu. Il choisit de prendre ce qui est disponible, d'attendre ou d'annuler."
+msgstr "The customer has been told. They choose to take what is available, to wait or to cancel."
+
+msgid "Le client attend la commande complète. Confirmez-la dès que tous les articles sont là."
+msgstr "The customer is waiting for the complete order. Confirm it as soon as every item is there."
+
+msgid "La boutique vérifie la disponibilité de vos articles. Vous serez prévenu dès qu'elle aura répondu."
+msgstr "The shop is checking that your items are available. You will be notified as soon as it answers."
+
+msgid "Vérifiez vos rayons"
+msgstr "Check your shelves"
+
+msgid "Indiquez pour chaque article la quantité que vous pouvez fournir. Si tout est là, la commande est confirmée ; sinon le client choisit la suite."
+msgstr "For each item, enter the quantity you can supply. If everything is there, the order is confirmed; otherwise the customer chooses what happens next."
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "Message au client (s'il manque quelque chose)"
+msgstr "Message to the customer (if something is missing)"
+
+msgid "Ex : le reste arrive vendredi"
+msgstr "E.g. the rest arrives on Friday"
+
+msgid "Tout est disponible : confirmer"
+msgstr "Everything is available: confirm"
+
+msgid "Prévenir le client de ce qui manque"
+msgstr "Tell the customer what is missing"
+
+msgid "Rien de disponible : refuser"
+msgstr "Nothing available: decline"
+
+msgid "Articles"
+msgstr "Items"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Écrire au client"
+msgstr "Message the customer"
+
+msgid "Écrire à la boutique"
+msgstr "Message the shop"
+
+msgid "Refuser ou annuler cette commande"
+msgstr "Decline or cancel this order"
+
+msgid "Motif (visible du client)"
+msgstr "Reason (shown to the customer)"
+
+msgid "Ex : nous ne livrons pas ce quartier"
+msgstr "E.g. we do not deliver to this area"
+
+msgid "Refuser la commande"
+msgstr "Decline the order"
+
+msgid "%(a)s disponible(s) sur %(o)s demandé(s)"
+msgstr "%(a)s available out of %(o)s ordered"
+
+msgid "La commande est réduite aux articles en rayon. Nouveau total : %(t)s."
+msgstr "The order is reduced to the items in stock. New total: %(t)s."
+
+msgid "%(n)s demandé(s)"
+msgstr "%(n)s ordered"
+
+msgid "stock : %(s)s"
+msgstr "stock: %(s)s"
+
+msgid "%(o)s demandé(s)"
+msgstr "%(o)s ordered"
+
+msgid "Boutiques"
+msgstr "Shops"
+
+msgid "Les boutiques du Bazar Vazimba : parcourez les rayons, remplissez votre panier et faites-vous livrer."
+msgstr "The shops of the Vazimba Bazaar: browse the shelves, fill your basket and get it delivered."
+
+msgid "Parcourez les rayons, remplissez votre panier, faites-vous livrer ou passez retirer."
+msgstr "Browse the shelves, fill your basket, get it delivered or come and collect."
+
+msgid "Une boutique, un article, une ville…"
+msgstr "A shop, an item, a town…"
+
+msgid "Chercher une boutique ou un article"
+msgstr "Search for a shop or an item"
+
+msgid "Catégories"
+msgstr "Categories"
+
+msgid "Commandes suspendues"
+msgstr "Orders paused"
+
+msgid "Aucune boutique ne correspond"
+msgstr "No shop matches"
+
+msgid "Essayez un autre mot ou retirez un filtre."
+msgstr "Try another word or remove a filter."
+
+msgid "Les premières boutiques arrivent"
+msgstr "The first shops are on their way"
+
+msgid "Vous tenez un commerce ? Ouvrez la vôtre dès maintenant."
+msgstr "Do you run a business? Open yours now."
+
+msgid "Vous êtes commerçant ?"
+msgstr "Are you a shopkeeper?"
+
+msgid "Ouvrez votre boutique, rangez vos articles par rayon et recevez des commandes : vous confirmez ce qui est disponible, le client est prévenu à chaque étape."
+msgstr "Open your shop, sort your items into sections and receive orders: you confirm what is available and the customer is told at every step."
+
+msgid "Ouvrir ma boutique"
+msgstr "Open my shop"
+
+msgid "Retiré de la vente"
+msgstr "Withdrawn from sale"
+
+msgid "Épuisé"
+msgstr "Sold out"
+
+msgid "Modifier l'article"
+msgstr "Edit the item"
+
+msgid "Quantité"
+msgstr "Quantity"
+
+msgid "Mettre à jour le panier"
+msgstr "Update the basket"
+
+msgid "Ajouter au panier"
+msgstr "Add to basket"
+
+msgid "Cette boutique ne prend pas de commande pour le moment."
+msgstr "This shop is not taking orders at the moment."
+
+msgid "Dans le même rayon"
+msgstr "In the same section"
+
+msgid "Plus que %(n)s en stock"
+msgstr "Only %(n)s left in stock"
+
+msgid "Voici votre boutique telle que les clients la voient."
+msgstr "This is your shop as customers see it."
+
+msgid "Votre boutique attend la validation de Vazimba : vous seul la voyez pour l'instant."
+msgstr "Your shop is waiting for Vazimba's approval: only you can see it for now."
+
+msgid "Gérer"
+msgstr "Manage"
+
+msgid "Retrait en boutique"
+msgstr "Collect in shop"
+
+msgid "Chercher dans la boutique"
+msgstr "Search this shop"
+
+msgid "Rayons"
+msgstr "Sections"
+
+msgid "Autres articles"
+msgstr "Other items"
+
+msgid "pour remplir un panier et commander."
+msgstr "to fill a basket and order."
+
+msgid "Aucun article ne correspond"
+msgstr "No item matches"
+
+msgid "Voir tous les articles"
+msgstr "See all items"
+
+msgid "Les rayons sont encore vides"
+msgstr "The shelves are still empty"
+
+msgid "Ajouter un article"
+msgstr "Add an item"
+
+msgid "Le paiement se règle directement entre vous et la boutique. Vazimba n'encaisse rien et ne prend aucune commission."
+msgstr "Payment is settled directly between you and the shop. Vazimba collects nothing and takes no commission."
+
+msgid "Paniers en cours"
+msgstr "Baskets in progress"
+
+msgid "Aucune commande pour l'instant"
+msgstr "No orders yet"
+
+msgid "Parcourez les boutiques et remplissez votre premier panier."
+msgstr "Browse the shops and fill your first basket."
+
+msgid "Voir les boutiques"
+msgstr "See the shops"
+
+msgid "%(n)s article différent"
+msgid_plural "%(n)s articles différents"
+msgstr[0] "%(n)s different item"
+msgstr[1] "%(n)s different items"
+
+msgid "Réception"
+msgstr "Receiving your order"
+
+msgid "Zones livrées"
+msgstr "Delivery areas"
+
+msgid "Délai"
+msgstr "Lead time"
+
+msgid "À retirer ici"
+msgstr "Collect here"
+
+msgid "Vos coordonnées"
+msgstr "Your details"
+
+msgid "Vous réglez directement la boutique, à la réception. Vazimba n'encaisse rien."
+msgstr "You pay the shop directly, on receipt. Vazimba collects nothing."
+
+msgid "Récapitulatif"
+msgstr "Summary"
+
+msgid "La boutique vérifie d'abord ses rayons. S'il manque un article, vous choisissez : prendre le reste, attendre ou annuler."
+msgstr "The shop first checks its shelves. If an item is missing, you choose: take the rest, wait or cancel."
+
+msgid "Retirer du panier"
+msgstr "Remove from basket"
+
+msgid "Un de moins"
+msgstr "One fewer"
+
+msgid "Un de plus"
+msgstr "One more"
+
+msgid "Livraison (si vous la choisissez)"
+msgstr "Delivery (if you choose it)"
+
+msgid "Continuer mes achats"
+msgstr "Keep shopping"
+
+msgid "Passer la commande"
+msgstr "Place the order"
+
+msgid "Votre panier est vide"
+msgstr "Your basket is empty"
+
+msgid "Voir les articles"
+msgstr "See the items"
+
+msgid "Quantité de %(name)s"
+msgstr "Quantity of %(name)s"
+
+msgid "Cette boutique demande une commande d'au moins %(m)s."
+msgstr "This shop requires an order of at least %(m)s."
+
+msgid "Voir mon panier"
+msgstr "View my basket"
+
+msgid "Articles dans le panier"
+msgstr "Items in the basket"
+
+msgid "Au panier ({n})"
+msgstr "In basket ({n})"
+
+msgid "Plus que %(n)s"
+msgstr "Only %(n)s left"
+
+msgid "Ajouter %(name)s au panier"
+msgstr "Add %(name)s to basket"
+
+msgid "Au panier (%(n)s)"
+msgstr "In basket (%(n)s)"
+
+msgid "Vazimba valide votre boutique avant de la montrer à tous. En attendant, remplissez vos rayons."
+msgstr "Vazimba approves your shop before showing it to everyone. In the meantime, fill your shelves."
+
+msgid "Chercher un article"
+msgstr "Search for an item"
+
+msgid "Les rayons rangent vos articles (« Épicerie », « Boissons », « Nouveautés »…). Ils sont facultatifs."
+msgstr "Sections organise your items (“Groceries”, “Drinks”, “New in”…). They are optional."
+
+msgid "Nom du rayon"
+msgstr "Section name"
+
+msgid "Renommer"
+msgstr "Rename"
+
+msgid "Supprimer ce rayon ? Ses articles sont conservés."
+msgstr "Delete this section? Its items are kept."
+
+msgid "Nouveau rayon"
+msgstr "New section"
+
+msgid "Ajouter le rayon"
+msgstr "Add the section"
+
+msgid "stock non suivi"
+msgstr "stock not tracked"
+
+msgid "épuisé"
+msgstr "sold out"
+
+msgid "En vente"
+msgstr "On sale"
+
+msgid "Retiré"
+msgstr "Withdrawn"
+
+msgid "Ajoutez votre premier article"
+msgstr "Add your first item"
+
+msgid "Un nom, un prix, une photo : c'est en ligne. Vous pouvez en ajouter autant que vous voulez."
+msgstr "A name, a price, a photo: it is online. You can add as many as you like."
+
+msgid "Supprimer le rayon %(name)s"
+msgstr "Delete the section %(name)s"
+
+msgid "%(n)s article dans la boutique"
+msgid_plural "%(n)s articles dans la boutique"
+msgstr[0] "%(n)s item in the shop"
+msgstr[1] "%(n)s items in the shop"
+
+msgid "%(s)s en stock"
+msgstr "%(s)s in stock"
+
+msgid "Modifier %(name)s"
+msgstr "Edit %(name)s"
+
+msgid "Mes boutiques"
+msgstr "My shops"
+
+msgid "Ouvrir une autre boutique"
+msgstr "Open another shop"
+
+msgid "%(n)s commande à traiter"
+msgid_plural "%(n)s commandes à traiter"
+msgstr[0] "%(n)s order to handle"
+msgstr[1] "%(n)s orders to handle"
+
+msgid "Ouverte aux commandes"
+msgstr "Open for orders"
+
+msgid "Rouvrir les commandes"
+msgstr "Resume orders"
+
+msgid "Voir ma boutique"
+msgstr "View my shop"
+
+msgid "Gestion de la boutique"
+msgstr "Shop management"
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Aucune commande terminée"
+msgstr "No completed orders"
+
+msgid "Aucune commande en cours"
+msgstr "No orders in progress"
+
+msgid "Vous recevrez une notification à chaque nouvelle commande."
+msgstr "You will get a notification for every new order."
+
+msgid "Nouvel article"
+msgstr "New item"
+
+msgid "Corrigez les champs signalés ci-dessous."
+msgstr "Please correct the fields marked below."
+
+msgid "Enregistrer et ajouter un autre"
+msgstr "Save and add another"
+
+msgid "Supprimer définitivement cet article ?"
+msgstr "Permanently delete this item?"
+
+msgid "Supprimer l'article"
+msgstr "Delete the item"
+
+msgid "Réglages de la boutique"
+msgstr "Shop settings"
+
+msgid "Deux minutes pour la créer. Vous ajoutez vos articles juste après."
+msgstr "Two minutes to create it. You add your items right after."
+
+msgid "La boutique"
+msgstr "The shop"
+
+msgid "Où vous trouver"
+msgstr "Where to find you"
+
+msgid "Commandes et livraison"
+msgstr "Orders and delivery"
+
+msgid "Vous assurez vous-même la livraison (ou votre livreur habituel) et vous encaissez directement vos clients."
+msgstr "You handle delivery yourself (or with your usual courier) and you collect payment directly from your customers."
+
+msgid "Créer ma boutique"
+msgstr "Create my shop"
+
+msgid "Ouvrir une boutique"
+msgstr "Open a shop"
+
+msgid "Sécurité des enfants"
+msgstr "Child safety"
+
+msgid "Beauté & Soins"
+msgstr "Beauty & Care"
+
+msgid "Matériaux & Bricolage"
+msgstr "Materials & DIY"
+
+msgid "Livres & Papeterie"
+msgstr "Books & Stationery"
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Ville, quartier, rue, repère"
+msgstr "Town, area, street, landmark"
+
+msgid "Ouverte (accepte les commandes)"
+msgstr "Open (accepts orders)"
+
+msgid "Propose le retrait en boutique"
+msgstr "Offers collection in shop"
+
+msgid "Les villes ou quartiers où vous livrez"
+msgstr "The towns or areas where you deliver"
+
+msgid "Délai de livraison"
+msgstr "Delivery time"
+
+msgid "Ex : le jour même, sous 48 h"
+msgstr "E.g. same day, within 48 hours"
+
+msgid "Approuvée par Vazimba"
+msgstr "Approved by Vazimba"
+
+msgid "Boutique"
+msgstr "Shop"
+
+msgid "Rayon"
+msgstr "Section"
+
+msgid "Nom de l'article"
+msgstr "Item name"
+
+msgid "Taille, couleur, poids, matière, conditionnement…"
+msgstr "Size, colour, weight, material, packaging…"
+
+msgid "Quantité en stock"
+msgstr "Quantity in stock"
+
+msgid "Laissez vide si vous ne comptez pas votre stock."
+msgstr "Leave empty if you do not count your stock."
+
+msgid "En attente de la boutique"
+msgstr "Waiting for the shop"
+
+msgid "Disponibilité partielle"
+msgstr "Partly available"
+
+msgid "En attente des articles manquants"
+msgstr "Waiting for the missing items"
+
+msgid "Confirmée"
+msgstr "Confirmed"
+
+msgid "Remise au client"
+msgstr "Handed to the customer"
+
+msgid "Refusée par la boutique"
+msgstr "Declined by the shop"
+
+msgid "Espèces à la réception"
+msgstr "Cash on receipt"
+
+msgid "Mobile money"
+msgstr "Mobile money"
+
+msgid "À convenir avec la boutique"
+msgstr "To be agreed with the shop"
+
+msgid "Mode"
+msgstr "Method"
+
+msgid "Message à la boutique"
+msgstr "Message to the shop"
+
+msgid "Message de la boutique"
+msgstr "Message from the shop"
+
+msgid "Envoyée"
+msgstr "Sent"
+
+msgid "En livraison"
+msgstr "Out for delivery"
+
+msgid "Remise"
+msgstr "Handed over"
+
+msgid "Cette commande ne peut plus être vérifiée."
+msgstr "This order can no longer be checked."
+
+msgid "Aucun article disponible."
+msgstr "No item available."
+
+msgid "Cette commande n'attend plus votre choix."
+msgstr "This order is no longer waiting for your choice."
+
+msgid "Aucun article n'est disponible pour le moment."
+msgstr "No item is available at the moment."
+
+msgid "Le client prend les articles disponibles."
+msgstr "The customer takes the available items."
+
+msgid "Le client attend que tout soit disponible."
+msgstr "The customer is waiting until everything is available."
+
+msgid "Cette étape n'est pas possible maintenant."
+msgstr "This step is not possible right now."
+
+msgid "Partie en livraison"
+msgstr "Out for delivery"
+
+msgid "Livrée au client"
+msgstr "Delivered to the customer"
+
+msgid "Le nom de votre commerce"
+msgstr "Your business name"
+
+msgid "Ce que vous vendez, ce qui vous distingue"
+msgstr "What you sell, what sets you apart"
+
+msgid "+… (indicatif du pays)"
+msgstr "+… (country code)"
+
+msgid "Ex : centre-ville et quartiers voisins"
+msgstr "E.g. town centre and nearby areas"
+
+msgid "Choisissez au moins la livraison ou le retrait en boutique."
+msgstr "Choose at least delivery or collection in shop."
+
+msgid "Ex : Riz parfumé 5 kg"
+msgstr "E.g. Fragrant rice 5 kg"
+
+msgid "Non suivi"
+msgstr "Not tracked"
+
+msgid "Sans rayon"
+msgstr "No section"
+
+msgid "Indiquez un prix."
+msgstr "Enter a price."
+
+msgid "Ville, quartier, rue, porte, repère"
+msgstr "Town, area, street, door, landmark"
+
+msgid "Une précision pour la boutique (facultatif)"
+msgstr "A note for the shop (optional)"
+
+msgid "Comment recevoir votre commande ?"
+msgstr "How would you like to receive your order?"
+
+msgid "Comment réglerez-vous ?"
+msgstr "How will you pay?"
+
+msgid "Votre téléphone"
+msgstr "Your phone"
+
+msgid "Votre boutique « %(s)s » est validée : elle est visible de tous dans le Bazar."
+msgstr "Your shop “%(s)s” is approved: everyone can see it in the Bazaar."
+
+msgid "Vous avez atteint le nombre maximum de boutiques."
+msgstr "You have reached the maximum number of shops."
+
+msgid "Votre boutique est ouverte. Ajoutez vos articles."
+msgstr "Your shop is open. Add your items."
+
+msgid "Boutique créée. Ajoutez vos articles : elle sera visible de tous dès que Vazimba l'aura validée."
+msgstr "Shop created. Add your items: everyone will see it as soon as Vazimba approves it."
+
+msgid "Boutique mise à jour."
+msgstr "Shop updated."
+
+msgid "Boutique ouverte aux commandes."
+msgstr "Shop open for orders."
+
+msgid "Commandes suspendues : votre boutique reste visible."
+msgstr "Orders paused: your shop stays visible."
+
+msgid "Vous avez atteint le nombre maximum d'articles."
+msgstr "You have reached the maximum number of items."
+
+msgid "Article enregistré."
+msgstr "Item saved."
+
+msgid "Article supprimé."
+msgstr "Item deleted."
+
+msgid "Donnez un nom au rayon."
+msgstr "Give the section a name."
+
+msgid "Vous avez atteint le nombre maximum de rayons."
+msgstr "You have reached the maximum number of sections."
+
+msgid "Rayon « %(name)s » ajouté."
+msgstr "Section “%(name)s” added."
+
+msgid "Rayon supprimé. Ses articles sont conservés."
+msgstr "Section deleted. Its items are kept."
+
+msgid "Vazimba Boutiques"
+msgstr "Vazimba Shops"
+
+msgid "Vous ne pouvez pas commander dans votre propre boutique."
+msgstr "You cannot order from your own shop."
+
+msgid "Cet article n'est plus disponible."
+msgstr "This item is no longer available."
+
+msgid "Quantité limitée au stock disponible."
+msgstr "Quantity limited to the available stock."
+
+msgid "« %(name)s » est dans votre panier."
+msgstr "“%(name)s” is in your basket."
+
+msgid "Nouvelle commande %(n)s pour %(s)s (%(t)s)"
+msgstr "New order %(n)s for %(s)s (%(t)s)"
+
+msgid "Commande %(n)s envoyée. La boutique vérifie la disponibilité des articles."
+msgstr "Order %(n)s sent. The shop is checking that the items are available."
+
+msgid "%(s)s a confirmé votre commande %(n)s : tout est disponible."
+msgstr "%(s)s confirmed your order %(n)s: everything is available."
+
+msgid "Commande confirmée. Le client est prévenu."
+msgstr "Order confirmed. The customer has been told."
+
+msgid "Commande %(n)s : %(s)s n'a pas tout en rayon. À vous de choisir la suite."
+msgstr "Order %(n)s: %(s)s does not have everything in stock. It is up to you to choose what happens next."
+
+msgid "Le client est prévenu : il choisit de prendre ce qui est disponible, d'attendre ou d'annuler."
+msgstr "The customer has been told: they choose to take what is available, to wait or to cancel."
+
+msgid "%(s)s ne peut pas honorer votre commande %(n)s."
+msgstr "%(s)s cannot fulfil your order %(n)s."
+
+msgid "Commande refusée : aucun article n'était disponible."
+msgstr "Order declined: no item was available."
+
+msgid "Commande refusée. Le client est prévenu."
+msgstr "Order declined. The customer has been told."
+
+msgid "Votre commande %(n)s est prête chez %(s)s."
+msgstr "Your order %(n)s is ready at %(s)s."
+
+msgid "Votre commande %(n)s est partie en livraison."
+msgstr "Your order %(n)s is out for delivery."
+
+msgid "Votre commande %(n)s est marquée comme remise. Merci !"
+msgstr "Your order %(n)s is marked as handed over. Thank you!"
+
+msgid "Action inconnue."
+msgstr "Unknown action."
+
+msgid "Commande %(n)s : le client prend les articles disponibles."
+msgstr "Order %(n)s: the customer takes the available items."
+
+msgid "C'est noté : votre commande est confirmée avec les articles disponibles."
+msgstr "Noted: your order is confirmed with the available items."
+
+msgid "Commande %(n)s : le client attend que tout soit disponible."
+msgstr "Order %(n)s: the customer is waiting until everything is available."
+
+msgid "C'est noté : la boutique vous préviendra quand tout sera disponible."
+msgstr "Noted: the shop will let you know when everything is available."
+
+msgid "Commande %(n)s annulée par le client."
+msgstr "Order %(n)s cancelled by the customer."
+
+msgid "Commande %(n)s : le client confirme la réception."
+msgstr "Order %(n)s: the customer confirms receipt."
+
+msgid "Merci, réception confirmée."
+msgstr "Thank you, receipt confirmed."

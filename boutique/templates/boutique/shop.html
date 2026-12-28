@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ shop.name }} — {% trans "Boutiques" %} — Vazimba{% endblock %}
+{% block meta_description %}{{ shop.description|default:shop.name|truncatechars:150 }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+
+{% block content %}
+<div class="bq-wrap bq-wrap--wide{% if user.is_authenticated and not is_owner %} bq-wrap--cartbar{% endif %}">
+    <a class="vz-back" href="{% url 'boutique:index' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Boutiques" %}</a>
+
+    {% if is_owner %}
+    <div class="bq-banner{% if not shop.is_approved %} bq-banner--warn{% endif %}">
+        <span class="material-icons" aria-hidden="true">{% if shop.is_approved %}visibility{% else %}hourglass_top{% endif %}</span>
+        <span>{% if shop.is_approved %}{% trans "Voici votre boutique telle que les clients la voient." %}{% else %}{% trans "Votre boutique attend la validation de Vazimba : vous seul la voyez pour l'instant." %}{% endif %}</span>
+        <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'boutique:products' shop.slug %}"><span class="material-icons" aria-hidden="true">edit</span>{% trans "Gérer" %}</a>
+    </div>
+    {% endif %}
+
+    <header class="vz-card bq-shop-head">
+        {% if shop.banner %}<div class="bq-shop-head__banner"><img src="{{ shop.banner.url }}" alt=""></div>{% endif %}
+        <div class="bq-shop-head__body">
+            {% if shop.logo %}<img class="bq-logo bq-logo--lg" src="{{ shop.logo.url }}" alt="">{% else %}<span class="bq-logo bq-logo--lg bq-logo--ph" aria-hidden="true"><i class="material-icons">{{ shop.icon }}</i></span>{% endif %}
+            <div class="bq-shop-head__main">
+                <h1 class="bq-shop-head__name">{{ shop.name }}</h1>
+                <p class="bq-shop-head__cat">{{ shop.get_category_display }}{% if not shop.is_open %} · <strong>{% trans "Commandes suspendues" %}</strong>{% endif %}</p>
+                {% if shop.description %}<p class="bq-shop-head__desc vz-usertext">{{ shop.description }}</p>{% endif %}
+                <ul class="bq-facts">
+                    <li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}</li>
+                    {% if shop.opening_hours %}<li><span class="material-icons" aria-hidden="true">schedule</span>{{ shop.opening_hours }}</li>{% endif %}
+                    {% if shop.offers_delivery %}<li><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Livraison" %} : {{ shop.formatted_delivery_fee }}{% if shop.delivery_zones %} · {{ shop.delivery_zones }}{% endif %}{% if shop.delivery_delay %} · {{ shop.delivery_delay }}{% endif %}</li>{% endif %}
+                    {% if shop.offers_pickup %}<li><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Retrait en boutique" %}</li>{% endif %}
+                    {% if shop.min_order %}<li><span class="material-icons" aria-hidden="true">shopping_basket</span>{% trans "Commande minimum" %} : {{ shop.formatted_min_order }}</li>{% endif %}
+                </ul>
+            </div>
+            {% if not is_owner %}
+            <div class="bq-shop-head__actions">
+                {% if user.is_authenticated %}
+                <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire à la boutique" %}</a>
+                {% endif %}
+                {% if shop.whatsapp_number %}<a class="vz-btn vz-btn--sm vz-btn--whatsapp" href="https://wa.me/{{ shop.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="bq-toolbar">
+        <form class="bq-toolbar__search" method="get" role="search">
+            <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{% trans 'Chercher dans la boutique' %}" aria-label="{% trans 'Chercher dans la boutique' %}">
+            <button type="submit" class="vz-btn vz-btn--secondary" aria-label="{% trans 'Rechercher' %}"><span class="material-icons" aria-hidden="true">search</span></button>
+        </form>
+        {% if has_sections and not q %}
+        <nav class="vz-chip-row" aria-label="{% trans 'Rayons' %}">
+            {% for g in groups %}<a class="vz-chip" href="#rayon-{{ g.section.pk|default:'0' }}">{% if g.section %}{{ g.section.name }}{% else %}{% trans "Autres articles" %}{% endif %}</a>{% endfor %}
+        </nav>
+        {% endif %}
+    </div>
+
+    {% if not user.is_authenticated and groups %}
+    <p class="bq-muted"><span class="material-icons" aria-hidden="true">info</span><a href="{% url 'login' %}?next={{ request.path }}">{% trans "Connectez-vous" %}</a> {% trans "pour remplir un panier et commander." %}</p>
+    {% endif %}
+
+    {% for g in groups %}
+    <section class="bq-rayon" id="rayon-{{ g.section.pk|default:'0' }}">
+        {% if has_sections %}<h2 class="bq-rayon__title">{% if g.section %}{{ g.section.name }}{% else %}{% trans "Autres articles" %}{% endif %}</h2>{% endif %}
+        <div class="vz-grid">
+            {% for p in g.products %}{% include 'boutique/_product_card.html' with can_add=cart_can_add %}{% endfor %}
+        </div>
+    </section>
+    {% empty %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">inventory_2</span>
+        {% if q %}
+        <div class="vz-empty-title">{% trans "Aucun article ne correspond" %}</div>
+        <a class="vz-btn vz-btn--secondary" href="{{ shop.get_absolute_url }}">{% trans "Voir tous les articles" %}</a>
+        {% else %}
+        <div class="vz-empty-title">{% trans "Les rayons sont encore vides" %}</div>
+        {% if is_owner %}<a class="vz-btn vz-btn--primary" href="{% url 'boutique:product_new' shop.slug %}">{% trans "Ajouter un article" %}</a>{% endif %}
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <p class="bq-legal"><span class="material-icons" aria-hidden="true">info</span>{% trans "Le paiement se règle directement entre vous et la boutique. Vazimba n'encaisse rien et ne prend aucune commission." %} <a href="{% url 'legal:cgu' %}" target="_blank" rel="noopener">CGU</a></p>
+</div>
+{% if user.is_authenticated and not is_owner %}{% include 'boutique/_cart_bar.html' %}{% endif %}
+<script src="{% static 'js/boutique.js' %}" defer></script>
+{% endblock %}
