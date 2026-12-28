@@ -317,7 +317,14 @@ a.bq-line__name:hover { color: var(--accent); }
 .bq-onsite { margin-top: 1rem; padding: .9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-secondary); }
 .bq-onsite__lead { display: flex; gap: .45rem; margin: 0 0 .3rem; font-weight: 700; line-height: 1.45; }
 .bq-onsite__lead .material-icons { font-size: 1.15rem; color: var(--accent); flex-shrink: 0; }
-.bq-onsite__where { margin: 0 0 .7rem; font-size: .88rem; color: var(--text-muted); }
+.bq-onsite__facts { margin: .6rem 0 .8rem; }
+/* Horaires : une ligne par groupe de jours, les heures alignées */
+.bq-openings { display: grid; gap: .15rem; min-width: 0; }
+.bq-openings__row { display: flex; gap: .7rem; align-items: baseline; }
+.bq-openings__days { flex: 0 0 5.2rem; color: var(--text-muted); }
+.bq-openings__times { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bq-openings__row:only-child .bq-openings__days { flex-basis: auto; }
+.bq-openings__row:only-child .bq-openings__times { white-space: normal; }
 .bq-kind-help { display: flex; gap: .4rem; margin: -.2rem 0 .9rem; font-size: .84rem; line-height: 1.5; }
 .bq-kind-help .material-icons { font-size: 1.05rem; flex-shrink: 0; }
 

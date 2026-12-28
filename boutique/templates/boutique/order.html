@@ -138,7 +138,8 @@
         <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">{% if order.is_delivery %}local_shipping{% else %}storefront{% endif %}</span>{{ order.get_mode_display }}</h2>
         <ul class="bq-facts">
             {% if order.is_delivery %}<li><span class="material-icons" aria-hidden="true">place</span>{{ order.delivery_address }}</li>
-            {% else %}<li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}{% if shop.hours_display %} · {{ shop.hours_display }}{% endif %}</li>{% endif %}
+            {% else %}<li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}</li>
+            {% if shop.hours_lines %}<li><span class="material-icons" aria-hidden="true">schedule</span>{% include "boutique/_hours.html" %}</li>{% endif %}{% endif %}
             <li><span class="material-icons" aria-hidden="true">person</span>{{ order.customer_name }}{% if role == 'shop' %} · <a href="tel:{{ order.customer_phone }}">{{ order.customer_phone }}</a>{% endif %}</li>
             <li><span class="material-icons" aria-hidden="true">payments</span>{{ order.get_payment_method_display }}</li>
             {% if order.note %}<li><span class="material-icons" aria-hidden="true">sticky_note_2</span><span class="vz-usertext">{{ order.note }}</span></li>{% endif %}

@@ -728,7 +728,24 @@ class HoursTests(Base):
         self.shop.refresh_from_db()
         self.assertEqual(self.shop.hours, {'0': ['08:00', '18:00'], '1': ['08:00', '18:00']})
         self.assertEqual(self.shop.opening_hours, '')
-        self.assertContains(self.client.get(self.shop.get_absolute_url()), 'Lun–Mar 8h–18h')
+        self.assertEqual(self.shop.hours_display, 'Lun–Mar 8h–18h')
+        page = self.client.get(self.shop.get_absolute_url())
+        self.assertContains(page, '<span class="bq-openings__days">Lun–Mar</span>')
+        self.assertContains(page, '<span class="bq-openings__times">8h – 18h</span>')
+
+    def test_hours_lines_and_tidied_free_text(self):
+        from boutique.models import tidy_hours_text
+        self.assertEqual(tidy_hours_text('07H00 - 20H00'), '7h – 20h')
+        self.assertEqual(tidy_hours_text('08:00-18:30'), '8h – 18h30')
+        self.assertEqual(tidy_hours_text('24h/24'), '24h/24')
+        self.assertEqual(tidy_hours_text('8 heures à 20 heures'), '8 heures à 20 heures')
+        self.shop.opening_hours = '07H00 - 20H00'
+        self.assertEqual(self.shop.hours_lines, [{'days': '', 'times': '7h – 20h'}])
+        self.shop.hours = {str(i): ['07:00', '19:00'] for i in range(6)} | {'6': ['08:30', '12:00']}
+        self.assertEqual(self.shop.hours_lines, [{'days': 'Lun–Sam', 'times': '7h – 19h'},
+                                                 {'days': 'Dim', 'times': '8h30 – 12h'}])
+        self.shop.hours, self.shop.opening_hours = {}, ''
+        self.assertEqual(self.shop.hours_lines, [])
 
     def test_bad_hours_are_refused(self):
         self.login(self.owner)

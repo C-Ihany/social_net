@@ -1,0 +1,1 @@
+{% comment %}Horaires d'une boutique, une ligne par groupe de jours. Attend `shop`.{% endcomment %}<span class="bq-openings">{% for line in shop.hours_lines %}<span class="bq-openings__row">{% if line.days %}<span class="bq-openings__days">{{ line.days }}</span>{% endif %}<span class="bq-openings__times">{{ line.times }}</span></span>{% endfor %}</span>

@@ -27,8 +27,11 @@
             <a class="vz-btn vz-btn--secondary" href="{% url 'boutique:product_edit' shop.slug product.pk %}"><span class="material-icons" aria-hidden="true">edit</span>{% trans "Modifier l'article" %}</a>
             {% elif product.is_service %}
             <div class="bq-onsite">
-                <p class="bq-onsite__lead"><span class="material-icons" aria-hidden="true">place</span>{% trans "Ce service se prend sur place, à la boutique. Il ne se commande pas en ligne." %}</p>
-                <p class="bq-onsite__where">{{ shop.address }}{% if shop.hours_display %} · {{ shop.hours_display }}{% endif %}</p>
+                <p class="bq-onsite__lead"><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Ce service se prend sur place, à la boutique. Il ne se commande pas en ligne." %}</p>
+                <ul class="bq-facts bq-onsite__facts">
+                    <li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}</li>
+                    {% if shop.hours_lines %}<li><span class="material-icons" aria-hidden="true">schedule</span>{% include "boutique/_hours.html" %}</li>{% endif %}
+                </ul>
                 <div class="vz-btn-row">
                     {% if user.is_authenticated %}<a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire à la boutique" %}</a>{% endif %}
                     {% if shop.whatsapp_number %}<a class="vz-btn vz-btn--sm vz-btn--whatsapp" href="https://wa.me/{{ shop.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}

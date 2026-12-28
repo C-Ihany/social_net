@@ -46,7 +46,7 @@
         <div class="bq-shop__about">
             {% if shop.description %}<p class="bq-shop__desc vz-usertext">{{ shop.description }}</p>{% endif %}
             <ul class="bq-facts bq-facts--2col">
-                {% if shop.hours_display %}<li><span class="material-icons" aria-hidden="true">schedule</span>{{ shop.hours_display }}</li>{% endif %}
+                {% if shop.hours_lines %}<li><span class="material-icons" aria-hidden="true">schedule</span>{% include "boutique/_hours.html" %}</li>{% endif %}
                 <li><span class="material-icons" aria-hidden="true">place</span>{{ shop.address }}</li>
                 {% if shop.offers_delivery %}<li><span class="material-icons" aria-hidden="true">local_shipping</span>{% trans "Livraison" %} : {{ shop.formatted_delivery_fee }}{% if shop.delivery_zones %} · {{ shop.delivery_zones }}{% endif %}{% if shop.delivery_delay %} · {{ shop.delivery_delay }}{% endif %}</li>{% endif %}
                 {% if shop.offers_pickup %}<li><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Retrait en boutique" %}</li>{% endif %}

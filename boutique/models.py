@@ -14,6 +14,7 @@ prendre ce qui est disponible, attendre que tout soit là, ou annuler (voir Orde
 Les annonces du Bazar (un objet, un vendeur) restent à part : bazar.Annonce.
 Toutes les sommes sont dans la devise de la boutique, sans décimales (comme le Bazar).
 """
+import re
 import secrets
 
 from django.conf import settings
@@ -36,23 +37,21 @@ def _clock(value):
     return f'{int(h)}h' + (m if m != '00' else '')
 
 
-def hours_summary(hours):
-    """Résumé lisible : les jours qui se suivent avec les mêmes heures sont regroupés
-    (« Lun–Sam 7h–19h · Dim 8h–12h »)."""
+def hours_runs(hours):
+    """Les jours qui se suivent avec les mêmes heures, regroupés :
+    [('Lun–Sam', '7h', '19h'), ('Dim', '8h', '12h')]."""
     days = []
     for i in range(7):
         slot = (hours or {}).get(str(i))
         if isinstance(slot, (list, tuple)) and len(slot) == 2:
             days.append((i, tuple(slot)))
-    if not days:
-        return ''
     runs = []
     for i, slot in days:
         if runs and runs[-1][1] == i - 1 and runs[-1][2] == slot:
             runs[-1][1] = i
         else:
             runs.append([i, i, slot])
-    parts = []
+    out = []
     for first, last, (start, end) in runs:
         if first == 0 and last == 6:
             label = str(_('Tous les jours'))
@@ -60,8 +59,32 @@ def hours_summary(hours):
             label = str(DAYS_SHORT[first])
         else:
             label = f'{DAYS_SHORT[first]}–{DAYS_SHORT[last]}'
-        parts.append(f'{label} {_clock(start)}–{_clock(end)}')
-    return ' · '.join(parts)
+        out.append((label, _clock(start), _clock(end)))
+    return out
+
+
+def hours_summary(hours):
+    """Résumé sur une ligne (« Lun–Sam 7h–19h · Dim 8h–12h »)."""
+    return ' · '.join(f'{label} {start}–{end}' for label, start, end in hours_runs(hours))
+
+
+_LEGACY_TIME = re.compile(r'(?<!\d)(\d{1,2})\s?(?:[hH]\s?(\d{2})?|:(\d{2}))(?![\dA-Za-zÀ-ÿ])')
+_LEGACY_RANGE = re.compile(r'^\s*(\S+)\s*(?:-|–|—|à|a|to)\s*(\S+)\s*$')
+
+
+def tidy_hours_text(text):
+    """L'ancien texte libre, remis au propre quand on y reconnaît des heures :
+    « 07H00 - 20H00 » → « 7h – 20h ». Le reste du texte n'est pas touché."""
+    def clock(match):
+        hour, minute = int(match.group(1)), match.group(2) or match.group(3) or '00'
+        if hour > 24 or int(minute) > 59:
+            return match.group(0)
+        return _clock(f'{hour}:{minute}')
+    text = _LEGACY_TIME.sub(clock, (text or '').strip())
+    only_two = _LEGACY_RANGE.match(text)
+    if only_two and all(part[0].isdigit() for part in only_two.groups()):
+        return f'{only_two.group(1)} – {only_two.group(2)}'
+    return text
 
 
 from regions import CURRENCY_CHOICES, DEFAULT_CURRENCY, REGION_CHOICES, currency_symbol, format_money
@@ -144,7 +167,17 @@ class Shop(models.Model):
     @property
     def hours_display(self):
         """Les horaires à afficher : ceux choisis jour par jour, sinon l'ancien texte libre."""
-        return hours_summary(self.hours) or self.opening_hours
+        return hours_summary(self.hours) or tidy_hours_text(self.opening_hours)
+
+    @property
+    def hours_lines(self):
+        """Les horaires ligne par ligne pour l'affichage : [{'days': 'Lun–Sam', 'times': '7h – 19h'}].
+        L'ancien texte libre tient sur une seule ligne, sans jours."""
+        runs = hours_runs(self.hours)
+        if runs:
+            return [{'days': label, 'times': f'{start} – {end}'} for label, start, end in runs]
+        legacy = tidy_hours_text(self.opening_hours)
+        return [{'days': '', 'times': legacy}] if legacy else []
 
     def __str__(self):
         return self.name
