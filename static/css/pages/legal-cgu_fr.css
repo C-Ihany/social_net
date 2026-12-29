@@ -32,7 +32,7 @@
 }
 .legal-hero {
     background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     padding: 2.5rem 2rem;
     color: var(--on-accent);
     margin-bottom: 2.5rem;
@@ -65,7 +65,7 @@
 .legal-section {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     padding: 1.75rem 1.75rem 1.25rem;
     margin-bottom: 1.25rem;
     box-shadow: var(--shadow);

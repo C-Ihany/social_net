@@ -78,7 +78,7 @@
 .become-guide-banner {
     background: linear-gradient(135deg, var(--accent-glow), transparent);
     border: 1.5px solid var(--accent);
-    border-radius: 16px; padding: 1.5rem;
+    border-radius: var(--radius-lg); padding: 1.5rem;
     text-align: center; margin-bottom: 2rem;
     display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
 }

@@ -4,7 +4,7 @@
 .post-form-wrapper { max-width: 680px; margin: 90px auto 2rem; padding: 0 1rem; }
 .post-form-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     box-shadow:
         0 1px 3px rgba(0,0,0,.05),
         0 4px 14px rgba(0,0,0,.06),

@@ -2,7 +2,7 @@
    au lieu d'être renvoyés dans chaque réponse HTML. Modifier ICI, plus dans le gabarit. */
 
 .live-feed-card {
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: 16px;
   box-shadow: 0 4px 24px rgba(var(--danger-rgb),.25);

@@ -59,7 +59,7 @@
 #pwa-install-prompt {
     display: none; position: fixed; bottom: 5rem; right: 1rem; z-index: 9000;
     background: var(--bg-card, #fff); border: 1px solid var(--border, #e5e7eb);
-    border-radius: 18px; padding: 1rem 1.1rem;
+    border-radius: var(--radius-lg); padding: 1rem 1.1rem;
     box-shadow: 0 8px 32px rgba(0,0,0,.15);
     max-width: 300px; animation: slideUp .3s ease;
 }

@@ -127,7 +127,7 @@
 .ex-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
     margin-bottom: 1.1rem;
     overflow: hidden;
@@ -246,7 +246,7 @@
 .explore-post-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
     overflow: hidden;
     display: flex; flex-direction: column;

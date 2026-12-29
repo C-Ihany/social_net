@@ -20,7 +20,7 @@
     margin: 0 auto;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 4px 24px rgba(0,0,0,.08);
     overflow: hidden;
 }

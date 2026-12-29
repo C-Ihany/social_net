@@ -4,7 +4,7 @@
 .gd-del-wrapper { max-width: 480px; margin: 110px auto 3rem; padding: 0 1rem; }
 .gd-del-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 18px; padding: 1.8rem 1.6rem; text-align: center;
+    border-radius: var(--radius-lg); padding: 1.8rem 1.6rem; text-align: center;
     box-shadow: 0 2px 16px rgba(0,0,0,.06);
 }
 .gd-del-icon { font-size: 3rem; color: var(--danger); display: block; margin-bottom: .8rem; }

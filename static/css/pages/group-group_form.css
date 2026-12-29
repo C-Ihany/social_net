@@ -4,7 +4,7 @@
 .gp-form-wrapper { max-width: 600px; margin: 82px auto 3rem; padding: 0 1rem; }
 .gp-form-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 18px; padding: 1.6rem 1.6rem 1.8rem;
+    border-radius: var(--radius-lg); padding: 1.6rem 1.6rem 1.8rem;
     box-shadow: 0 2px 16px rgba(0,0,0,.06);
 }
 .gp-form-title { font-size: 1.35rem; font-weight: 800; color: var(--text); margin-bottom: 1.4rem; }

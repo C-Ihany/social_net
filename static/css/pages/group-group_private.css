@@ -7,7 +7,7 @@
 }
 .gp-private-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 20px; padding: 2.5rem 2rem;
+    border-radius: var(--radius-lg); padding: 2.5rem 2rem;
     box-shadow: 0 4px 24px rgba(0,0,0,.08);
 }
 .gp-private-icon {

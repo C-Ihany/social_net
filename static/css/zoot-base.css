@@ -53,8 +53,8 @@
     /* Échelle unique de rayons et d'ombres */
     --radius-sm:    8px;
     --radius:       12px;
-    --radius-lg:    18px;
-    --radius-xl:    24px;
+    --radius-lg:    6px;
+    --radius-xl:    8px;
     --radius-pill:  999px;
     --shadow-sm:    0 1px 2px rgba(17,24,39,.06);
     --shadow:       0 1px 3px rgba(17,24,39,.05), 0 6px 24px rgba(17,24,39,.07);
@@ -363,7 +363,7 @@ code, pre {
     background: var(--bg-card);
     color: var(--text);
     border-color: var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
 }
 [data-theme="dark"] .modal-header,
 [data-theme="dark"] .modal-footer { border-color: var(--border); }
@@ -1116,7 +1116,7 @@ html.data-saver .ds-img-wrap { position: relative; }
 
             /* Post cards mobile */
             .post-card, .pf-post-card {
-                border-radius: 14px !important;
+                border-radius: var(--radius-lg) !important;
                 margin-bottom: .75rem !important;
             }
         }
@@ -1229,7 +1229,7 @@ html.data-saver .ds-img-wrap { position: relative; }
 .pc-product {
     display: flex; align-items: center; gap: 12px;
     margin: 10px 14px 4px; padding: 10px;
-    border: 1px solid var(--border, rgba(0,0,0,.1)); border-radius: 14px;
+    border: 1px solid var(--border, rgba(0,0,0,.1)); border-radius: var(--radius-lg);
     background: var(--bg); color: var(--text); text-decoration: none;
     transition: transform .15s, box-shadow .15s;
 }
@@ -1435,7 +1435,7 @@ button, [role="button"], .vz-btn, a.btn, input[type="submit"], input[type="butto
 
 .vz-btn--sm   { min-height: 36px; padding: 0 .85rem; font-size: .85rem; border-radius: var(--radius-sm); gap: .35rem; }
 .vz-btn--sm .material-icons { font-size: 1.05rem; }
-.vz-btn--lg   { min-height: 52px; padding: 0 1.5rem; font-size: 1.02rem; border-radius: var(--radius-lg); }
+.vz-btn--lg   { min-height: 52px; padding: 0 1.5rem; font-size: 1.02rem; border-radius: var(--radius); }
 .vz-btn--pill { border-radius: var(--radius-pill); }
 .vz-btn--block { display: flex; width: 100%; }
 .vz-btn--icon { width: var(--tap); min-width: var(--tap); padding: 0; border-radius: 50%; }

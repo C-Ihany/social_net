@@ -84,7 +84,7 @@ main#contenu-principal { padding: 0 !important; margin: 0 !important; max-width:
 /* Carte produit sur la vidéo : acheter / commander sans quitter le fil */
 .vf-product {
     display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px;
-    border-radius: 14px; background: rgba(255,255,255,.94); color: #1f1711; text-decoration: none;
+    border-radius: var(--radius-lg); background: rgba(255,255,255,.94); color: #1f1711; text-decoration: none;
     text-shadow: none; box-shadow: 0 4px 16px rgba(0,0,0,.35); max-width: 340px;
     animation: vfProdIn .35s ease;
 }

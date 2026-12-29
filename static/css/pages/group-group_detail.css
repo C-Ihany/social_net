@@ -31,7 +31,7 @@
 /* ── Group card ── */
 .gd-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 18px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,.06);
+    border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,.06);
     margin-bottom: 1.5rem;
 }
 .gd-cover {
@@ -67,7 +67,7 @@
 /* ── Post create box ── */
 .gd-create-box {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 18px; padding: 1rem 1.2rem; margin-bottom: 1rem;
+    border-radius: var(--radius-lg); padding: 1rem 1.2rem; margin-bottom: 1rem;
     box-shadow: 0 1px 6px rgba(0,0,0,.05);
 }
 .gd-create-row {
@@ -131,7 +131,7 @@
 .gd-stats-bar {
     display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 14px; padding: .75rem 1.2rem; margin-bottom: 1rem;
+    border-radius: var(--radius-lg); padding: .75rem 1.2rem; margin-bottom: 1rem;
     font-size: .85rem; color: var(--text-muted);
     box-shadow: 0 1px 4px rgba(0,0,0,.04);
 }
@@ -147,7 +147,7 @@
     position: relative;
     background: linear-gradient(135deg, var(--accent-glow) 0%, var(--bg-card) 100%);
     border: 1.5px solid var(--accent);
-    border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: .75rem;
+    border-radius: var(--radius-lg); padding: 1rem 1.1rem; margin-bottom: .75rem;
 }
 .gd-pinned-header { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
 .gd-pinned-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
@@ -186,7 +186,7 @@
 /* ── Événements ── */
 .gd-event-create-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 1.1rem 1.2rem; margin-bottom: 1.5rem;
+    border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; margin-bottom: 1.5rem;
     box-shadow: 0 1px 6px rgba(0,0,0,.04);
 }
 .gd-event-fields { display: flex; flex-direction: column; gap: .5rem; }
@@ -200,7 +200,7 @@
 .gd-event-card {
     display: flex; gap: 1rem; align-items: flex-start;
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: .85rem;
+    border-radius: var(--radius-lg); padding: 1rem 1.2rem; margin-bottom: .85rem;
     box-shadow: 0 1px 4px rgba(0,0,0,.04);
 }
 .gd-event-date-badge {
@@ -227,7 +227,7 @@
 #gd-invite-overlay.open { display: flex !important; }
 .gd-invite-modal {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 20px; padding: 1.4rem 1.5rem 1.5rem;
+    border-radius: var(--radius-lg); padding: 1.4rem 1.5rem 1.5rem;
     width: 100%; max-width: 420px; max-height: 80vh;
     overflow-y: auto; box-shadow: 0 12px 48px rgba(0,0,0,.28);
     animation: gdInviteIn .2s ease;
@@ -333,7 +333,7 @@
 /* ── Hashtags tendance ── */
 .gd-hashtag-panel {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 14px; padding: .85rem 1.1rem; margin-bottom: 1rem;
+    border-radius: var(--radius-lg); padding: .85rem 1.1rem; margin-bottom: 1rem;
     box-shadow: 0 1px 4px rgba(0,0,0,.04);
 }
 .gd-hashtag-panel-title {

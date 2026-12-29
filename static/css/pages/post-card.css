@@ -71,7 +71,7 @@
 
 .post-card {
     background: var(--bg-card);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     margin-bottom: 1.1rem;
     overflow-x: hidden; /* horizontal only — reaction-picker must escape vertically */
     overflow-y: visible;

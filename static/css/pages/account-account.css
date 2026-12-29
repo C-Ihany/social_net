@@ -15,7 +15,7 @@ body { background: var(--bg); }
 /* ── Cover ── */
 .profile-cover {
     height: 260px;
-    border-radius: 22px 22px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     overflow: hidden;
     position: relative;
     background: var(--bg-card);
@@ -56,7 +56,7 @@ body { background: var(--bg); }
 /* ── Profile header block ── */
 .profile-header {
     background: var(--bg-card);
-    border-radius: 0 0 22px 22px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     padding: .5rem 1.5rem 1.25rem;   /* .5rem top = petit espace au-dessus du nom */
     position: relative; /* fix: sans ça, le nom est peint avant .profile-cover (positionné)
                            et donc caché derrière la photo de couverture quand la bio le
@@ -163,7 +163,7 @@ body { background: var(--bg); }
 .fr-banner {
     background: rgba(var(--accent-rgb),.06);
     border: 1.5px solid rgba(var(--accent-rgb),.2);
-    border-radius: 14px; padding: .75rem 1rem;
+    border-radius: var(--radius-lg); padding: .75rem 1rem;
     display: flex; align-items: center; gap: .8rem;
     flex-wrap: wrap;
     width: 100%;
@@ -179,7 +179,7 @@ body { background: var(--bg); }
     overflow-x: auto;
     scrollbar-width: none;
     background: var(--bg-card);
-    border-radius: 14px 14px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: 0 .5rem;
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.04);
 }
@@ -334,7 +334,7 @@ body { background: var(--bg); }
 /* ── Sidebar cards ── */
 .pc-sidebar-card {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     padding: 1.1rem;
     margin-bottom: .9rem;
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.05);
@@ -384,7 +384,7 @@ body { background: var(--bg); }
 /* ── Post cards (profile) ── */
 .pf-post-card {
     background: var(--bg-card);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     margin-bottom: 1.1rem;
     overflow: hidden;
     box-shadow:
@@ -484,7 +484,7 @@ body { background: var(--bg); }
 /* ── Create post box inline (profile) ── */
 #pf-create-box {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     margin-bottom: 1rem;
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.04);
     transition: box-shadow .2s;
@@ -517,7 +517,7 @@ body { background: var(--bg); }
    ══════════════════════════════════════════════ */
 .post-card {
     background: var(--bg-card);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     margin-bottom: 1.1rem;
     overflow: hidden;
     box-shadow:
@@ -850,7 +850,7 @@ body { background: var(--bg); }
 }
 .friend-card-link {
     background: var(--bg-card);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     overflow: hidden; text-align: center;
     text-decoration: none; color: var(--text);
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.04);
@@ -973,7 +973,7 @@ body { background: var(--bg); }
 .fihav-card {
     background: linear-gradient(135deg, rgba(var(--accent-rgb),.06) 0%, rgba(var(--accent-rgb),.06) 100%);
     border: 1px solid rgba(var(--accent-rgb),.18);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     padding: 1.1rem;
     margin-bottom: .9rem;
     position: relative;
@@ -1080,7 +1080,7 @@ body { background: var(--bg); }
 /* Création rapide de post (textarea et grille affichées par JS) */
 #pf-cb-body {
     display: none; flex: 1; background: var(--btn-bg); border: 1.5px solid var(--accent);
-    border-radius: 14px; padding: .55rem 1rem; color: var(--text); font-size: .9rem;
+    border-radius: var(--radius-lg); padding: .55rem 1rem; color: var(--text); font-size: .9rem;
     resize: none; outline: none; line-height: 1.5; min-height: 42px; font-family: inherit;
 }
 #pf-cb-preview-grid { display: none; margin: .1rem 1.1rem .5rem; }

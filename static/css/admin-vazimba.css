@@ -246,7 +246,7 @@ ul.messagelist li { border-radius: 12px; margin: 10px 40px 0; border: 1px solid 
 
 /* Page de connexion */
 .login #container {
-    background: var(--vz-card); border: 1px solid var(--vz-border); border-radius: 18px;
+    background: var(--vz-card); border: 1px solid var(--vz-border); border-radius: var(--radius-lg);
     box-shadow: var(--vz-shadow); overflow: hidden;
 }
 .login #header { position: static; justify-content: center; padding: 20px; }

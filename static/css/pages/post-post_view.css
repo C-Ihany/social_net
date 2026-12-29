@@ -89,7 +89,7 @@ body { background: var(--bg); }
     .feed-left-col { display: none; }
     .feed-main { width: 100%; min-width: 0; max-width: 100%; height: auto; overflow-x: hidden; overflow-y: visible; }
     /* Boite de création : icônes seules sur mobile */
-    .create-box { border-radius: 14px; }
+    .create-box { border-radius: var(--radius-lg); }
     .create-box-actions {
         gap: .15rem;
         justify-content: space-around;
@@ -122,7 +122,7 @@ body { background: var(--bg); }
 /* Profile card */
 .lsb-profile-card {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     overflow: visible;   /* permet à l'avatar de déborder sur le bandeau */
     margin-bottom: .9rem;
     box-shadow:
@@ -140,7 +140,7 @@ body { background: var(--bg); }
     height: 60px;
     background: linear-gradient(130deg, var(--accent) 0%, var(--accent2) 55%, var(--accent3) 100%);
     opacity: .6;
-    border-radius: 18px 18px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     overflow: hidden;
 }
 [data-theme="dark"] .lsb-cover-strip { opacity: .35; }
@@ -192,7 +192,7 @@ body { background: var(--bg); }
 /* Nav card */
 .lsb-nav-card {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     margin-bottom: .9rem;
     padding: .4rem 0;
     box-shadow:
@@ -232,7 +232,7 @@ body { background: var(--bg); }
 /* Friends list in sidebar */
 .lsb-friends-card {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     padding: .5rem 0 .6rem;
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.05);
 }
@@ -264,7 +264,7 @@ body { background: var(--bg); }
    ════════════════════════════════════════════════════════════════ */
 .create-box {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     margin-bottom: 1rem;
     overflow: hidden;
     box-shadow:
@@ -371,7 +371,7 @@ body { background: var(--bg); }
    ════════════════════════════════════════════════════════════════ */
 .lsb-stories-card {
     background: var(--bg-card);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
     overflow: hidden;
@@ -494,7 +494,7 @@ body { background: var(--bg); }
 
 .rsb-card {
     background: var(--bg-card);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     margin-bottom: .9rem;
     overflow: hidden;
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.05);
@@ -623,7 +623,7 @@ body { background: var(--bg); }
 #cb-body {
     display: none; flex: 1; resize: none;
     background: var(--btn-bg);
-    border: 1.5px solid var(--accent); border-radius: 14px;
+    border: 1.5px solid var(--accent); border-radius: var(--radius-lg);
     padding: .58rem 1rem; color: var(--text); font-size: .9rem;
     line-height: 1.5; outline: none; font-family: inherit;
     min-height: 40px; max-height: 260px; box-sizing: border-box;
@@ -776,7 +776,7 @@ body { background: var(--bg); }
    Ouverte : texte sans cadre (comme une page blanche), puis une seule barre :
    pièces jointes à gauche, Annuler / Publier à droite.
    ════════════════════════════════════════════════════════════════ */
-.create-box { border: 1px solid var(--border); box-shadow: none; border-radius: 16px; transition: border-color .15s, box-shadow .15s; }
+.create-box { border: 1px solid var(--border); box-shadow: none; border-radius: var(--radius-lg); transition: border-color .15s, box-shadow .15s; }
 [data-theme="dark"] .create-box { box-shadow: none; }
 .create-box:focus-within, .create-box.is-open {
     border-color: rgba(var(--accent-rgb), .45);

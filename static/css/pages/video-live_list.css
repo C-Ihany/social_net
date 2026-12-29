@@ -16,7 +16,7 @@
 .live-create-card {
     background: linear-gradient(135deg, #1a0a2e 0%, #0d1a2e 50%, #0a1a1a 100%);
     border: 1px solid rgba(var(--danger-rgb),.25);
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     padding: 2rem 2rem 1.75rem;
     margin-bottom: 2rem;
     position: relative;

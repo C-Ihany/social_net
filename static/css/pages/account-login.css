@@ -65,7 +65,7 @@
     max-width: 420px;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 22px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 12px 48px rgba(0,0,0,.12);
     padding: 2.5rem 2.25rem 2rem;
     position: relative;
