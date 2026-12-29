@@ -29,19 +29,25 @@
     {% if is_page %}
     <!-- ── En-tête d'une page : couverture, portrait de l'auteur à cheval, nom, chiffres ── -->
     <header class="gd-card pg-head">
-        <div class="pg-head__cover" {% if group.cover_url %}style="background-image:url('{{ group.cover_url }}')"{% endif %}></div>
+        <div class="pg-head__cover" {% if group.cover_url %}style="background-image:url('{{ group.cover_url }}')"{% endif %}>
+            <div class="pg-head__onbanner">
+                <h1 class="pg-head__name">{{ group.name }}</h1>
+                <dl class="pg-head__stats">
+                    <div><dt>{% trans "publications" %}</dt><dd>{{ post_count }}</dd></div>
+                    <div><dt>{% trans "abonnés" %}</dt><dd>{{ member_count }}</dd></div>
+                </dl>
+            </div>
+        </div>
         <div class="pg-head__top">
             <a class="pg-head__avatar" href="{% url 'account:view' user_id=group.creator.id %}" title="{{ group.creator.username }}">
                 <img src="{{ group.creator.profile_image.url }}" alt="{{ group.creator.username }}">
             </a>
-            <div class="pg-head__id">
-                <h1 class="pg-head__name">{{ group.name }}</h1>
-                <p class="pg-head__sub">
-                    <span class="pg-head__kind"><span class="material-icons" aria-hidden="true">menu_book</span>{% trans "Page" %}</span>
-                    {% if group.category %}<span><i class="material-icons" aria-hidden="true">{{ group.category|vz_group_icon }}</i>{{ group.get_category_display }}</span>{% endif %}
-                    <span>{% trans "Created by" %} <a href="{% url 'account:view' user_id=group.creator.id %}">{{ group.creator.username }}</a></span>
-                </p>
-            </div>
+            <p class="pg-head__sub">
+                <span class="pg-head__kind"><span class="material-icons" aria-hidden="true">menu_book</span>{% trans "Page" %}</span>
+                {% if group.category %}<span><i class="material-icons" aria-hidden="true">{{ group.category|vz_group_icon }}</i>{{ group.get_category_display }}</span>{% endif %}
+                <span>{% trans "Created by" %} <a href="{% url 'account:view' user_id=group.creator.id %}">{{ group.creator.username }}</a></span>
+                <span><span class="material-icons" aria-hidden="true">schedule</span>{% trans "depuis" %} {{ group.created_at|date:"M Y" }}</span>
+            </p>
         </div>
     {% else %}
     <!-- ── Group info card ── -->
@@ -144,11 +150,6 @@
         </div>
 
         {% if is_page %}
-        <dl class="pg-head__stats">
-            <div><dt>{% trans "publications" %}</dt><dd>{{ post_count }}</dd></div>
-            <div><dt>{% trans "abonnés" %}</dt><dd>{{ member_count }}</dd></div>
-            <div><dt>{% trans "depuis" %}</dt><dd>{{ group.created_at|date:"M Y" }}</dd></div>
-        </dl>
         {% if group.description %}<p class="pg-head__desc vz-usertext">{{ group.description }}</p>{% endif %}
         {% if not group.comments_open %}
         <p class="pg-head__note"><span class="material-icons" aria-hidden="true">comments_disabled</span>{% trans "Les commentaires sont fermés sur cette page." %}</p>
