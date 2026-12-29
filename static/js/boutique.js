@@ -160,6 +160,28 @@
         });
     }
 
+    /* ── Fiche publique d'un article : une vignette touchée devient la grande photo ── */
+    var thumbs = document.querySelector('[data-bq-thumbs]');
+    var bigPhoto = document.querySelector('[data-bq-photo]');
+    if (thumbs && bigPhoto) {
+        thumbs.addEventListener('click', function (event) {
+            var link = event.target.closest('.bq-thumb');
+            if (!link) { return; }
+            event.preventDefault();
+            bigPhoto.src = link.getAttribute('href');
+            thumbs.querySelectorAll('.bq-thumb').forEach(function (t) { t.classList.toggle('is-on', t === link); });
+        });
+    }
+
+    /* ── Avis : « Répondre » ouvre le champ de réponse de la boutique ── */
+    document.querySelectorAll('[data-bq-reply-open]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var form = button.parentNode.querySelector('[data-bq-reply-form]');
+            form.hidden = false; button.hidden = true;
+            form.querySelector('textarea').focus();
+        });
+    });
+
     /* ── Fiche d'un article : un service n'a pas de stock ── */
     var kindBox = document.querySelector('[data-bq-kind]');
     if (kindBox) {

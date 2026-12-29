@@ -198,3 +198,71 @@ class PageAvatarTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.page.refresh_from_db()
         self.assertFalse(self.page.avatar)
+
+
+class PageNotificationTests(TestCase):
+    """Une page qui publie prévient ses abonnés, en son nom."""
+
+    def setUp(self):
+        cache.clear()
+        self.artist, self.fan, self.other = member('artiste'), member('fan'), member('autre')
+        self.client.force_login(self.artist)
+        self.client.post(reverse('group:page-create'), {'name': 'Atelier Soa', 'comments_open': 'on'})
+        self.page = Group.objects.get(name='Atelier Soa')
+        GroupMembership.objects.create(group=self.page, user=self.fan, role='member')
+
+    def publish(self, text='Nouvelle toile'):
+        self.client.force_login(self.artist)
+        return self.client.post(reverse('group:add-post', args=[self.page.slug]), {'body': text})
+
+    def page_photo(self):
+        # Le fichier n'existe pas sur le disque de test : on donne directement son adresse
+        from unittest import mock
+        return mock.patch.object(Group, 'avatar_url', new_callable=mock.PropertyMock,
+                                 return_value='/media/group_avatars/soa.webp')
+
+    def test_followers_are_told_in_the_page_name(self):
+        from notification.models import Notification
+        from notification.verbs import localize_verb
+        self.publish()
+        notif = Notification.objects.get(target=self.fan)
+        self.assertEqual(notif.redirect_url, reverse('group:detail', args=[self.page.slug]))
+        self.assertEqual(localize_verb(notif.verb), 'Atelier Soa a une nouvelle publication')
+        self.assertNotIn('artiste', notif.verb)
+        # ni le créateur ni un membre non abonné ne reçoivent rien
+        self.assertFalse(Notification.objects.filter(target__in=[self.artist, self.other]).exists())
+
+    def test_one_unread_notification_per_page(self):
+        from notification.models import Notification
+        self.publish('Un')
+        self.publish('Deux')
+        self.assertEqual(Notification.objects.filter(target=self.fan).count(), 1)
+        Notification.objects.filter(target=self.fan).update(read=True)
+        self.publish('Trois')
+        self.assertEqual(Notification.objects.filter(target=self.fan).count(), 2)
+
+    def test_journal_shows_the_page_and_its_photo(self):
+        self.publish()
+        self.client.force_login(self.fan)
+        with self.page_photo():
+            r = self.client.get(reverse('notification:journal'))
+        self.assertContains(r, 'Atelier Soa a une nouvelle publication')
+        self.assertContains(r, 'group_avatars/soa.webp')
+
+    def test_bell_payload_uses_the_page_photo(self):
+        from notification.models import Notification
+        from notification.utils import LazyNotificationEncoder
+        self.publish()
+        with self.page_photo():
+            data = LazyNotificationEncoder().serialize([Notification.objects.get(target=self.fan)])[0]
+        self.assertIn('group_avatars/soa.webp', data['from']['image_url'])
+        self.assertEqual(data['verb'], 'Atelier Soa a une nouvelle publication')
+
+    def test_groups_do_not_notify_every_member(self):
+        from notification.models import Notification
+        self.client.force_login(self.artist)
+        self.client.post(reverse('group:create'), {'name': 'Club photo', 'category': 'art', 'privacy': 'public'})
+        club = Group.objects.get(name='Club photo')
+        GroupMembership.objects.create(group=club, user=self.fan, role='member')
+        self.client.post(reverse('group:add-post', args=[club.slug]), {'body': 'Salut'})
+        self.assertFalse(Notification.objects.filter(target=self.fan).exists())

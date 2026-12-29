@@ -1,0 +1,78 @@
+{% load i18n static %}{% comment %}Avis sur la boutique : note moyenne, mon avis (formulaire), liste, réponse de la boutique.{% endcomment %}
+<section class="bq-reviews" id="avis" aria-labelledby="bq-reviews-title">
+    <div class="bq-reviews__head">
+        <h2 class="bq-rayon__title" id="bq-reviews-title">{% trans "Avis" %}</h2>
+        {% if shop.rating.count %}
+        <p class="bq-reviews__avg"><span class="material-icons" aria-hidden="true">star</span><strong>{{ shop.rating.avg }}</strong> / 5 · {% blocktrans count n=shop.rating.count %}{{ n }} avis{% plural %}{{ n }} avis{% endblocktrans %}</p>
+        {% endif %}
+    </div>
+
+    {% if can_review %}
+    <form class="vz-card vz-card--panel bq-review-form" method="post" action="{% url 'boutique:shop_review' shop.slug %}">
+        {% csrf_token %}
+        <fieldset class="bq-stars">
+            <legend>{% if my_review %}{% trans "Votre avis" %}{% else %}{% trans "Donnez votre avis" %}{% endif %}</legend>
+            {# De 5 à 1 dans le code, remis dans l'ordre par la feuille de style : l'étoile choisie allume celles d'avant #}
+            <div class="bq-stars__row">
+                {% for n in "54321" %}
+                <input type="radio" id="bq-star-{{ n }}" name="rating" value="{{ n }}"{% if my_review and my_review.rating|stringformat:"d" == n %} checked{% endif %} required>
+                <label for="bq-star-{{ n }}" title="{{ n }} / 5"><span class="material-icons" aria-hidden="true">star</span><span class="vz-sr-only">{{ n }} / 5</span></label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <div class="vz-field">
+            <label for="bq-review-text">{% trans "Votre commentaire (facultatif)" %}</label>
+            <textarea id="bq-review-text" name="comment" rows="3" maxlength="1000" placeholder="{% trans "L'accueil, la qualité, la livraison…" %}">{{ my_review.comment }}</textarea>
+        </div>
+        <div class="vz-btn-row">
+            <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm"><span class="material-icons" aria-hidden="true">check</span>{% if my_review %}{% trans "Mettre à jour mon avis" %}{% else %}{% trans "Publier mon avis" %}{% endif %}</button>
+            {% if my_review %}<button type="submit" name="delete" value="1" formnovalidate class="vz-btn vz-btn--ghost vz-btn--sm">{% trans "Supprimer mon avis" %}</button>{% endif %}
+        </div>
+        {% if my_review.is_hidden %}<p class="bq-muted"><span class="material-icons" aria-hidden="true">visibility_off</span>{% trans "Votre avis a été masqué par la modération." %}</p>{% endif %}
+    </form>
+    {% elif not user.is_authenticated %}
+    <p class="bq-muted"><span class="material-icons" aria-hidden="true">info</span><a href="{% url 'login' %}?next={{ request.path }}">{% trans "Connectez-vous" %}</a> {% trans "pour donner votre avis." %}</p>
+    {% endif %}
+
+    {% if reviews %}
+    <ul class="bq-reviews__list">
+        {% for r in reviews %}
+        <li class="vz-card vz-card--panel bq-review">
+            <div class="bq-review__head">
+                <a href="{% url 'account:view' user_id=r.author_id %}"><img class="bq-review__avatar" src="{{ r.author.profile_image.url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{% static "images/profile_pic.png" %}'"></a>
+                <div class="bq-review__who">
+                    <a class="bq-review__name" href="{% url 'account:view' user_id=r.author_id %}">{{ r.author.username }}</a>
+                    <span class="bq-review__meta">
+                        <span class="bq-review__stars" role="img" aria-label="{{ r.rating }} / 5">{% for n in stars %}<i class="material-icons{% if n > r.rating %} is-off{% endif %}" aria-hidden="true">star</i>{% endfor %}</span>
+                        {{ r.updated_at|vz_since }}
+                    </span>
+                </div>
+                {% if r.verified %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--success"><span class="material-icons" aria-hidden="true">check</span>{% trans "A commandé ici" %}</span>{% endif %}
+            </div>
+            {% if r.comment %}<p class="bq-review__text vz-usertext">{{ r.comment }}</p>{% endif %}
+            {% if r.reply %}
+            <div class="bq-review__reply">
+                <p class="bq-review__reply-by"><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Réponse de la boutique" %}</p>
+                <p class="bq-review__text vz-usertext">{{ r.reply }}</p>
+            </div>
+            {% endif %}
+            {% if is_owner %}
+            <div class="bq-review__tools">
+                <button type="button" class="vz-btn vz-btn--ghost vz-btn--sm" data-bq-reply-open><span class="material-icons" aria-hidden="true">reply</span>{% if r.reply %}{% trans "Modifier ma réponse" %}{% else %}{% trans "Répondre" %}{% endif %}</button>
+                <form method="post" action="{% url 'boutique:shop_review_reply' shop.slug r.pk %}" class="bq-review__replyform" data-bq-reply-form hidden>
+                    {% csrf_token %}
+                    <textarea name="reply" rows="2" maxlength="1000" aria-label="{% trans 'Votre réponse' %}" placeholder="{% trans 'Votre réponse, visible de tous' %}">{{ r.reply }}</textarea>
+                    <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm">{% trans "Enregistrer" %}</button>
+                </form>
+            </div>
+            {% elif user.is_authenticated and r.author_id != user.pk %}
+            <div class="bq-review__tools"><button type="button" class="bq-review__flag" onclick="openReportModal('shop_review','{{ r.pk }}')">{% trans "Signaler" %}</button></div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% if more_reviews %}<a class="vz-btn vz-btn--secondary vz-btn--sm" href="?avis=tous#avis">{% trans "Voir tous les avis" %}</a>{% endif %}
+    {% elif not can_review or is_owner %}
+    <p class="bq-muted">{% trans "Pas encore d'avis sur cette boutique." %}</p>
+    {% endif %}
+</section>

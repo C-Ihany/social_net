@@ -13,7 +13,7 @@ from .forms import ProductForm, ShopForm
 from django.utils import timezone
 from django.utils.html import escape
 
-from .models import Order, Product, ProductOption, Section, Shop
+from .models import Order, Product, ProductOption, ProductPhoto, Section, Shop
 
 MAX_SHOPS = 5
 MAX_PRODUCTS = 1000
@@ -203,6 +203,45 @@ def save_choices(request, product):
         kept += 1
 
 
+def _promote_first_photo(product):
+    """Sans photo principale, la première des autres photos prend sa place : c'est elle
+    que montrent les cartes de la boutique."""
+    if product.image:
+        return
+    first = product.photos.first()
+    if first:
+        product.image = first.image.name
+        product.save(update_fields=['image', 'updated_at'])
+        first.delete()          # la ligne seulement : le fichier sert maintenant de photo principale
+
+
+def save_photos(request, product):
+    """Photos supplémentaires de la fiche : retire celles qui sont cochées (photo_del_<id>),
+    puis range les nouvelles (champ « photos », plusieurs fichiers) dans la limite permise."""
+    from bazar.uploads import clean_images
+    from post.media_utils import compress_image
+    for photo in list(product.photos.all()):
+        if request.POST.get(f'photo_del_{photo.pk}'):
+            photo.image.delete(save=False)
+            photo.delete()
+    uploads = request.FILES.getlist('photos')
+    if not uploads:
+        _promote_first_photo(product)
+        return
+    room = ProductPhoto.MAX_PER_PRODUCT - product.photos.count()
+    if len(uploads) > room:
+        messages.warning(request, _('Un article garde au plus %(n)s photos en plus de la principale.') % {
+            'n': ProductPhoto.MAX_PER_PRODUCT})
+    images, errors = clean_images(uploads, room)
+    for error in errors:
+        messages.warning(request, error)
+    position = (product.photos.order_by('-position').values_list('position', flat=True).first() or 0) + 1
+    for image in images:
+        ProductPhoto.objects.create(product=product, image=compress_image(image, max_dim=1600), position=position)
+        position += 1
+    _promote_first_photo(product)
+
+
 @login_required
 def product_form(request, slug, pk=None):
     shop = own_shop(request, slug)
@@ -217,6 +256,7 @@ def product_form(request, slug, pk=None):
             item.shop = shop
             item.save()
             save_choices(request, item)
+            save_photos(request, item)
             if item.is_service:           # devenu un service : il sort des paniers
                 from .models import CartLine
                 CartLine.objects.filter(product=item).delete()
@@ -233,6 +273,7 @@ def product_form(request, slug, pk=None):
                            initial={'section': section} if (section and not product) else None)
     return render(request, 'boutique/gerer/product_form.html', {
         'shop': shop, 'form': form, 'product': product, 'tab': 'articles', 'todo': _todo_count(shop),
+        'max_photos': ProductPhoto.MAX_PER_PRODUCT,
         'new_choice_slots': range(max(0, MAX_CHOICES - (product.choices.count() if product else 0)))})
 
 

@@ -30,7 +30,7 @@ def _ext(filename):
     return filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
 
 
-def compress_image(django_file):
+def compress_image(django_file, max_dim=None):
     """
     Reçoit un django InMemoryUploadedFile / TemporaryUploadedFile.
     Retourne un ContentFile WebP compressé, ou le fichier original si erreur.
@@ -54,8 +54,9 @@ def compress_image(django_file):
 
         # Redimensionner si trop grand
         w, h = img.size
-        if max(w, h) > IMAGE_MAX_DIM:
-            ratio = IMAGE_MAX_DIM / max(w, h)
+        limit = max_dim or IMAGE_MAX_DIM
+        if max(w, h) > limit:
+            ratio = limit / max(w, h)
             img = img.resize((int(w * ratio), int(h * ratio)), Image.LANCZOS)
 
         buf = io.BytesIO()

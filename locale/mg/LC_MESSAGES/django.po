@@ -9061,3 +9061,106 @@ msgstr "Sarin’ny pejy"
 
 msgid "La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche."
 msgstr "Ny sary maneho ny pejy, fa tsy ny sarinao manokana. Raha tsy misy dia ny sarinao no miseho."
+
+# ── Avis sur les boutiques, photos d’article, notification de page ──
+msgid "%(name)s a une nouvelle publication"
+msgstr "Nisy lahatsoratra vaovao avy amin’i %(name)s"
+
+msgid "Choisissez une note de 1 à 5 étoiles."
+msgstr "Safidio ny naoty, kintana 1 ka hatramin’ny 5."
+
+msgid "Votre avis est supprimé."
+msgstr "Voafafa ny hevitrao."
+
+msgid "%(name)s a laissé un avis (%(n)s/5) sur « %(s)s »."
+msgstr "Nametraka hevitra (%(n)s/5) momba ny « %(s)s » i %(name)s."
+
+msgid "Merci, votre avis est publié."
+msgstr "Misaotra, tafavoaka ny hevitrao."
+
+msgid "Votre avis est mis à jour."
+msgstr "Voaova ny hevitrao."
+
+msgid "« %(s)s » a répondu à votre avis."
+msgstr "Namaly ny hevitrao ny « %(s)s »."
+
+msgid "Réponse enregistrée."
+msgstr "Voatahiry ny valiny."
+
+msgid "Réponse retirée."
+msgstr "Nesorina ny valiny."
+
+msgid "Un article garde au plus %(n)s photos en plus de la principale."
+msgstr "Sary %(n)s fanampiny ihany no azo apetraka ho an’ny entana iray."
+
+msgid "Photo d'article"
+msgstr "Sarin’entana"
+
+msgid "Photos d'article"
+msgstr "Sarin’entana"
+
+msgid "Avis sur une boutique"
+msgstr "Hevitra momba ny fivarotana"
+
+msgid "Avis sur les boutiques"
+msgstr "Hevitra momba ny fivarotana"
+
+msgid "Réponse de la boutique"
+msgstr "Valin’ny fivarotana"
+
+msgid "Masqué"
+msgstr "Nafenina"
+
+msgid "Autres photos"
+msgstr "Sary hafa"
+
+msgid "Jusqu'à %(n)s photos en plus de la principale : d'autres angles, un détail, l'emballage…"
+msgstr "Sary %(n)s fanampiny farafahabetsany: lafiny hafa, antsipiriany, fonosana…"
+
+msgid "Signaler cette boutique"
+msgstr "Hitory ity fivarotana ity"
+
+msgid "Votre avis"
+msgstr "Ny hevitrao"
+
+msgid "Donnez votre avis"
+msgstr "Omeo ny hevitrao"
+
+msgid "Votre commentaire (facultatif)"
+msgstr "Ny fanamarihanao (tsy voatery)"
+
+msgid "L'accueil, la qualité, la livraison…"
+msgstr "Ny fandraisana, ny kalitao, ny fanaterana…"
+
+msgid "Mettre à jour mon avis"
+msgstr "Hanova ny hevitro"
+
+msgid "Publier mon avis"
+msgstr "Havoaka ny hevitro"
+
+msgid "Supprimer mon avis"
+msgstr "Hamafa ny hevitro"
+
+msgid "Votre avis a été masqué par la modération."
+msgstr "Nafenin’ny mpanara-maso ny hevitrao."
+
+msgid "pour donner votre avis."
+msgstr "mba hanome ny hevitrao."
+
+msgid "A commandé ici"
+msgstr "Efa nanao baiko teto"
+
+msgid "Modifier ma réponse"
+msgstr "Hanova ny valiko"
+
+msgid "Votre réponse"
+msgstr "Ny valinao"
+
+msgid "Votre réponse, visible de tous"
+msgstr "Ny valinao, hitan’ny rehetra"
+
+msgid "Voir tous les avis"
+msgstr "Hijery ny hevitra rehetra"
+
+msgid "Pas encore d'avis sur cette boutique."
+msgstr "Mbola tsy misy hevitra momba ity fivarotana ity."

@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.utils.translation import gettext as _
 
-from .models import ProductOption, Order, OrderLine, Product, Section, Shop, ShopFollow
+from .models import ProductOption, Order, OrderLine, Product, ProductPhoto, Section, Shop, ShopFollow, ShopReview
 from .views import notify
 
 
@@ -42,9 +42,23 @@ class ProductOptionInline(admin.TabularInline):
     extra = 0
 
 
+class ProductPhotoInline(admin.TabularInline):
+    model = ProductPhoto
+    extra = 0
+
+
+@admin.register(ShopReview)
+class ShopReviewAdmin(admin.ModelAdmin):
+    list_display = ('shop', 'author', 'rating', 'is_hidden', 'updated_at')
+    list_filter = ('is_hidden', 'rating')
+    list_editable = ('is_hidden',)
+    search_fields = ('shop__name', 'author__username', 'comment', 'reply')
+    raw_id_fields = ('shop', 'author')
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    inlines = [ProductOptionInline]
+    inlines = [ProductOptionInline, ProductPhotoInline]
     list_display = ('name', 'shop', 'section', 'price', 'stock', 'is_available', 'created_at')
     list_filter = ('is_available',)
     search_fields = ('name', 'shop__name')

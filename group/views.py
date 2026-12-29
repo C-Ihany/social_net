@@ -522,6 +522,10 @@ def group_add_post(request, slug):
                 import logging
                 logging.getLogger(__name__).exception("GroupPost: PostMedia FAILED (%s): %s", f.name, e)
 
+        if group.is_page:
+            from .notify import notify_page_post
+            notify_page_post(group)
+
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             from django.template.loader import render_to_string
             _enrich_posts([post], [post.id], request.user)

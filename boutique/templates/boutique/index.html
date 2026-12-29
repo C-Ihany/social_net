@@ -54,7 +54,7 @@
                     {% if shop.logo %}<img class="bq-logo" src="{{ shop.logo.url }}" alt="" loading="lazy">{% endif %}
                     <div class="bq-shop-card__names">
                         <h2 class="vz-card__title">{{ shop.name }}</h2>
-                        <p class="vz-card__subtitle">{{ shop.get_category_display }}</p>
+                        <p class="vz-card__subtitle">{{ shop.get_category_display }}{% if shop.n_reviews %} · <span class="bq-rating"><i class="material-icons" aria-hidden="true">star</i>{{ shop.rating_avg|floatformat:1 }}<span class="bq-rating__n">({{ shop.n_reviews }})</span></span>{% endif %}</p>
                     </div>
                 </div>
                 <div class="vz-card__meta">

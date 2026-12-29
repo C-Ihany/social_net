@@ -9,9 +9,19 @@
     <a class="vz-back" href="{{ shop.get_absolute_url }}"><span class="material-icons" aria-hidden="true">arrow_back</span>{{ shop.name }}</a>
 
     <article class="vz-card bq-sheet">
-        <div class="bq-sheet__media">
-            {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<span class="vz-card__media-ph"><i class="material-icons" aria-hidden="true">inventory_2</i></span>{% endif %}
+        {% with gallery=product.gallery %}
+        <div class="bq-sheet__gallery">
+            <div class="bq-sheet__media">
+                {% if gallery %}<img src="{{ gallery.0.url }}" alt="{{ product.name }}" data-bq-photo>{% else %}<span class="vz-card__media-ph"><i class="material-icons" aria-hidden="true">inventory_2</i></span>{% endif %}
+            </div>
+            {% if gallery|length > 1 %}
+            {# Sans script, chaque vignette ouvre simplement la photo #}
+            <ul class="bq-thumbs" data-bq-thumbs>
+                {% for img in gallery %}<li><a class="bq-thumb{% if forloop.first %} is-on{% endif %}" href="{{ img.url }}" aria-label="{% blocktrans with n=forloop.counter %}Photo {{ n }}{% endblocktrans %}"><img src="{{ img.url }}" alt="" loading="lazy"></a></li>{% endfor %}
+            </ul>
+            {% endif %}
         </div>
+        {% endwith %}
         <div class="bq-sheet__body">
             {% if product.section %}<p class="bq-sheet__rayon">{{ product.section.name }}</p>{% endif %}
             <h1 class="bq-sheet__name">{{ product.name }}</h1>
@@ -79,4 +89,5 @@
     {% endif %}
 </div>
 {% if user.is_authenticated and not is_owner %}{% include 'boutique/_cart_bar.html' %}{% endif %}
+<script src="{% static 'js/boutique.js' %}" defer></script>
 {% endblock %}

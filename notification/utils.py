@@ -103,7 +103,7 @@ class LazyNotificationEncoder(Serializer):
 				}
 			})
 
-		if ctype in ("Order", "Restaurant", "Meetup", "Follow"):
+		if ctype in ("Order", "Restaurant", "Meetup", "Follow", "Group"):
 			# Resto Vazimba : commande (statut, nouvelle commande) ou restaurant (rattachement livreur)
 			dump_object.update({'notification_type': 'Post'})   # rendu générique (verbe + lien) côté JS
 			dump_object.update({'notification_id': str(obj.pk)})
@@ -116,7 +116,8 @@ class LazyNotificationEncoder(Serializer):
 					'redirect_url': str(obj.redirect_url) if obj.redirect_url else '/resto/',
 				},
 				"from": {
-					"image_url": _safe_img_url(obj.from_user),
+					# Une page parle en son nom : sa photo, pas celle de son créateur
+					"image_url": (ctype == "Group" and getattr(obj.content_object, 'avatar_url', '')) or _safe_img_url(obj.from_user),
 				}
 			})
 
@@ -144,8 +145,9 @@ def extra_general_cts():
 	from django.contrib.contenttypes.models import ContentType
 	from boutique.models import Order, Shop
 	from chat.models import Meetup
+	from group.models import Group
 	from post.models import Follow
-	return [ContentType.objects.get_for_model(m) for m in (Meetup, Follow, Order, Shop)]
+	return [ContentType.objects.get_for_model(m) for m in (Meetup, Follow, Order, Shop, Group)]
 
 
 def mark_general_seen(user):

@@ -234,6 +234,14 @@ class Shop(models.Model):
     def increment_views(self):
         Shop.objects.filter(pk=self.pk).update(views_count=models.F('views_count') + 1)
 
+    @property
+    def rating(self):
+        """Note moyenne et nombre d'avis visibles : {'avg': 4.6, 'count': 12} (avg None sans avis)."""
+        if not hasattr(self, '_rating'):
+            data = self.reviews.filter(is_hidden=False).aggregate(avg=models.Avg('rating'), count=models.Count('id'))
+            self._rating = {'avg': round(data['avg'], 1) if data['avg'] is not None else None, 'count': data['count']}
+        return self._rating
+
 
 class Section(models.Model):
     """Un rayon de la boutique : « Épicerie », « Chaussures », « Nouveautés »…"""
@@ -303,6 +311,12 @@ class Product(models.Model):
     def price_label(self):
         """Prix affiché : « 1 000 Ar / 15 min » quand une unité est donnée."""
         return f'{self.formatted_price} / {self.price_unit}' if self.price_unit else self.formatted_price
+
+    @property
+    def gallery(self):
+        """Toutes les photos de l'article, la principale d'abord."""
+        images = [self.image] if self.image else []
+        return images + [p.image for p in self.photos.all() if p.image]
 
     @property
     def option_list(self):
@@ -754,3 +768,50 @@ class ProductOption(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ProductPhoto(models.Model):
+    """Une photo supplémentaire d'un article (la principale reste Product.image)."""
+    MAX_PER_PRODUCT = 4
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='photos')
+    image = models.ImageField(upload_to='boutique/articles/%Y/%m/', verbose_name=_('Photo'))
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['position', 'id']
+        verbose_name = _("Photo d'article")
+        verbose_name_plural = _("Photos d'article")
+
+    def __str__(self):
+        return f'{self.product} #{self.position}'
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Avis : un par membre et par boutique, modifiable ; la boutique peut répondre
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class ShopReview(models.Model):
+    RATINGS = (1, 2, 3, 4, 5)
+    MAX_LENGTH = 1000
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='reviews', verbose_name=_('Boutique'))
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                               related_name='shop_reviews', verbose_name=_('Auteur'))
+    rating = models.PositiveSmallIntegerField(verbose_name=_('Note'))
+    comment = models.TextField(blank=True, default='', max_length=MAX_LENGTH, verbose_name=_('Commentaire'))
+    reply = models.TextField(blank=True, default='', max_length=MAX_LENGTH, verbose_name=_('Réponse de la boutique'))
+    replied_at = models.DateTimeField(null=True, blank=True)
+    # Masqué par la modération : il ne s'affiche plus et ne compte plus dans la note
+    is_hidden = models.BooleanField(default=False, verbose_name=_('Masqué'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+        verbose_name = _('Avis sur une boutique')
+        verbose_name_plural = _('Avis sur les boutiques')
+        constraints = [models.UniqueConstraint(fields=['shop', 'author'], name='boutique_one_review_per_member')]
+
+    def __str__(self):
+        return f'{self.author} → {self.shop} : {self.rating}/5'

@@ -851,3 +851,151 @@ class MarketplaceShopsTests(Base):
         self.shop.is_approved = False
         self.shop.save()
         self.assertNotContains(self.client.get(reverse('bazar:index')), 'bazar-shops-row')
+
+
+class ShopReviewTests(Base):
+    """Avis sur une boutique : un par membre, modifiable ; la boutique répond ; la modération masque."""
+
+    def review(self, user, rating=5, comment='Très bien', **extra):
+        self.login(user)
+        return self.client.post(reverse('boutique:shop_review', args=[self.shop.slug]),
+                                {'rating': rating, 'comment': comment, **extra})
+
+    def test_a_member_reviews_once_and_can_change_it(self):
+        from .models import ShopReview
+        self.review(self.buyer, 4, 'Bon accueil')
+        self.review(self.buyer, 2, 'Finalement déçu')
+        review = ShopReview.objects.get(shop=self.shop)
+        self.assertEqual((review.rating, review.comment), (2, 'Finalement déçu'))
+        # la boutique n'est prévenue qu'une fois, au premier avis
+        self.assertEqual(Notification.objects.filter(target=self.owner).count(), 1)
+
+    def test_rating_is_required_and_bounded(self):
+        from .models import ShopReview
+        for bad in ('', '0', '6', 'abc'):
+            self.review(self.buyer, bad)
+        self.assertFalse(ShopReview.objects.exists())
+
+    def test_owner_cannot_review_their_own_shop_and_visitors_must_log_in(self):
+        from .models import ShopReview
+        self.review(self.owner)
+        self.assertFalse(ShopReview.objects.exists())
+        self.client.logout()
+        r = self.client.post(reverse('boutique:shop_review', args=[self.shop.slug]), {'rating': 5})
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('login', r.url)
+        self.assertFalse(ShopReview.objects.exists())
+
+    def test_average_shows_on_shop_and_directories(self):
+        self.review(self.buyer, 5)
+        self.review(self.other, 4, '')
+        self.assertEqual(self.shop.rating, {'avg': 4.5, 'count': 2})
+        page = self.client.get(self.shop.get_absolute_url())
+        self.assertContains(page, 'Très bien')
+        self.assertContains(page, 'bq-rating')
+        self.assertContains(self.client.get(reverse('boutique:index')), 'bq-rating')
+        self.assertContains(self.client.get(reverse('bazar:index')), 'bazar-shop-rating')
+
+    def test_delivered_order_marks_the_review(self):
+        order = self.order({self.soap: 1})
+        Order.objects.filter(pk=order.pk).update(status=Order.DELIVERED)
+        self.review(self.buyer)
+        self.review(self.other, 3, 'Jamais commandé')
+        page = self.client.get(self.shop.get_absolute_url())
+        self.assertContains(page, 'A commandé ici', count=1)
+
+    def test_shop_replies_and_only_the_shop(self):
+        from .models import ShopReview
+        self.review(self.buyer)
+        review = ShopReview.objects.get()
+        url = reverse('boutique:shop_review_reply', args=[self.shop.slug, review.pk])
+        self.login(self.other)
+        self.assertEqual(self.client.post(url, {'reply': 'Intrus'}).status_code, 404)
+        self.login(self.owner)
+        before = review.updated_at
+        self.client.post(url, {'reply': 'Merci beaucoup'})
+        review.refresh_from_db()
+        self.assertEqual(review.reply, 'Merci beaucoup')
+        self.assertEqual(review.updated_at, before)
+        self.assertTrue(Notification.objects.filter(target=self.buyer).exists())
+        self.assertContains(self.client.get(self.shop.get_absolute_url()), 'Merci beaucoup')
+
+    def test_author_deletes_and_moderation_hides(self):
+        from .models import ShopReview
+        self.review(self.buyer, 1, 'Arnaque totale')
+        ShopReview.objects.update(is_hidden=True)
+        self.login(self.other)
+        self.assertNotContains(self.client.get(self.shop.get_absolute_url()), 'Arnaque totale')
+        self.assertEqual(Shop.objects.get(pk=self.shop.pk).rating['count'], 0)
+        self.review(self.buyer, delete='1')
+        self.assertFalse(ShopReview.objects.exists())
+
+    def test_reviews_and_shops_can_be_reported(self):
+        from post.models import Report
+        from .models import ShopReview
+        self.review(self.buyer)
+        self.login(self.other)
+        for ct, pk in (('shop_review', ShopReview.objects.get().pk), ('shop', self.shop.pk)):
+            r = self.client.post(reverse('post:report-content'), {'ct': ct, 'object_id': pk, 'reason': 'false'})
+            self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(Report.objects.count(), 2)
+
+
+class ProductPhotosTests(Base):
+    """Un article peut porter plusieurs photos : la principale et jusqu'à quatre autres."""
+
+    def png(self, name='photo.png', color=(200, 30, 30)):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new('RGB', (60, 40), color).save(buf, 'PNG')
+        return SimpleUploadedFile(name, buf.getvalue(), content_type='image/png')
+
+    def save(self, **extra):
+        self.login(self.owner)
+        return self.client.post(reverse('boutique:product_edit', args=[self.shop.slug, self.rice.pk]),
+                                {'kind': 'article', 'name': 'Riz', 'price': 10000, 'stock': 5, 'is_available': 'on', **extra})
+
+    def test_extra_photos_are_saved_lightened_and_shown(self):
+        r = self.save(image=self.png('face.png'), photos=[self.png('dos.png'), self.png('detail.png')])
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        self.rice.refresh_from_db()
+        self.assertTrue(self.rice.image.name.endswith('.webp'))
+        self.assertEqual(self.rice.photos.count(), 2)
+        self.assertTrue(all(p.image.name.endswith('.webp') for p in self.rice.photos.all()))
+        self.assertEqual(len(self.rice.gallery), 3)
+        page = self.client.get(self.rice.get_absolute_url())
+        self.assertContains(page, 'aria-label="Photo ', count=3)
+
+    def test_one_photo_shows_no_thumbnails(self):
+        self.save(image=self.png())
+        self.assertNotContains(self.client.get(self.rice.get_absolute_url()), 'data-bq-thumbs')
+
+    def test_without_main_photo_the_first_extra_takes_its_place(self):
+        self.save(photos=[self.png('a.png'), self.png('b.png')])
+        self.rice.refresh_from_db()
+        self.assertTrue(self.rice.image)
+        self.assertEqual(self.rice.photos.count(), 1)
+        self.assertEqual(self.client.get(self.rice.get_absolute_url()).status_code, 200)
+
+    def test_limit_and_removal(self):
+        from .models import ProductPhoto
+        self.save(image=self.png('face.png'), photos=[self.png(f'p{i}.png') for i in range(6)])
+        self.assertEqual(self.rice.photos.count(), ProductPhoto.MAX_PER_PRODUCT)
+        first = self.rice.photos.first()
+        self.save(**{f'photo_del_{first.pk}': '1'})
+        self.assertEqual(self.rice.photos.count(), ProductPhoto.MAX_PER_PRODUCT - 1)
+        self.assertFalse(ProductPhoto.objects.filter(pk=first.pk).exists())
+
+    def test_a_fake_photo_is_refused_without_losing_the_others(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        fake = SimpleUploadedFile('virus.png', b'pas une image', content_type='image/png')
+        self.save(image=self.png('face.png'), photos=[fake, self.png('vraie.png')])
+        self.assertEqual(self.rice.photos.count(), 1)
+
+    def test_new_article_form_loads_its_script(self):
+        self.login(self.owner)
+        r = self.client.get(reverse('boutique:product_new', args=[self.shop.slug]))
+        self.assertContains(r, 'js/boutique')
+        self.assertContains(r, 'name="photos"')

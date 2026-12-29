@@ -165,6 +165,7 @@
                 <span class="bazar-shop-logo">{% if shop.logo %}<img src="{{ shop.logo.url }}" alt="" loading="lazy">{% else %}<i class="material-icons" aria-hidden="true">{{ shop.icon }}</i>{% endif %}</span>
                 <span class="bazar-shop-name">{{ shop.name }}</span>
                 <span class="bazar-shop-sub">{{ shop.get_category_display }}</span>
+                {% if shop.n_reviews %}<span class="bazar-shop-sub bazar-shop-rating"><i class="material-icons" aria-hidden="true">star</i>{{ shop.rating_avg|floatformat:1 }} ({{ shop.n_reviews }})</span>{% endif %}
                 <span class="bazar-shop-sub">{% blocktrans count n=shop.n_products %}{{ n }} article{% plural %}{{ n }} articles{% endblocktrans %}</span>
             </a>
         </li>

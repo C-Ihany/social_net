@@ -173,8 +173,16 @@ def notification_journal(request):
     # dernière fois les non-lues en surbrillance (.vz-card--unread).
     items = list(notifications[:100])
     kinds = {fr_ct.id: 'FriendRequest', fl_ct.id: 'FriendList', post_ct.id: 'Post', live_ct.id: 'Live'}
+    from group.models import Group
+    page_ct = ContentType.objects.get_for_model(Group)
+    kinds[page_ct.id] = 'Page'
+    pages = {str(g.pk): g for g in Group.objects.filter(
+        pk__in=[n.object_id for n in items if n.content_type_id == page_ct.id and str(n.object_id).isdigit()])}
     for n in items:
         n.kind = kinds.get(n.content_type_id, '')
+        # Une page parle en son nom : sa photo, pas celle de son créateur
+        page = pages.get(str(n.object_id)) if n.kind == 'Page' else None
+        n.page_avatar = page.avatar_url if page else ''
     notifications.filter(read=False).update(read=True)
 
     return render(request, 'notification/journal.html', {

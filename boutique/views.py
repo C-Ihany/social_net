@@ -7,20 +7,25 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Avg, Count, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from regions import REGION_LABELS
 
 from .forms import CheckoutForm
-from .models import Cart, CartLine, Order, OrderError, OrderEvent, OrderLine, Product, Shop, ShopFollow
+from .models import Cart, CartLine, Order, OrderError, OrderEvent, OrderLine, Product, Shop, ShopFollow, ShopReview
 
 logger = logging.getLogger(__name__)
 PAGE_SIZE = 24
+REVIEWS_SHOWN = 10
+# Note moyenne et nombre d'avis visibles, pour les cartes de boutique
+RATING = {'rating_avg': Avg('reviews__rating', filter=Q(reviews__is_hidden=False)),
+          'n_reviews': Count('reviews', filter=Q(reviews__is_hidden=False), distinct=True)}
 
 
 def notify(target, from_user, text, url, obj):
@@ -78,7 +83,7 @@ def marketplace_shops(q='', region='', near_q=None, limit=12):
     """Les boutiques à montrer sur la page du Bazar, au-dessus des annonces : mêmes mot
     cherché et pays que les annonces. Celles qui prennent des commandes passent d'abord."""
     shops = (Shop.objects.filter(is_approved=True, is_active=True, owner__is_active=True)
-             .annotate(n_products=Count('products', filter=Q(products__is_available=True), distinct=True))
+             .annotate(n_products=Count('products', filter=Q(products__is_available=True), distinct=True), **RATING)
              .order_by('-is_open', '-created_at'))
     if q:
         shops = shops.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(address__icontains=q)
@@ -97,7 +102,7 @@ def index(request):
     country = request.GET.get('pays', '')
     shops = (Shop.objects.filter(is_approved=True, is_active=True, owner__is_active=True)
              .annotate(n_products=Count('products', filter=Q(products__is_available=True), distinct=True),
-                       n_followers=Count('followers', distinct=True))
+                       n_followers=Count('followers', distinct=True), **RATING)
              .order_by('-is_open', '-created_at'))
     if q:
         shops = shops.filter(Q(name__icontains=q) | Q(description__icontains=q) | Q(address__icontains=q)
@@ -146,7 +151,19 @@ def shop_detail(request, slug):
     for g in groups:
         for p in g['products']:
             p.in_cart = in_cart.get(p.pk, 0)
+    show_all = request.GET.get('avis') == 'tous'
+    reviews = list(shop.reviews.filter(is_hidden=False).select_related('author')[:200 if show_all else REVIEWS_SHOWN + 1])
+    more_reviews = not show_all and len(reviews) > REVIEWS_SHOWN
+    reviews = reviews if show_all else reviews[:REVIEWS_SHOWN]
+    buyers = set(Order.objects.filter(shop=shop, status=Order.DELIVERED, customer_id__in=[r.author_id for r in reviews])
+                 .values_list('customer_id', flat=True))
+    for r in reviews:
+        r.verified = r.author_id in buyers
+    my_review = (shop.reviews.filter(author=request.user).first()
+                 if request.user.is_authenticated and not is_owner else None)
     return render(request, 'boutique/shop.html', {
+        'reviews': reviews, 'more_reviews': more_reviews, 'my_review': my_review, 'stars': ShopReview.RATINGS,
+        'can_review': request.user.is_authenticated and not is_owner,
         'shop': shop, 'groups': groups, 'q': q, 'is_owner': is_owner, 'cart': summary,
         'followers_count': shop.followers.count(),
         'is_following': (request.user.is_authenticated
@@ -171,6 +188,57 @@ def shop_follow(request, slug):
         ShopFollow.objects.get_or_create(shop=shop, user=request.user)
         messages.success(request, _('Vous suivez cette boutique : ses nouveautés apparaîtront dans votre fil.'))
     return redirect(shop.get_absolute_url())
+
+
+@login_required
+@require_POST
+def shop_review(request, slug):
+    """Donner ou modifier son avis sur une boutique (un seul par membre)."""
+    shop = visible_shop(request, slug)
+    back = shop.get_absolute_url() + '#avis'
+    if shop.owner_id == request.user.pk:
+        return redirect(back)
+    if request.POST.get('delete'):
+        ShopReview.objects.filter(shop=shop, author=request.user).delete()
+        messages.info(request, _('Votre avis est supprimé.'))
+        return redirect(back)
+    try:
+        rating = int(request.POST.get('rating') or 0)
+    except ValueError:
+        rating = 0
+    if rating not in ShopReview.RATINGS:
+        messages.error(request, _('Choisissez une note de 1 à 5 étoiles.'))
+        return redirect(back)
+    comment = (request.POST.get('comment') or '').strip()[:ShopReview.MAX_LENGTH]
+    review, created = ShopReview.objects.update_or_create(
+        shop=shop, author=request.user, defaults={'rating': rating, 'comment': comment})
+    if created:
+        notify(shop.owner, request.user,
+               _('%(name)s a laissé un avis (%(n)s/5) sur « %(s)s ».') % {
+                   'name': request.user.username, 'n': rating, 's': shop.name}, back, shop)
+        messages.success(request, _('Merci, votre avis est publié.'))
+    else:
+        messages.success(request, _('Votre avis est mis à jour.'))
+    return redirect(back)
+
+
+@login_required
+@require_POST
+def shop_review_reply(request, slug, pk):
+    """La boutique répond à un avis (réponse vide = réponse retirée)."""
+    shop = get_object_or_404(Shop, slug=slug, owner=request.user)
+    review = get_object_or_404(ShopReview, pk=pk, shop=shop)
+    reply = (request.POST.get('reply') or '').strip()[:ShopReview.MAX_LENGTH]
+    first = bool(reply) and not review.reply
+    review.reply = reply
+    review.replied_at = timezone.now() if reply else None
+    # update() : la date de l'avis (updated_at) ne doit pas bouger quand la boutique répond
+    ShopReview.objects.filter(pk=review.pk).update(reply=review.reply, replied_at=review.replied_at)
+    if first:
+        notify(review.author, request.user,
+               _('« %(s)s » a répondu à votre avis.') % {'s': shop.name}, shop.get_absolute_url() + '#avis', shop)
+    messages.success(request, _('Réponse enregistrée.') if reply else _('Réponse retirée.'))
+    return redirect(shop.get_absolute_url() + '#avis')
 
 
 def product_detail(request, slug, pk):

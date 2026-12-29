@@ -1567,6 +1567,8 @@ def report_content(request):
         'story':      ('stories',  'story'),
         'message':    ('chat',     'roomchatmessage'),
         'live':       ('video',    'liveroom'),
+        'shop':       ('boutique', 'shop'),
+        'shop_review': ('boutique', 'shopreview'),
     }
     mapping = CT_MAP.get(ct_name)
     if not mapping:

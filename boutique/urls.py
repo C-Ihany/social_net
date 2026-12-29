@@ -31,6 +31,8 @@ urlpatterns = [
     # Boutique publique, panier, commande
     path('<slug:slug>/',                       views.shop_detail,    name='shop'),
     path('<slug:slug>/suivre/',                ratelimit('60/h')(views.shop_follow), name='shop_follow'),
+    path('<slug:slug>/avis/',                  ratelimit('20/h')(views.shop_review), name='shop_review'),
+    path('<slug:slug>/avis/<int:pk>/repondre/', ratelimit('60/h')(views.shop_review_reply), name='shop_review_reply'),
     path('<slug:slug>/article/<int:pk>/',      views.product_detail, name='product'),
     path('<slug:slug>/panier/',                views.cart_view,      name='cart'),
     path('<slug:slug>/panier/ajouter/<int:pk>/', ratelimit('300/h')(views.cart_add), name='cart_add'),

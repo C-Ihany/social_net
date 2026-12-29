@@ -159,6 +159,10 @@ class Group(models.Model):
         return self._image_url(self.cover)
 
     @property
+    def get_cname(self):
+        return 'Group'
+
+    @property
     def avatar_url(self):
         """La photo de profil propre à la page ; None si elle n'en a pas."""
         return self._image_url(self.avatar)

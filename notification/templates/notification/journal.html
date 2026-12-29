@@ -18,13 +18,15 @@
         {% for notif in notifications %}
         <a class="vz-card vz-card--row {% if not notif.read %}vz-card--unread{% endif %}" href="{{ notif.redirect_url|default:'#' }}">
             <div class="vz-card__avatar-wrap">
-                {% if notif.from_user %}
+                {% if notif.page_avatar %}
+                <img class="vz-card__avatar" src="{{ notif.page_avatar }}" alt="">
+                {% elif notif.from_user %}
                 <img class="vz-card__avatar" src="{{ notif.from_user.profile_image.url }}" alt="{{ notif.from_user.username }}" onerror="this.onerror=null;this.src='{% static "images/profile_pic.png" %}'">
                 {% else %}
                 <img class="vz-card__avatar" src="{% static 'images/profile_pic.png' %}" alt="">
                 {% endif %}
                 <span class="vz-card__avatar-dot">
-                    <i class="material-icons" aria-hidden="true">{% if notif.kind == 'FriendRequest' %}person_add{% elif notif.kind == 'FriendList' %}how_to_reg{% elif notif.kind == 'Post' %}article{% elif notif.kind == 'Live' %}videocam{% else %}chat{% endif %}</i>
+                    <i class="material-icons" aria-hidden="true">{% if notif.kind == 'FriendRequest' %}person_add{% elif notif.kind == 'FriendList' %}how_to_reg{% elif notif.kind == 'Post' %}article{% elif notif.kind == 'Live' %}videocam{% elif notif.kind == 'Page' %}menu_book{% else %}chat{% endif %}</i>
                 </span>
             </div>
             <div class="vz-card__body">

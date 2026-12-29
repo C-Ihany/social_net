@@ -5,6 +5,18 @@ from .models import Group
 from regions import apply_region_choices
 
 
+def _light_image(upload, max_dim):
+    """Contrôle une image envoyée (même règle que les photos du Bazar) puis la réduit et la
+    passe en WebP : une photo de téléphone de plusieurs Mo n'a pas à être servie telle quelle."""
+    from bazar.uploads import clean_image
+    from post.media_utils import compress_image
+    try:
+        checked = clean_image(upload)
+    except Exception as exc:
+        raise forms.ValidationError(getattr(exc, 'message', None) or str(exc))
+    return compress_image(checked, max_dim=max_dim)
+
+
 class GroupForm(forms.ModelForm):
     """Formulaire de création / édition d'un groupe."""
 
@@ -41,6 +53,13 @@ class GroupForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         apply_region_choices(self)
 
+    def clean_cover(self):
+        """Une vraie image, allégée avant d'être rangée (WebP, 1 600 px au plus)."""
+        upload = self.cleaned_data.get('cover')
+        if upload and hasattr(upload, 'content_type'):       # un nouveau fichier, pas l'image déjà en place
+            return _light_image(upload, 1600)
+        return upload
+
     def clean_name(self):
         name = self.cleaned_data['name'].strip()
         if len(name) < 3:
@@ -76,9 +95,5 @@ class PageForm(GroupForm):
         """Une vraie image, de taille raisonnable (même contrôle que les photos du Bazar)."""
         upload = self.cleaned_data.get('avatar')
         if upload and hasattr(upload, 'content_type'):       # un nouveau fichier, pas l'image déjà en place
-            from bazar.uploads import clean_image
-            try:
-                return clean_image(upload)
-            except Exception as exc:
-                raise forms.ValidationError(getattr(exc, 'message', None) or str(exc))
+            return _light_image(upload, 512)
         return upload

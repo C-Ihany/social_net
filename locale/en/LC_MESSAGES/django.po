@@ -8982,3 +8982,106 @@ msgstr "Page profile photo"
 
 msgid "La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche."
 msgstr "The photo that represents the page, instead of your personal photo. Without one, yours is shown."
+
+# ── Avis sur les boutiques, photos d’article, notification de page ──
+msgid "%(name)s a une nouvelle publication"
+msgstr "%(name)s has a new post"
+
+msgid "Choisissez une note de 1 à 5 étoiles."
+msgstr "Choose a rating from 1 to 5 stars."
+
+msgid "Votre avis est supprimé."
+msgstr "Your review has been deleted."
+
+msgid "%(name)s a laissé un avis (%(n)s/5) sur « %(s)s »."
+msgstr "%(name)s left a review (%(n)s/5) on “%(s)s”."
+
+msgid "Merci, votre avis est publié."
+msgstr "Thank you, your review is published."
+
+msgid "Votre avis est mis à jour."
+msgstr "Your review has been updated."
+
+msgid "« %(s)s » a répondu à votre avis."
+msgstr "“%(s)s” replied to your review."
+
+msgid "Réponse enregistrée."
+msgstr "Reply saved."
+
+msgid "Réponse retirée."
+msgstr "Reply removed."
+
+msgid "Un article garde au plus %(n)s photos en plus de la principale."
+msgstr "An item keeps at most %(n)s photos besides the main one."
+
+msgid "Photo d'article"
+msgstr "Item photo"
+
+msgid "Photos d'article"
+msgstr "Item photos"
+
+msgid "Avis sur une boutique"
+msgstr "Shop review"
+
+msgid "Avis sur les boutiques"
+msgstr "Shop reviews"
+
+msgid "Réponse de la boutique"
+msgstr "Reply from the shop"
+
+msgid "Masqué"
+msgstr "Hidden"
+
+msgid "Autres photos"
+msgstr "More photos"
+
+msgid "Jusqu'à %(n)s photos en plus de la principale : d'autres angles, un détail, l'emballage…"
+msgstr "Up to %(n)s photos besides the main one: other angles, a detail, the packaging…"
+
+msgid "Signaler cette boutique"
+msgstr "Report this shop"
+
+msgid "Votre avis"
+msgstr "Your review"
+
+msgid "Donnez votre avis"
+msgstr "Leave a review"
+
+msgid "Votre commentaire (facultatif)"
+msgstr "Your comment (optional)"
+
+msgid "L'accueil, la qualité, la livraison…"
+msgstr "The welcome, the quality, the delivery…"
+
+msgid "Mettre à jour mon avis"
+msgstr "Update my review"
+
+msgid "Publier mon avis"
+msgstr "Post my review"
+
+msgid "Supprimer mon avis"
+msgstr "Delete my review"
+
+msgid "Votre avis a été masqué par la modération."
+msgstr "Your review has been hidden by moderation."
+
+msgid "pour donner votre avis."
+msgstr "to leave a review."
+
+msgid "A commandé ici"
+msgstr "Ordered here"
+
+msgid "Modifier ma réponse"
+msgstr "Edit my reply"
+
+msgid "Votre réponse"
+msgstr "Your reply"
+
+msgid "Votre réponse, visible de tous"
+msgstr "Your reply, visible to everyone"
+
+msgid "Voir tous les avis"
+msgstr "See all reviews"
+
+msgid "Pas encore d'avis sur cette boutique."
+msgstr "No reviews for this shop yet."

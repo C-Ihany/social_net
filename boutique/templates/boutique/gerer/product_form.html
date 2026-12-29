@@ -58,6 +58,18 @@
                 {{ form.image }}
                 {% for e in form.image.errors %}<span class="vz-field-error" role="alert">{{ e }}</span>{% endfor %}
             </div>
+            <div class="vz-field">
+                <label for="bq-photos">{% trans "Autres photos" %}</label>
+                {% if product %}{% with extra=product.photos.all %}{% if extra %}
+                <ul class="bq-photos-edit">
+                    {% for ph in extra %}
+                    <li><img src="{{ ph.image.url }}" alt=""><label class="bq-choice-row__del"><input type="checkbox" name="photo_del_{{ ph.pk }}" value="1"><span>{% trans "Retirer" %}</span></label></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}{% endwith %}{% endif %}
+                <input type="file" id="bq-photos" name="photos" class="bq-file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                <span class="vz-field-help">{% blocktrans with n=max_photos %}Jusqu'à {{ n }} photos en plus de la principale : d'autres angles, un détail, l'emballage…{% endblocktrans %}</span>
+            </div>
             {% include 'boutique/_check.html' with field=form.is_available %}
             {% if not product and shop.is_visible %}
             <label class="bq-check"><input type="checkbox" name="announce" value="1" checked><span>{% trans "Annoncer cet article dans le fil de mes abonnés" %}</span></label>
@@ -74,7 +86,7 @@
     <form method="post" action="{% url 'boutique:product_delete' shop.slug product.pk %}" class="bq-quiet" data-vz-danger data-vz-confirm="{% trans 'Supprimer définitivement cet article ?' %}">{% csrf_token %}
         <button type="submit" class="vz-btn vz-btn--sm vz-btn--danger-soft"><span class="material-icons" aria-hidden="true">delete_outline</span>{% trans "Supprimer l'article" %}</button>
     </form>
-    <script src="{% static 'js/boutique.js' %}" defer></script>
     {% endif %}
+    <script src="{% static 'js/boutique.js' %}" defer></script>
 </div>
 {% endblock %}

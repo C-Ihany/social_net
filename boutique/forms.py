@@ -144,6 +144,10 @@ class ProductForm(_ImagesMixin, forms.ModelForm):
     def clean(self):
         data = super().clean()
         self._clean_images()
+        if self.files.get('image') and 'image' not in self.errors:
+            # Une photo de téléphone pèse plusieurs Mo : on la sert en WebP, 1 600 px au plus
+            from post.media_utils import compress_image
+            data['image'] = self.cleaned_data['image'] = compress_image(self.cleaned_data['image'], max_dim=1600)
         if data.get('kind') == Product.SERVICE:
             data['stock'] = None          # un service n'a pas de stock
         return data
