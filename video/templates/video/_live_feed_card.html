@@ -44,13 +44,6 @@
         {% trans "Rejoindre le live" %}
       </a>
 
-      {% if live.replay_available and live.replay_url %}
-      <a href="{{ live.replay_url }}" target="_blank" rel="noopener" class="vz-btn vz-btn--secondary vz-btn--sm lfc-replay-btn">
-          <span class="material-icons" aria-hidden="true">play_circle</span>
-          {% trans "Voir le replay" %}
-      </a>
-      {% endif %}
-
     </div>
   </div>
 

@@ -9085,3 +9085,64 @@ msgstr "See all reviews"
 
 msgid "Pas encore d'avis sur cette boutique."
 msgstr "No reviews for this shop yet."
+
+# ── Rediffusion des lives ──
+msgid "Rediffusion"
+msgstr "Replay"
+
+msgid "Lives"
+msgstr "Lives"
+
+msgid "Vous seul voyez cette rediffusion. Regardez-la, puis choisissez : la publier ou la supprimer."
+msgstr "Only you can see this replay. Watch it, then choose: publish it or delete it."
+
+msgid "Publier la rediffusion"
+msgstr "Publish the replay"
+
+msgid "Supprimer définitivement cette rediffusion ?"
+msgstr "Delete this replay permanently?"
+
+msgid "Votre appareil ne peut pas lire cette vidéo."
+msgstr "Your device cannot play this video."
+
+msgid "Live terminé"
+msgstr "Live ended"
+
+msgid "Disponible jusqu'au %(d)s"
+msgstr "Available until %(d)s"
+
+msgid "Cet appareil ne lit pas ce format de vidéo. Essayez depuis un ordinateur ou un téléphone Android."
+msgstr "This device cannot play this video format. Try from a computer or an Android phone."
+
+msgid "Ne plus la montrer"
+msgstr "Stop showing it"
+
+msgid "Vos rediffusions à publier"
+msgstr "Your replays to publish"
+
+msgid "En préparation…"
+msgstr "Being prepared…"
+
+msgid "Voir et décider"
+msgstr "Watch and decide"
+
+msgid "À revoir"
+msgstr "Watch again"
+
+msgid "Votre live est enregistré (2 heures au plus). À la fin, vous seul décidez : publier la rediffusion, visible 30 jours, ou la supprimer."
+msgstr "Your live is recorded (2 hours at most). At the end, you alone decide: publish the replay, visible for 30 days, or delete it."
+
+msgid "Rediffusion supprimée."
+msgstr "Replay deleted."
+
+msgid "Rediffusion publiée : on peut la revoir pendant 30 jours après le live."
+msgstr "Replay published: it can be watched for 30 days after the live."
+
+msgid "Rediffusion retirée : vous seul la voyez."
+msgstr "Replay withdrawn: only you can see it."
+
+msgid "La rediffusion de « %(name)s » est prête : à vous de la publier ou de la supprimer"
+msgstr "The replay of “%(name)s” is ready: publish it or delete it"
+
+msgid "La rediffusion de « %(name)s » est prête"
+msgstr "The replay of “%(name)s” is ready"

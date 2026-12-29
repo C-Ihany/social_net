@@ -53,8 +53,8 @@ _init_chunks: dict = {}     # room_id (str) → { 'data': base64_str, 'mime': st
 RING_BUFFER_SIZE = 12       # 12 chunks × 250 ms ≈ 3 secondes (≥ 1 keyframe VP9)
 _recent_chunks: dict = {}   # room_id (str) → deque[{ 'data': str, 'mime': str }]
 
-MAX_VOD_CHUNKS = 1800   # ~7 min à 4 chunks/s — protège la RAM
-_vod_chunks: dict = {}  # room_id → list[{'data': base64, 'is_init': bool, 'mime': str}]
+# La rediffusion s'écrit sur le disque au fil du live (video/replay.py), plus en mémoire.
+from video import replay as live_replay
 
 
 class LiveConsumer(AsyncJsonWebsocketConsumer):
@@ -97,6 +97,7 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
         _init_chunks.pop(rid, None)
         _recent_chunks.pop(rid, None)
         await self._do_end_room()
+        live_replay.finish(rid)
         try:
             await self.channel_layer.group_send(self.room_group, {
                 'type': 'room_event',
@@ -125,6 +126,7 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
             _init_chunks.pop(rid, None)
             _recent_chunks.pop(rid, None)
             await self._do_end_room()
+            live_replay.finish(rid)
             try:
                 await self.channel_layer.group_send(self.room_group, {
                     'type': 'room_event',
@@ -184,14 +186,8 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
                             _recent_chunks[rid] = deque(maxlen=RING_BUFFER_SIZE)
                         _recent_chunks[rid].append({'data': data_b64, 'mime': mime})
 
-                    # Accumulation VOD (limité à MAX_VOD_CHUNKS)
-                    if rid not in _vod_chunks:
-                        _vod_chunks[rid] = []
-                    if is_init:
-                        # Réinitialiser les chunks VOD à chaque nouveau flux (flip caméra etc.)
-                        _vod_chunks[rid] = [{'data': data_b64, 'is_init': True, 'mime': mime}]
-                    elif len(_vod_chunks[rid]) < MAX_VOD_CHUNKS:
-                        _vod_chunks[rid].append({'data': data_b64, 'is_init': False, 'mime': mime})
+                    # Rediffusion : le fragment part sur le disque
+                    live_replay.write(rid, data_b64, is_init, mime)
 
                     await self.channel_layer.group_send(self.room_group, {
                         'type': 'room_event',
@@ -252,11 +248,8 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
                     rid = str(self.room_id)
                     _init_chunks.pop(rid, None)
                     _recent_chunks.pop(rid, None)
-                    # Générer le replay VOD si des chunks ont été accumulés
-                    vod = _vod_chunks.pop(rid, None)
-                    if vod and len(vod) > 10:
-                        asyncio.ensure_future(self._upload_vod(vod))
                     await self._do_end_room()
+                    live_replay.finish(rid)
                     await self.channel_layer.group_send(self.room_group, {
                         'type': 'room_event',
                         'payload': {'type': 'stream_ended'},
@@ -561,43 +554,6 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
             return self.user.profile_image.url
         except Exception:
             return '/static/images/default_profile_image.png'
-
-    async def _upload_vod(self, chunks):
-        """Upload les chunks WebM accumulés vers Cloudinary comme replay VOD."""
-        import base64 as _b64
-        import io
-        try:
-            raw = b''.join(_b64.b64decode(c['data']) for c in chunks)
-            logger.debug(f"[LIVE VOD] assemblage {len(raw)//1024} KB pour room {self.room_id}")
-
-            from channels.db import database_sync_to_async
-            @database_sync_to_async
-            def _do_upload():
-                try:
-                    import cloudinary.uploader
-                    result = cloudinary.uploader.upload(
-                        io.BytesIO(raw),
-                        resource_type='video',
-                        folder='vazimba/vod/',
-                        public_id=f'live_{self.room_id}',
-                        overwrite=True,
-                        format='webm',
-                    )
-                    url = result.get('secure_url', '')
-                    from video.models import LiveRoom
-                    LiveRoom.objects.filter(pk=self.room_id).update(
-                        replay_url=url,
-                        replay_available=True,
-                    )
-                    logger.debug(f"[LIVE VOD] ✅ replay disponible: {url}")
-                    return url
-                except Exception as e:
-                    logger.debug(f"[LIVE VOD] ❌ upload échoué: {e}")
-                    return ''
-
-            await _do_upload()
-        except Exception as e:
-            logger.debug(f"[LIVE VOD] ❌ erreur assemblage: {e}")
 
     @database_sync_to_async
     def _get_friends_and_avatar(self):

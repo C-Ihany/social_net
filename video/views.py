@@ -52,8 +52,16 @@ def live_list(request):
         .select_related('host', 'group')
         .order_by('-created_at')
     )
+    now = timezone.now()
+    replays = (LiveRoom.objects.visible_to(request.user)
+               .filter(replay_status=LiveRoom.REPLAY_PUBLISHED, replay_expires_at__gt=now)
+               .exclude(replay_file='').select_related('host', 'group').order_by('-ended_at')[:24])
+    # Mes rediffusions qui attendent ma décision (ou encore en préparation)
+    mine = (LiveRoom.objects.filter(host=request.user,
+                                    replay_status__in=[LiveRoom.REPLAY_DRAFT, LiveRoom.REPLAY_PROCESSING])
+            .order_by('-ended_at')[:10])
     return render(request, 'video/live_list.html', {
-        'active_rooms': active_rooms,
+        'active_rooms': active_rooms, 'replays': replays, 'my_replays': mine,
     })
 
 
@@ -94,6 +102,8 @@ def live_room(request, room_id):
         raise Http404
 
     if room.status == LiveRoom.STATUS_ENDED:
+        if room.can_watch_replay(request.user):          # terminé, mais on peut le revoir
+            return redirect('video:replay', room_id=room.pk)
         messages.info(request, _("Ce live est terminé."))
         return redirect('video:live-list')
 
@@ -158,3 +168,38 @@ def live_api_active(request):
             'url':          reverse('video:live-room', args=[r.pk]),
         })
     return JsonResponse({'lives': data})
+
+
+@login_required(login_url='login')
+def replay(request, room_id):
+    """Revoir un live terminé. Tant que l'hôte ne l'a pas publiée, lui seul voit la rediffusion."""
+    room = get_object_or_404(LiveRoom.objects.select_related('host', 'group'), pk=room_id)
+    if not room.can_watch_replay(request.user):
+        raise Http404
+    return render(request, 'video/replay.html', {
+        'room': room, 'is_host': room.host_id == request.user.pk,
+        'is_draft': room.replay_status == LiveRoom.REPLAY_DRAFT,
+        'mime': 'video/mp4' if room.replay_file.name.endswith('.mp4') else 'video/webm',
+    })
+
+
+@login_required(login_url='login')
+@require_POST
+def replay_action(request, room_id):
+    """L'hôte publie sa rediffusion, la retire de la vue des autres, ou la supprime."""
+    from . import replay as live_replay
+    room = get_object_or_404(LiveRoom, pk=room_id, host=request.user)
+    action = request.POST.get('action')
+    if action == 'delete':
+        live_replay.remove(room)
+        messages.success(request, _("Rediffusion supprimée."))
+        return redirect('video:live-list')
+    if not room.has_replay:
+        raise Http404
+    if action == 'publish':
+        LiveRoom.objects.filter(pk=room.pk).update(replay_status=LiveRoom.REPLAY_PUBLISHED, replay_available=True)
+        messages.success(request, _("Rediffusion publiée : on peut la revoir pendant 30 jours après le live."))
+    elif action == 'unpublish':
+        LiveRoom.objects.filter(pk=room.pk).update(replay_status=LiveRoom.REPLAY_DRAFT, replay_available=False)
+        messages.info(request, _("Rediffusion retirée : vous seul la voyez."))
+    return redirect('video:replay', room_id=room.pk)

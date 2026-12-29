@@ -27,6 +27,7 @@
                 {% trans "Commencer le live" %}
             </button>
         </form>
+        <p class="live-create-note"><span class="material-icons" aria-hidden="true">fiber_manual_record</span>{% trans "Votre live est enregistré (2 heures au plus). À la fin, vous seul décidez : publier la rediffusion, visible 30 jours, ou la supprimer." %}</p>
     </div>
 
     <!-- ── Lives actifs ── -->
@@ -76,6 +77,50 @@
         <p class="vz-empty-title">{% trans "Aucun live en cours" %}</p>
         <p class="vz-empty-text">{% trans "Soyez la première personne à diffuser." %}</p>
     </div>
+
+    {# ── Mes rediffusions à décider ── #}
+    {% if my_replays %}
+    <div class="live-section-title"><span class="material-icons">hourglass_top</span>{% trans "Vos rediffusions à publier" %}</div>
+    <ul class="live-mine">
+        {% for room in my_replays %}
+        <li class="vz-card vz-card--panel live-mine__row">
+            <span class="live-mine__title">{{ room.title }}</span>
+            <span class="live-mine__meta">{{ room.ended_at|vz_since }}{% if room.replay_length %} · {{ room.replay_length }}{% endif %}</span>
+            {% if room.replay_status == 'processing' %}
+            <span class="vz-chip vz-chip--sm vz-chip--static"><span class="material-icons" aria-hidden="true">sync</span>{% trans "En préparation…" %}</span>
+            {% else %}
+            <a class="vz-btn vz-btn--primary vz-btn--sm" href="{% url 'video:replay' room_id=room.pk %}"><span class="material-icons" aria-hidden="true">play_circle</span>{% trans "Voir et décider" %}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {# ── Rediffusions publiées ── #}
+    {% if replays %}
+    <div class="live-section-title"><span class="material-icons">replay</span>{% trans "À revoir" %}</div>
+    <div class="live-grid">
+        {% for room in replays %}
+        <a href="{% url 'video:replay' room_id=room.pk %}" class="vz-card live-card">
+            <div class="vz-card__media vz-card__media--wide live-card-thumb">
+                <span class="material-icons live-card-thumb-icon" aria-hidden="true">play_circle</span>
+                {% if room.replay_length %}<span class="vz-card__badge vz-card__badge--right">{{ room.replay_length }}</span>{% endif %}
+            </div>
+            <div class="vz-card__body">
+                <div class="live-card-host">
+                    <img class="vz-card__avatar vz-card__avatar--sm live-card-avatar" src="{{ room.host.profile_image.url }}" alt="">
+                    <span class="live-card-username">{{ room.host.username }}</span>
+                </div>
+                <h3 class="vz-card__title">{{ room.title }}</h3>
+                <div class="vz-card__meta">
+                    <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">schedule</i><span>{{ room.ended_at|vz_since }}</span></span>
+                    {% if room.group %}<span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">groups</i><span>{{ room.group.name }}</span></span>{% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
 
 </div>
 </div>

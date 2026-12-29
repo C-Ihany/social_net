@@ -58,6 +58,17 @@ def _run_sante_reminders():
         logger.exception("[scheduler] Erreur lors des rappels santé : %s", exc)
 
 
+def _run_replay_purge():
+    """Efface les rediffusions de live arrivées à échéance (30 jours)."""
+    try:
+        from video.replay import purge
+        removed = purge()
+        if removed:
+            logger.info("[scheduler] Rediffusions effacées : %s", removed)
+    except Exception as exc:
+        logger.exception("[scheduler] Erreur lors du nettoyage des rediffusions : %s", exc)
+
+
 class Command(BaseCommand):
     help = "Démarre le scheduler APScheduler (tâches périodiques)."
 
@@ -91,6 +102,15 @@ class Command(BaseCommand):
             trigger=CronTrigger(minute='5,35'),
             id="sante_reminders",
             name="Rappels de rendez-vous Santé",
+            replace_existing=True,
+        )
+
+        # ── Rediffusions de live arrivées à échéance, chaque nuit à 02h15 UTC ──
+        scheduler.add_job(
+            _run_replay_purge,
+            trigger=CronTrigger(hour=2, minute=15),
+            id="replay_purge",
+            name="Nettoyage des rediffusions de live",
             replace_existing=True,
         )
 

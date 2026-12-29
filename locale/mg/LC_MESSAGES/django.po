@@ -9164,3 +9164,64 @@ msgstr "Hijery ny hevitra rehetra"
 
 msgid "Pas encore d'avis sur cette boutique."
 msgstr "Mbola tsy misy hevitra momba ity fivarotana ity."
+
+# ── Rediffusion des lives ──
+msgid "Rediffusion"
+msgstr "Famerenana"
+
+msgid "Lives"
+msgstr "Live"
+
+msgid "Vous seul voyez cette rediffusion. Regardez-la, puis choisissez : la publier ou la supprimer."
+msgstr "Ianao irery no mahita ity famerenana ity. Jereo aloha, dia safidio: havoaka sa hofafana."
+
+msgid "Publier la rediffusion"
+msgstr "Havoaka ny famerenana"
+
+msgid "Supprimer définitivement cette rediffusion ?"
+msgstr "Hofafana tanteraka ve ity famerenana ity?"
+
+msgid "Votre appareil ne peut pas lire cette vidéo."
+msgstr "Tsy mahavaky ity horonan-tsary ity ny fitaovanao."
+
+msgid "Live terminé"
+msgstr "Vita ny live"
+
+msgid "Disponible jusqu'au %(d)s"
+msgstr "Azo jerena hatramin’ny %(d)s"
+
+msgid "Cet appareil ne lit pas ce format de vidéo. Essayez depuis un ordinateur ou un téléphone Android."
+msgstr "Tsy mahavaky ity karazana horonan-tsary ity ny fitaovanao. Andramo amin’ny solosaina na finday Android."
+
+msgid "Ne plus la montrer"
+msgstr "Tsy haseho intsony"
+
+msgid "Vos rediffusions à publier"
+msgstr "Ny famerenanao mbola tsy navoaka"
+
+msgid "En préparation…"
+msgstr "Eo am-panomanana…"
+
+msgid "Voir et décider"
+msgstr "Hijery sy hanapaka"
+
+msgid "À revoir"
+msgstr "Azo jerena indray"
+
+msgid "Votre live est enregistré (2 heures au plus). À la fin, vous seul décidez : publier la rediffusion, visible 30 jours, ou la supprimer."
+msgstr "Raketina ny live-nao (adiny 2 farafahabetsany). Rehefa vita, ianao irery no manapaka: havoaka ny famerenana, hita mandritra ny 30 andro, sa hofafana."
+
+msgid "Rediffusion supprimée."
+msgstr "Voafafa ny famerenana."
+
+msgid "Rediffusion publiée : on peut la revoir pendant 30 jours après le live."
+msgstr "Navoaka ny famerenana: azo jerena mandritra ny 30 andro aorian’ny live."
+
+msgid "Rediffusion retirée : vous seul la voyez."
+msgstr "Nesorina ny famerenana: ianao irery no mahita azy."
+
+msgid "La rediffusion de « %(name)s » est prête : à vous de la publier ou de la supprimer"
+msgstr "Vonona ny famerenana ny « %(name)s »: anjaranao ny mamoaka na mamafa azy"
+
+msgid "La rediffusion de « %(name)s » est prête"
+msgstr "Vonona ny famerenana ny « %(name)s »"

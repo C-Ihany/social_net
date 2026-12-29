@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ room.title }} — {% trans "Rediffusion" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/video-live_list.css' %}">{% endblock %}
+
+{% block content %}
+<div class="live-page">
+<div class="live-container live-replay">
+    <a class="vz-back" href="{% url 'video:live-list' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Lives" %}</a>
+
+    {% if is_host and is_draft %}
+    <div class="vz-card vz-card--panel live-replay__decide">
+        <p class="live-replay__decide-text"><span class="material-icons" aria-hidden="true">visibility_off</span>{% trans "Vous seul voyez cette rediffusion. Regardez-la, puis choisissez : la publier ou la supprimer." %}</p>
+        <div class="vz-btn-row">
+            <form method="post" action="{% url 'video:replay-action' room_id=room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="publish">
+                <button type="submit" class="vz-btn vz-btn--primary vz-btn--sm"><span class="material-icons" aria-hidden="true">public</span>{% trans "Publier la rediffusion" %}</button></form>
+            <form method="post" action="{% url 'video:replay-action' room_id=room.pk %}" data-vz-danger data-vz-confirm="{% trans 'Supprimer définitivement cette rediffusion ?' %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+                <button type="submit" class="vz-btn vz-btn--danger-soft vz-btn--sm"><span class="material-icons" aria-hidden="true">delete_outline</span>{% trans "Supprimer" %}</button></form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="vz-card live-replay__card">
+        <video class="live-replay__video" controls playsinline preload="metadata">
+            <source src="{{ room.replay_file.url }}" type="{{ mime }}">
+            {% trans "Votre appareil ne peut pas lire cette vidéo." %}
+        </video>
+        <div class="live-replay__body">
+            <h1 class="live-replay__title">{{ room.title }}</h1>
+            <div class="live-card-host">
+                <a href="{% url 'account:view' user_id=room.host_id %}"><img class="vz-card__avatar vz-card__avatar--sm live-card-avatar" src="{{ room.host.profile_image.url }}" alt=""></a>
+                <a class="live-card-username" href="{% url 'account:view' user_id=room.host_id %}">{{ room.host.username }}</a>
+            </div>
+            <p class="live-replay__meta">
+                <span><span class="material-icons" aria-hidden="true">replay</span>{% trans "Live terminé" %} {{ room.ended_at|vz_since }}</span>
+                {% if room.replay_length %}<span><span class="material-icons" aria-hidden="true">schedule</span>{{ room.replay_length }}</span>{% endif %}
+                {% if room.group %}<span><span class="material-icons" aria-hidden="true">groups</span>{{ room.group.name }}</span>{% endif %}
+                {% if room.replay_expires_at %}<span><span class="material-icons" aria-hidden="true">event_busy</span>{% blocktrans with d=room.replay_expires_at|date:"j F Y" %}Disponible jusqu'au {{ d }}{% endblocktrans %}</span>{% endif %}
+            </p>
+            <p class="live-replay__note" hidden data-replay-unplayable><span class="material-icons" aria-hidden="true">info</span>{% trans "Cet appareil ne lit pas ce format de vidéo. Essayez depuis un ordinateur ou un téléphone Android." %}</p>
+        </div>
+    </div>
+
+    <div class="vz-btn-row live-replay__tools">
+        {% if is_host and not is_draft %}
+        <form method="post" action="{% url 'video:replay-action' room_id=room.pk %}">{% csrf_token %}<input type="hidden" name="action" value="unpublish">
+            <button type="submit" class="vz-btn vz-btn--secondary vz-btn--sm"><span class="material-icons" aria-hidden="true">visibility_off</span>{% trans "Ne plus la montrer" %}</button></form>
+        <form method="post" action="{% url 'video:replay-action' room_id=room.pk %}" data-vz-danger data-vz-confirm="{% trans 'Supprimer définitivement cette rediffusion ?' %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+            <button type="submit" class="vz-btn vz-btn--danger-soft vz-btn--sm"><span class="material-icons" aria-hidden="true">delete_outline</span>{% trans "Supprimer" %}</button></form>
+        {% elif not is_host %}
+        <button type="button" class="vz-btn vz-btn--muted vz-btn--sm" onclick="openReportModal('live','{{ room.pk }}')"><span class="material-icons" aria-hidden="true">flag</span>{% trans "Signaler" %}</button>
+        {% endif %}
+    </div>
+</div>
+</div>
+<script>
+/* Format non lisible sur cet appareil : on le dit plutôt que de laisser un lecteur vide */
+(function () {
+    var video = document.querySelector('.live-replay__video'), note = document.querySelector('[data-replay-unplayable]');
+    if (!video || !note) { return; }
+    var source = video.querySelector('source');
+    var warn = function () { note.hidden = false; };
+    if (source) { source.addEventListener('error', warn); }
+    video.addEventListener('error', warn);
+})();
+</script>
+{% endblock content %}
