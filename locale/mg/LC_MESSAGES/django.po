@@ -9055,3 +9055,9 @@ msgstr "lahatsoratra"
 
 msgid "depuis"
 msgstr "nanomboka"
+
+msgid "Photo de profil de la page"
+msgstr "Sarin’ny pejy"
+
+msgid "La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche."
+msgstr "Ny sary maneho ny pejy, fa tsy ny sarinao manokana. Raha tsy misy dia ny sarinao no miseho."

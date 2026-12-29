@@ -72,7 +72,7 @@
                 {% endif %}
             </div>
             <div class="vz-card__body gp-page-body">
-                <img class="gp-page-avatar" src="{{ page.creator.profile_image.url }}" alt="" loading="lazy">
+                <img class="gp-page-avatar" src="{% if page.avatar_url %}{{ page.avatar_url }}{% else %}{{ page.creator.profile_image.url }}{% endif %}" alt="" loading="lazy">
                 <a class="vz-card__title gp-card-name" href="{% url 'group:detail' page.slug %}">{{ page.name }}</a>
                 <div class="vz-card__meta">
                     <span class="vz-card__meta-item"><i class="material-icons" aria-hidden="true">rss_feed</i><span>{{ page.num_members }} {% trans "abonnés" %}</span></span>

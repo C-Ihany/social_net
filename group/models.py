@@ -65,6 +65,10 @@ class Group(models.Model):
     slug        = models.SlugField(max_length=110, unique=True, blank=True)
     description = models.TextField(max_length=500, blank=True)
     cover       = models.ImageField(upload_to='group_covers/', blank=True, null=True)
+    avatar      = models.ImageField(
+        'photo de profil', upload_to='group_avatars/', blank=True, null=True,
+        help_text="Page seulement : sa propre photo de profil. Vide, c'est celle de son créateur qui s'affiche.",
+    )
     creator     = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='created_groups')
     members     = models.ManyToManyField(Account, through='GroupMembership', related_name='joined_groups', blank=True)
     privacy     = models.CharField(max_length=10, choices=PRIVACY_CHOICES, default=PUBLIC)
@@ -137,19 +141,27 @@ class Group(models.Model):
     def member_count(self):
         return self.members.count()
 
-    @property
-    def cover_url(self):
-        if not self.cover or not self.cover.name:
+    def _image_url(self, field):
+        if not field or not field.name:
             return None
         try:
             from django.core.files.storage import FileSystemStorage
-            if isinstance(self.cover.storage, FileSystemStorage):
+            if isinstance(field.storage, FileSystemStorage):
                 import os
-                if not os.path.exists(self.cover.storage.path(self.cover.name)):
+                if not os.path.exists(field.storage.path(field.name)):
                     return None
-            return self.cover.url
+            return field.url
         except Exception:
             return None
+
+    @property
+    def cover_url(self):
+        return self._image_url(self.cover)
+
+    @property
+    def avatar_url(self):
+        """La photo de profil propre à la page ; None si elle n'en a pas."""
+        return self._image_url(self.avatar)
 
 
 class GroupMembership(models.Model):

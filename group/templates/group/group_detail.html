@@ -39,9 +39,13 @@
             </div>
         </div>
         <div class="pg-head__top">
+            {% if group.avatar_url %}
+            <span class="pg-head__avatar"><img src="{{ group.avatar_url }}" alt="{{ group.name }}"></span>
+            {% else %}
             <a class="pg-head__avatar" href="{% url 'account:view' user_id=group.creator.id %}" title="{{ group.creator.username }}">
                 <img src="{{ group.creator.profile_image.url }}" alt="{{ group.creator.username }}">
             </a>
+            {% endif %}
             <p class="pg-head__sub">
                 <span class="pg-head__kind"><span class="material-icons" aria-hidden="true">menu_book</span>{% trans "Page" %}</span>
                 {% if group.category %}<span><i class="material-icons" aria-hidden="true">{{ group.category|vz_group_icon }}</i>{{ group.get_category_display }}</span>{% endif %}
@@ -175,7 +179,7 @@
     {% if can_post %}
     <div class="gd-create-box">
         <div class="gd-create-row">
-            <img src="{{ request.user.profile_image.url }}" alt="{{ request.user.username }}">
+            <img src="{% if is_page and group.avatar_url %}{{ group.avatar_url }}{% else %}{{ request.user.profile_image.url }}{% endif %}" alt="{% if is_page %}{{ group.name }}{% else %}{{ request.user.username }}{% endif %}">
             <div class="gd-create-fields">
                 <textarea id="gd-post-body"
                           class="gd-post-body-input"

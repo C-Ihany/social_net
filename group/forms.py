@@ -52,7 +52,7 @@ class PageForm(GroupForm):
     """Création / édition d'une page : toujours publique, pas de choix de confidentialité."""
 
     class Meta(GroupForm.Meta):
-        fields = ['name', 'category', 'region', 'description', 'cover', 'comments_open']
+        fields = ['name', 'avatar', 'category', 'region', 'description', 'cover', 'comments_open']
         widgets = dict(GroupForm.Meta.widgets, **{
             'name': forms.TextInput(attrs={
                 'class': 'gp-input', 'maxlength': 100, 'autofocus': True,
@@ -66,6 +66,19 @@ class PageForm(GroupForm):
         labels = dict(GroupForm.Meta.labels, **{
             'name': _('Nom de la page'),
             'cover': _('Image de couverture'),
+            'avatar': _('Photo de profil de la page'),
             'comments_open': _('Autoriser les commentaires sous mes publications'),
         })
-        help_texts = {'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.')}
+        widgets['avatar'] = forms.ClearableFileInput(attrs={'accept': 'image/*'})
+        help_texts = {'avatar': _('La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche.'), 'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.')}
+
+    def clean_avatar(self):
+        """Une vraie image, de taille raisonnable (même contrôle que les photos du Bazar)."""
+        upload = self.cleaned_data.get('avatar')
+        if upload and hasattr(upload, 'content_type'):       # un nouveau fichier, pas l'image déjà en place
+            from bazar.uploads import clean_image
+            try:
+                return clean_image(upload)
+            except Exception as exc:
+                raise forms.ValidationError(getattr(exc, 'message', None) or str(exc))
+        return upload

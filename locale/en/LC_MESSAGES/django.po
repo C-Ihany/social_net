@@ -8976,3 +8976,9 @@ msgstr "posts"
 
 msgid "depuis"
 msgstr "since"
+
+msgid "Photo de profil de la page"
+msgstr "Page profile photo"
+
+msgid "La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche."
+msgstr "The photo that represents the page, instead of your personal photo. Without one, yours is shown."

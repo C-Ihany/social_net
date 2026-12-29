@@ -147,3 +147,54 @@ class PageTests(TestCase):
         self.assertIn('data-follow-count>1<', html)
         listing = self.client.get(reverse('group:page-list')).content.decode()
         self.assertIn('data-follow-count>1<', listing)
+
+
+class PageAvatarTests(TestCase):
+    """Une page a sa propre photo de profil, distincte de celle de son créateur."""
+
+    def setUp(self):
+        cache.clear()
+        self.artist = member('peintre')
+        self.client.force_login(self.artist)
+        self.client.post(reverse('group:page-create'), {'name': 'Galerie Bleue', 'category': 'art',
+                                                        'description': 'Toiles', 'comments_open': 'on'})
+        self.page = Group.objects.get(name='Galerie Bleue')
+
+    def _png(self, name='logo.png'):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new('RGB', (40, 40), (10, 120, 200)).save(buf, 'PNG')
+        return SimpleUploadedFile(name, buf.getvalue(), content_type='image/png')
+
+    def test_without_avatar_the_creator_photo_shows(self):
+        self.assertIsNone(self.page.avatar_url)
+        page = self.client.get(reverse('group:detail', args=[self.page.slug]))
+        self.assertContains(page, self.artist.profile_image.url)
+
+    def test_page_takes_its_own_photo(self):
+        import shutil, tempfile
+        from django.test import override_settings
+        tmp = tempfile.mkdtemp()
+        try:
+            with override_settings(MEDIA_ROOT=tmp):
+                r = self.client.post(reverse('group:edit', args=[self.page.slug]), {
+                    'name': 'Galerie Bleue', 'category': 'art', 'description': 'Toiles', 'comments_open': 'on',
+                    'avatar': self._png()})
+                self.assertEqual(r.status_code, 302)
+                self.page.refresh_from_db()
+                self.assertTrue(self.page.avatar_url)
+                self.assertContains(self.client.get(reverse('group:detail', args=[self.page.slug])), self.page.avatar_url)
+                self.assertContains(self.client.get(reverse('group:page-list')), self.page.avatar_url)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_fake_image_is_refused(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        r = self.client.post(reverse('group:edit', args=[self.page.slug]), {
+            'name': 'Galerie Bleue', 'category': 'art', 'description': 'Toiles', 'comments_open': 'on',
+            'avatar': SimpleUploadedFile('faux.png', b'pas une image', content_type='image/png')})
+        self.assertEqual(r.status_code, 200)
+        self.page.refresh_from_db()
+        self.assertFalse(self.page.avatar)

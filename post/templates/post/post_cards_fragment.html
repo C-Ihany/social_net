@@ -52,7 +52,24 @@
     <!-- ══ CONTENU NORMAL ══ -->
 
     <!-- Header -->
-    {% if post.group and not in_group %}
+    {% if post.group and post.group.is_page %}
+    {# ── Publication d'une page : la page parle en son nom, avec sa photo (à défaut, celle de son auteur) ── #}
+    <div class="pc-header">
+        <a class="pc-avatar-ring" href="{% url 'group:detail' post.group.slug %}" title="{{ post.group.name }}">
+            <img src="{% if post.group.avatar_url %}{{ post.group.avatar_url }}{% else %}{{ post.author.profile_image.url }}{% endif %}" alt="{{ post.group.name }}" loading="lazy">
+        </a>
+        <div class="pc-meta">
+            <a class="pc-author" href="{% url 'group:detail' post.group.slug %}">{{ post.group.name }}</a>
+            <span class="pc-sub">
+                <span class="material-icons">menu_book</span>{% trans "Page" %}
+                <span class="pc-dot">·</span>
+                <span class="material-icons">schedule</span>
+                {{ post.created_at|default:post.post_date|vz_since }}
+            </span>
+        </div>
+        {% include 'post/_post_menu.html' %}
+    </div>
+    {% elif post.group and not in_group %}
     {# ── Post de groupe dans le feed global : cover groupe + badge utilisateur ── #}
     <div class="pc-header">
         <div class="pc-gp-avatar-wrap">
