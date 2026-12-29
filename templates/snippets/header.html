@@ -182,20 +182,16 @@
             <span class="material-icons">dark_mode</span>
         </button>
 
-        <!-- Chat notifications -->
-        <div class="dropdown">
-            <button type="button" class="zoot-icon-btn"
-                 id="id_chat_notification_dropdown_toggle"
-                 data-toggle="dropdown"
-                 data-display="static"
-                 aria-haspopup="true"
-                 aria-expanded="false" aria-label="{% trans 'Messages' %}">
+        <!-- Messages : un seul geste. Le bouton mène droit au chat ; s'il n'y a qu'une
+             conversation non lue, c'est elle qui s'ouvre (voir chat.views, « direct »). -->
+        <div class="zoot-chat-link">
+            <a class="zoot-icon-btn" href="{% url 'chat:private-chat-room' %}?direct=1"
+                 id="id_chat_notification_dropdown_toggle" aria-label="{% trans 'Messages' %}">
                 <span id="id_chat_notifications_count" class="zoot-badge"></span>
                 <span class="material-icons" aria-hidden="true">chat_bubble_outline</span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-right scrollable-menu"
-                 aria-labelledby="id_chat_notification_dropdown_toggle"
-                 id="id_chat_notifications_container">
+            </a>
+            {# Ancienne liste déroulante : gardée hors écran, les scripts du compteur s'y appuient encore #}
+            <div id="id_chat_notifications_container" hidden>
                 <!-- header injecté par JS via setupChatDropdownHeader() -->
             </div>
         </div>

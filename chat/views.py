@@ -201,6 +201,16 @@ def private_chat_room_view(request, *args, **kwargs):
 
 	# Tri : conversation la plus récente en premier
 	m_and_f_raw.sort(key=lambda x: x['_ts'], reverse=True)
+	# Bouton « Messages » de l'en-tête (?direct=1) : une seule conversation non lue → on l'ouvre
+	# tout de suite, sans passer par la liste. Sinon la liste, les non lues bien visibles.
+	if request.GET.get('direct') and not room_id and not user_id:
+		waiting = [r for r in m_and_f_raw if r.get('unread')]
+		if len(waiting) == 1:
+			only = waiting[0]
+			if only.get('group') is not None:
+				return redirect('chat:group-room', group_id=only['group'].pk)
+			if only.get('room_id'):
+				return redirect(f"{reverse('chat:private-chat-room')}?room_id={only['room_id']}")
 	# La conversation ouverte n'a pas encore de message (elle n'est donc pas « active ») : on la
 	# montre quand même en tête de liste, sinon on écrit à quelqu'un qui n'apparaît nulle part.
 	opened = context.get("room")
