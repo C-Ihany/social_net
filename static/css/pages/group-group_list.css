@@ -99,3 +99,8 @@
 .gp-cat-active-badge .material-icons { font-size: .95rem; vertical-align: -3px; }
 .gp-tabs { margin-bottom: 1rem; }
 .gp-search-bar { gap: .35rem; }
+
+/* Annuaire des pages : portrait de l'auteur à cheval sur la couverture, comme sur la page elle-même */
+.gp-page-body { position: relative; padding-top: 2.1rem; }
+.gp-page-avatar { position: absolute; left: 1rem; top: -1.9rem; width: 3.6rem; height: 3.6rem; border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--bg-card); background: var(--bg-secondary); box-shadow: 0 1px 6px rgba(0, 0, 0, .12); }

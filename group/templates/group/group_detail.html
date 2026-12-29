@@ -26,6 +26,24 @@
     {% endfor %}
     {% endif %}
 
+    {% if is_page %}
+    <!-- ── En-tête d'une page : couverture, portrait de l'auteur à cheval, nom, chiffres ── -->
+    <header class="gd-card pg-head">
+        <div class="pg-head__cover" {% if group.cover_url %}style="background-image:url('{{ group.cover_url }}')"{% endif %}></div>
+        <div class="pg-head__top">
+            <a class="pg-head__avatar" href="{% url 'account:view' user_id=group.creator.id %}" title="{{ group.creator.username }}">
+                <img src="{{ group.creator.profile_image.url }}" alt="{{ group.creator.username }}">
+            </a>
+            <div class="pg-head__id">
+                <h1 class="pg-head__name">{{ group.name }}</h1>
+                <p class="pg-head__sub">
+                    <span class="pg-head__kind"><span class="material-icons" aria-hidden="true">menu_book</span>{% trans "Page" %}</span>
+                    {% if group.category %}<span><i class="material-icons" aria-hidden="true">{{ group.category|vz_group_icon }}</i>{{ group.get_category_display }}</span>{% endif %}
+                    <span>{% trans "Created by" %} <a href="{% url 'account:view' user_id=group.creator.id %}">{{ group.creator.username }}</a></span>
+                </p>
+            </div>
+        </div>
+    {% else %}
     <!-- ── Group info card ── -->
     <div class="gd-card">
         <div class="gd-cover" {% if group.cover_url %}style="background-image:url('{{ group.cover_url }}')"{% endif %}></div>
@@ -59,6 +77,8 @@
                 <a href="{% url 'account:view' user_id=group.creator.id %}">{{ group.creator.username }}</a>
             </p>
         </div>
+
+    {% endif %}
 
         <!-- Actions : « Rejoindre » est le seul primaire ; quitter / supprimer en danger discret -->
         <div class="vz-btn-row gd-actions">
@@ -123,8 +143,20 @@
             {% endif %}
         </div>
 
+        {% if is_page %}
+        <dl class="pg-head__stats">
+            <div><dt>{% trans "publications" %}</dt><dd>{{ post_count }}</dd></div>
+            <div><dt>{% trans "abonnés" %}</dt><dd>{{ member_count }}</dd></div>
+            <div><dt>{% trans "depuis" %}</dt><dd>{{ group.created_at|date:"M Y" }}</dd></div>
+        </dl>
+        {% if group.description %}<p class="pg-head__desc vz-usertext">{{ group.description }}</p>{% endif %}
+        {% if not group.comments_open %}
+        <p class="pg-head__note"><span class="material-icons" aria-hidden="true">comments_disabled</span>{% trans "Les commentaires sont fermés sur cette page." %}</p>
+        {% endif %}
+    </header>
+        {% else %}
         <!-- Members strip -->
-        <div class="gd-members-strip"{% if is_page %} hidden{% endif %}>
+        <div class="gd-members-strip">
             <p>{% trans "Members" %}</p>
             {% for m in members|slice:":8" %}
             <img class="gd-mini-avatar" src="{{ m.user.profile_image.url }}" alt="{{ m.user.username }}" title="{{ m.user.username }}">
@@ -136,6 +168,7 @@
             {% endif %}
         </div>
     </div>
+        {% endif %}
 
     <!-- ── Create post box (groupe : membres ; page : qui la gère) ── -->
     {% if can_post %}
@@ -167,8 +200,8 @@
     </div>
     {% endif %}
 
-    <!-- ── Statistiques rapides ── -->
-    <div class="gd-stats-bar">
+    <!-- ── Statistiques rapides (une page les porte dans son en-tête) ── -->
+    <div class="gd-stats-bar"{% if is_page %} hidden{% endif %}>
         <div class="gd-stat">
             <span class="material-icons">article</span>
             <strong>{{ post_count }}</strong>

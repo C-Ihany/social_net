@@ -8970,3 +8970,9 @@ msgstr "Choices"
 
 msgid "Toutes les boutiques"
 msgstr "All shops"
+
+msgid "publications"
+msgstr "posts"
+
+msgid "depuis"
+msgstr "since"

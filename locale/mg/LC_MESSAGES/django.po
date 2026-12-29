@@ -9049,3 +9049,9 @@ msgstr "Safidy"
 
 msgid "Toutes les boutiques"
 msgstr "Ny fivarotana rehetra"
+
+msgid "publications"
+msgstr "lahatsoratra"
+
+msgid "depuis"
+msgstr "nanomboka"
