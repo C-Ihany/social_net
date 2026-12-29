@@ -49,6 +49,14 @@
     border-radius: 50%;
     animation: liveBlink .9s ease-in-out infinite;
 }
+.lr-live-timer {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0;
+    padding-left: .45rem;
+    margin-left: .1rem;
+    border-left: 1px solid rgba(255,255,255,.45);
+}
 @keyframes liveBlink { 0%,100%{opacity:1} 50%{opacity:.25} }
 .lr-title {
     font-size: 1rem;

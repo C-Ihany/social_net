@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Live indisponible" %} — Vazimba{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/video-live_list.css' %}">{% endblock %}
+
+{% block content %}
+<div class="live-page">
+<div class="live-container">
+    <div class="vz-empty live-gone">
+        <span class="material-icons" aria-hidden="true">live_tv</span>
+        <p class="vz-empty-title">{% trans "Ce live est terminé ou n'est plus disponible" %}</p>
+        <p class="vz-empty-text">{% trans "La diffusion a pris fin, ou sa rediffusion a été retirée ou effacée." %}</p>
+        <a class="vz-btn vz-btn--primary" href="{% url 'video:live-list' %}">{% trans "Voir les lives" %}</a>
+    </div>
+</div>
+</div>
+{% endblock %}

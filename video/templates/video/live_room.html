@@ -20,7 +20,7 @@
     <!-- Top bar -->
     <div class="lr-topbar">
         <div class="lr-topbar-left">
-            <span class="lr-live-indicator"><span class="lr-live-dot"></span> {% trans "LIVE" %}</span>
+            <span class="lr-live-indicator"><span class="lr-live-dot"></span> {% trans "LIVE" %}<span class="lr-live-timer" id="lr-live-timer" role="timer" aria-label="{% trans 'Durée du live' %}">00:00</span></span>
             <span class="lr-title">{{ room.title }}</span>
             <div class="lr-host-info">
                 <img src="{{ room.host.profile_image.url }}" alt="{{ room.host.username }}">
@@ -148,6 +148,38 @@ var IS_HOST    = {{ is_host|yesno:'true,false' }};
 var ROOM_ID    = {{ room.pk }};
 var WS_SCHEME  = window.location.protocol === 'https:' ? 'wss' : 'ws';
 var WS_URL     = WS_SCHEME + '://' + window.location.host + '/live/' + ROOM_ID + '/';
+
+/* ── Chrono du direct ──
+   Part du temps écoulé donné par le serveur, puis avance avec l'horloge du
+   navigateur (un setInterval seul prend du retard quand l'onglet est en fond). */
+var LIVE_ELAPSED = {{ elapsed|default:0 }};
+var RECORD_MAX   = {{ record_max|default:0 }};
+var _liveT0      = Date.now() - LIVE_ELAPSED * 1000;
+var _liveTimerEl = document.getElementById('lr-live-timer');
+var _liveTick    = null;
+{% trans "L'enregistrement de la rediffusion s'arrête dans 10 minutes. Le live, lui, peut continuer." as msg_rec_soon %}
+{% trans "La rediffusion est complète : la suite du live n'est plus enregistrée." as msg_rec_over %}
+var MSG_REC_SOON = "{{ msg_rec_soon|escapejs }}";
+var MSG_REC_OVER = "{{ msg_rec_over|escapejs }}";
+var _recWarned   = LIVE_ELAPSED >= RECORD_MAX - 600;
+var _recOver     = LIVE_ELAPSED >= RECORD_MAX;
+function _two(n) { return (n < 10 ? '0' : '') + n; }
+function liveTick() {
+    var s = Math.max(0, Math.floor((Date.now() - _liveT0) / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (_liveTimerEl) _liveTimerEl.textContent = (h ? h + ':' : '') + _two(m) + ':' + _two(s % 60);
+    if (!IS_HOST || !RECORD_MAX) return;
+    if (!_recWarned && s >= RECORD_MAX - 600) {
+        _recWarned = true;
+        appendSystemMsg(MSG_REC_SOON);
+    }
+    if (!_recOver && s >= RECORD_MAX) {
+        _recOver = true;
+        appendSystemMsg(MSG_REC_OVER);
+    }
+}
+liveTick();
+_liveTick = setInterval(liveTick, 1000);
 
 /* ── DOM ── */
 var videoEl        = document.getElementById('lr-video');
@@ -738,6 +770,7 @@ function onHostReconnected() {
 }
 
 function onStreamEnded() {
+    if (_liveTick) { clearInterval(_liveTick); _liveTick = null; }
     if (endedOverlay) endedOverlay.classList.add('show');
     stopRecording();
     msInited = false; appendQueue = []; sourceBuffer = null;

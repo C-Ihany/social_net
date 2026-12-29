@@ -9225,3 +9225,24 @@ msgstr "Vonona ny famerenana ny « %(name)s »: anjaranao ny mamoaka na mamafa a
 
 msgid "La rediffusion de « %(name)s » est prête"
 msgstr "Vonona ny famerenana ny « %(name)s »"
+
+msgid "Durée du live"
+msgstr "Faharetan'ny live"
+
+msgid "L'enregistrement de la rediffusion s'arrête dans 10 minutes. Le live, lui, peut continuer."
+msgstr "Hijanona afaka 10 minitra ny fandraketana ny famerenana. Ny live kosa afaka mitohy."
+
+msgid "La rediffusion est complète : la suite du live n'est plus enregistrée."
+msgstr "Feno ny famerenana: tsy voaraikitra intsony ny tohin'ny live."
+
+msgid "Live indisponible"
+msgstr "Tsy misy intsony ny live"
+
+msgid "Ce live est terminé ou n'est plus disponible"
+msgstr "Efa vita na tsy misy intsony ity live ity"
+
+msgid "La diffusion a pris fin, ou sa rediffusion a été retirée ou effacée."
+msgstr "Tapitra ny fandefasana, na nesorina na voafafa ny famerenana azy."
+
+msgid "Voir les lives"
+msgstr "Hijery ny live"

@@ -9146,3 +9146,24 @@ msgstr "The replay of “%(name)s” is ready: publish it or delete it"
 
 msgid "La rediffusion de « %(name)s » est prête"
 msgstr "The replay of “%(name)s” is ready"
+
+msgid "Durée du live"
+msgstr "Live duration"
+
+msgid "L'enregistrement de la rediffusion s'arrête dans 10 minutes. Le live, lui, peut continuer."
+msgstr "The replay recording stops in 10 minutes. The live itself can go on."
+
+msgid "La rediffusion est complète : la suite du live n'est plus enregistrée."
+msgstr "The replay is full: the rest of the live is no longer recorded."
+
+msgid "Live indisponible"
+msgstr "Live unavailable"
+
+msgid "Ce live est terminé ou n'est plus disponible"
+msgstr "This live has ended or is no longer available"
+
+msgid "La diffusion a pris fin, ou sa rediffusion a été retirée ou effacée."
+msgstr "The broadcast is over, or its replay was withdrawn or erased."
+
+msgid "Voir les lives"
+msgstr "See lives"

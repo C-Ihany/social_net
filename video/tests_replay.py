@@ -155,3 +155,27 @@ class ReplayTests(TestCase):
         out, duration = replay.assemble(folder, 'webm')
         self.assertTrue(out.endswith('replay.webm'))
         self.assertIn(duration, (7, 8, 9))
+
+
+class UnavailablePageTests(TestCase):
+    """Un live introuvable ou effacé affiche une page qui l'explique, pas l'erreur 404 nue."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        U = get_user_model()
+        self.host = U.objects.create_user(email='h2@test.mg', username='hote2', password='x')
+        self.fan = U.objects.create_user(email='f2@test.mg', username='fan2', password='x')
+        self.client.force_login(self.fan)
+
+    def test_unknown_live_and_replay(self):
+        for name in ('video:live-room', 'video:replay'):
+            r = self.client.get(reverse(name, args=[999999]))
+            self.assertEqual(r.status_code, 404)
+            self.assertTemplateUsed(r, 'video/unavailable.html')
+
+    def test_ended_live_without_replay(self):
+        room = LiveRoom.objects.create(host=self.host, title='Fini', status=LiveRoom.STATUS_ENDED)
+        for name in ('video:live-room', 'video:replay'):
+            r = self.client.get(reverse(name, args=[room.pk]))
+            self.assertEqual(r.status_code, 404)
+            self.assertContains(r, 'plus disponible', status_code=404)

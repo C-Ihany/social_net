@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 
 from .models import LiveRoom
+from . import replay as live_replay
 
 # Un live est « zombie » quand son hôte ne donne plus signe de vie :
 #  - il a diffusé, mais plus aucun battement depuis STALE_LIVE_MINUTES ;
@@ -94,24 +95,32 @@ def live_create(request):
     return redirect('video:live-room', room_id=room.pk)
 
 
+def _unavailable(request):
+    """Live introuvable, terminé sans rediffusion, effacé ou réservé : une page qui le dit
+    (au lieu de l'erreur 404 nue), la même dans tous les cas pour ne rien révéler."""
+    return render(request, 'video/unavailable.html', status=404)
+
+
 @login_required(login_url='login')
 def live_room(request, room_id):
     """La salle live (hôte ou spectateur)."""
-    room = get_object_or_404(LiveRoom.objects.select_related('group'), pk=room_id)
-    if not room.can_view(request.user):
-        raise Http404
+    room = LiveRoom.objects.select_related('group').filter(pk=room_id).first()
+    if room is None or not room.can_view(request.user):
+        return _unavailable(request)
 
     if room.status == LiveRoom.STATUS_ENDED:
         if room.can_watch_replay(request.user):          # terminé, mais on peut le revoir
             return redirect('video:replay', room_id=room.pk)
-        messages.info(request, _("Ce live est terminé."))
-        return redirect('video:live-list')
+        return _unavailable(request)
 
     is_host = (room.host == request.user)
 
     return render(request, 'video/live_room.html', {
         'room': room,
         'is_host': is_host,
+        # Chrono du direct : écoulé depuis l'ouverture, d'après l'horloge du serveur
+        'elapsed': max(0, int((timezone.now() - room.created_at).total_seconds())),
+        'record_max': live_replay.MAX_SECONDS,
     })
 
 
@@ -173,9 +182,9 @@ def live_api_active(request):
 @login_required(login_url='login')
 def replay(request, room_id):
     """Revoir un live terminé. Tant que l'hôte ne l'a pas publiée, lui seul voit la rediffusion."""
-    room = get_object_or_404(LiveRoom.objects.select_related('host', 'group'), pk=room_id)
-    if not room.can_watch_replay(request.user):
-        raise Http404
+    room = LiveRoom.objects.select_related('host', 'group').filter(pk=room_id).first()
+    if room is None or not room.can_watch_replay(request.user):
+        return _unavailable(request)
     return render(request, 'video/replay.html', {
         'room': room, 'is_host': room.host_id == request.user.pk,
         'is_draft': room.replay_status == LiveRoom.REPLAY_DRAFT,
