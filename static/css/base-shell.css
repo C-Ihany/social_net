@@ -75,3 +75,11 @@ button.cs-item { background: none; border: none; cursor: pointer; padding: .6rem
         border-radius: 0; box-shadow: none;
     }
 }
+
+/* Ordinateur : l'image agrandie occupe presque tout l'écran, même si le fichier est petit. */
+@media (min-width: 768px) {
+    #g-lb-img {
+        width: auto; height: 88vh; max-width: 94vw; max-height: 88vh;
+        object-fit: contain; border-radius: 0; box-shadow: none;
+    }
+}

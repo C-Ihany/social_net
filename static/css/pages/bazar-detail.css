@@ -257,3 +257,7 @@
 @media (max-width: 767px) {
     #lightbox-img { width: 100vw; max-width: 100vw; height: auto; max-height: 88vh; max-height: 88dvh; border-radius: 0; }
 }
+
+@media (min-width: 768px) {
+    #lightbox-img { width: auto; height: 88vh; max-width: 88vw; object-fit: contain; border-radius: 0; }
+}

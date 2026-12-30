@@ -1473,3 +1473,7 @@ body.vz-kb-open #vz-secret-banner { display: none; }
 @media (max-width: 767px) {
     #chat-lightbox-img { width: 100vw; max-width: 100vw; height: auto; max-height: 90vh; max-height: 90dvh; object-fit: contain; border-radius: 0; box-shadow: none; }
 }
+
+@media (min-width: 768px) {
+    #chat-lightbox-img { width: auto; height: 90vh; max-width: 92vw; object-fit: contain; border-radius: 0; box-shadow: none; }
+}

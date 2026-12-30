@@ -1186,3 +1186,12 @@ a.create-box-action { color: var(--text-muted); text-decoration: none; }
         border-radius: 0; box-shadow: none;
     }
 }
+
+/* Ordinateur : la photo agrandie occupe presque tout l'écran, même si le fichier est petit. */
+@media (min-width: 768px) {
+    .lb-img-wrap { max-width: 94vw; max-height: 86vh; }
+    #lb-img {
+        width: auto; height: 86vh; max-width: 94vw; max-height: 86vh;
+        object-fit: contain; border-radius: 0; box-shadow: none;
+    }
+}
