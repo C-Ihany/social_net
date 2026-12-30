@@ -20,7 +20,7 @@
     <!-- Top bar -->
     <div class="lr-topbar">
         <div class="lr-topbar-left">
-            <span class="lr-live-indicator"><span class="lr-live-dot"></span> {% trans "LIVE" %}<span class="lr-live-timer" id="lr-live-timer" role="timer" aria-label="{% trans 'Durée du live' %}">00:00</span></span>
+            <span class="lr-live-indicator"><span class="lr-live-dot"></span> {% trans "LIVE" %}<span class="lr-live-timer" id="lr-live-timer" role="timer" aria-label="{% trans 'Durée du live' %}">00:00</span><span class="lr-live-limit" id="lr-live-limit" hidden></span></span>
             <span class="lr-title">{{ room.title }}</span>
             <div class="lr-host-info">
                 <img src="{{ room.host.profile_image.url }}" alt="{{ room.host.username }}">
@@ -74,6 +74,19 @@
                         {% trans "Caméra" %}
                     </button>
                 </div>
+                <label class="lr-autoend">
+                    <span class="material-icons" aria-hidden="true">timer</span>
+                    <span class="lr-autoend-label">{% trans "Arrêt automatique" %}</span>
+                    <select class="lr-autoend-select" aria-label="{% trans 'Arrêt automatique' %}">
+                        <option value="0">{% trans "Aucun" %}</option>
+                        <option value="15">{% trans "15 min" %}</option>
+                        <option value="30">{% trans "30 min" %}</option>
+                        <option value="45">{% trans "45 min" %}</option>
+                        <option value="60">{% trans "1 h" %}</option>
+                        <option value="90">{% trans "1 h 30" %}</option>
+                        <option value="120">{% trans "2 h" %}</option>
+                    </select>
+                </label>
             </div>
             {% else %}
             <!-- Viewer: waiting overlay -->
@@ -122,6 +135,19 @@
             <span class="material-icons">mic</span>
             {% trans "Micro" %}
         </button>
+        <label class="lr-autoend">
+            <span class="material-icons" aria-hidden="true">timer</span>
+            <span class="lr-autoend-label">{% trans "Arrêt automatique" %}</span>
+            <select class="lr-autoend-select" aria-label="{% trans 'Arrêt automatique' %}">
+                <option value="0">{% trans "Aucun" %}</option>
+                <option value="15">{% trans "15 min" %}</option>
+                <option value="30">{% trans "30 min" %}</option>
+                <option value="45">{% trans "45 min" %}</option>
+                <option value="60">{% trans "1 h" %}</option>
+                <option value="90">{% trans "1 h 30" %}</option>
+                <option value="120">{% trans "2 h" %}</option>
+            </select>
+        </label>
         <form method="post" action="{% url 'video:live-end' room_id=room.pk %}" class="lr-end-form"
               data-vz-confirm="{% trans 'Terminer le live ?' %}" data-vz-danger>
             {% csrf_token %}
@@ -164,11 +190,47 @@ var MSG_REC_OVER = "{{ msg_rec_over|escapejs }}";
 var _recWarned   = LIVE_ELAPSED >= RECORD_MAX - 600;
 var _recOver     = LIVE_ELAPSED >= RECORD_MAX;
 function _two(n) { return (n < 10 ? '0' : '') + n; }
-function liveTick() {
-    var s = Math.max(0, Math.floor((Date.now() - _liveT0) / 1000));
+function fmtClock(s) {
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-    if (_liveTimerEl) _liveTimerEl.textContent = (h ? h + ':' : '') + _two(m) + ':' + _two(s % 60);
-    if (!IS_HOST || !RECORD_MAX) return;
+    return (h ? h + ':' : '') + _two(m) + ':' + _two(s % 60);
+}
+function liveSeconds() { return Math.max(0, Math.floor((Date.now() - _liveT0) / 1000)); }
+
+/* ── Arrêt automatique (hôte) : le live se termine quand le chrono atteint la durée choisie ── */
+{% trans "Le live s'arrêtera tout seul quand le chrono atteindra {time}." as msg_auto_set %}
+{% trans "Arrêt automatique annulé." as msg_auto_off %}
+{% trans "Cette durée est déjà dépassée : choisissez-en une plus longue." as msg_auto_past %}
+{% trans "Le live s'arrête dans 1 minute." as msg_auto_soon %}
+var MSG_AUTO_SET  = "{{ msg_auto_set|escapejs }}";
+var MSG_AUTO_OFF  = "{{ msg_auto_off|escapejs }}";
+var MSG_AUTO_PAST = "{{ msg_auto_past|escapejs }}";
+var MSG_AUTO_SOON = "{{ msg_auto_soon|escapejs }}";
+var _autoEndAt    = 0;        /* secondes de chrono ; 0 = pas d'arrêt automatique */
+var _autoWarned   = false;
+var _autoDone     = false;
+var _endLiveNow   = null;     /* branché plus bas sur l'envoi de fin de live */
+var _liveLimitEl  = document.getElementById('lr-live-limit');
+var _autoSelects  = document.querySelectorAll('.lr-autoend-select');
+function setAutoEnd(minutes, quiet) {
+    var secs = minutes * 60;
+    if (secs && secs <= liveSeconds() + 5) { secs = _autoEndAt; if (!quiet) appendSystemMsg(MSG_AUTO_PAST); }
+    else if (!quiet) appendSystemMsg(secs ? MSG_AUTO_SET.replace('{time}', fmtClock(secs)) : MSG_AUTO_OFF);
+    _autoEndAt = secs; _autoWarned = secs - liveSeconds() <= 60;   /* pas de rappel « 1 minute » s'il reste moins */
+    for (var i = 0; i < _autoSelects.length; i++) _autoSelects[i].value = String(secs / 60);
+    if (_liveLimitEl) { _liveLimitEl.hidden = !secs; _liveLimitEl.textContent = secs ? '/ ' + fmtClock(secs) : ''; }
+}
+for (var _ai = 0; _ai < _autoSelects.length; _ai++) {
+    _autoSelects[_ai].addEventListener('change', function () { setAutoEnd(parseFloat(this.value) || 0); });
+}
+function liveTick() {
+    var s = liveSeconds();
+    if (_liveTimerEl) _liveTimerEl.textContent = fmtClock(s);
+    if (!IS_HOST) return;
+    if (_autoEndAt && !_autoDone) {
+        if (!_autoWarned && s >= _autoEndAt - 60 && s < _autoEndAt) { _autoWarned = true; appendSystemMsg(MSG_AUTO_SOON); }
+        if (s >= _autoEndAt) { _autoDone = true; if (_endLiveNow) _endLiveNow(); }
+    }
+    if (!RECORD_MAX) return;
     if (!_recWarned && s >= RECORD_MAX - 600) {
         _recWarned = true;
         appendSystemMsg(MSG_REC_SOON);
@@ -967,6 +1029,7 @@ if (IS_HOST) {
             }
         } catch(e) {}
     }
+    _endLiveNow = _sendLiveEnd;
     window.addEventListener('pagehide', _sendLiveEnd);
     document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'hidden') _sendLiveEnd();

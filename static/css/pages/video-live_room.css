@@ -479,3 +479,20 @@
 .lr-ctrl-btn, .lr-source-btn, .lr-leave-link { min-height: 44px; }
 .lr-chat-send-btn, .lr-fullscreen-btn { min-width: 44px; min-height: 44px; }
 .lr-ended-btn { margin-top: 1rem; }
+
+/* ── Durée prévue (pastille) et arrêt automatique (hôte) ── */
+.lr-live-limit { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0; opacity: .85; }
+.lr-live-limit[hidden] { display: none; }
+.lr-autoend {
+    display: inline-flex; align-items: center; gap: .4rem;
+    min-height: 44px; margin: 0; padding: .3rem .5rem .3rem .8rem;
+    border-radius: 12px; border: 1.5px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.07); color: #fff;
+    font-size: .85rem; font-weight: 600;
+}
+.lr-autoend .material-icons { font-size: 1.1rem; }
+.lr-autoend-select {
+    min-height: 32px; padding: .2rem .4rem; border-radius: var(--radius-lg);
+    border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.55); color: #fff;
+    font: inherit;
+}

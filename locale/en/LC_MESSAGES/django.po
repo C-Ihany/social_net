@@ -7374,8 +7374,8 @@ msgid "Vazimba Santé"
 msgstr "Vazimba Health"
 
 #, python-format
-msgid "%(day)s à %(time)s"
-msgstr "%(day)s at %(time)s"
+msgid "%(day)s à {time}"
+msgstr "%(day)s at {time}"
 
 #, python-format
 msgid "Le fichier dépasse %(mb)d Mo."
@@ -9167,3 +9167,36 @@ msgstr "The broadcast is over, or its replay was withdrawn or erased."
 
 msgid "Voir les lives"
 msgstr "See lives"
+
+msgid "Arrêt automatique"
+msgstr "Auto stop"
+
+msgid "15 min"
+msgstr "15 min"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "45 min"
+msgstr "45 min"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 h 30"
+msgstr "1 h 30"
+
+msgid "2 h"
+msgstr "2 h"
+
+msgid "Le live s'arrêtera tout seul quand le chrono atteindra {time}."
+msgstr "The live will stop by itself when the timer reaches {time}."
+
+msgid "Arrêt automatique annulé."
+msgstr "Auto stop cancelled."
+
+msgid "Cette durée est déjà dépassée : choisissez-en une plus longue."
+msgstr "That duration has already passed: choose a longer one."
+
+msgid "Le live s'arrête dans 1 minute."
+msgstr "The live stops in 1 minute."

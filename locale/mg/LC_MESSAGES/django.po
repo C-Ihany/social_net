@@ -7459,8 +7459,8 @@ msgid "Vazimba Santé"
 msgstr "Vazimba Fahasalamana"
 
 #, python-format
-msgid "%(day)s à %(time)s"
-msgstr "%(day)s amin'ny %(time)s"
+msgid "%(day)s à {time}"
+msgstr "%(day)s amin'ny {time}"
 
 #, python-format
 msgid "Le fichier dépasse %(mb)d Mo."
@@ -9246,3 +9246,36 @@ msgstr "Tapitra ny fandefasana, na nesorina na voafafa ny famerenana azy."
 
 msgid "Voir les lives"
 msgstr "Hijery ny live"
+
+msgid "Arrêt automatique"
+msgstr "Fijanonana ho azy"
+
+msgid "15 min"
+msgstr "15 min"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "45 min"
+msgstr "45 min"
+
+msgid "1 h"
+msgstr "1 ora"
+
+msgid "1 h 30"
+msgstr "1 ora sy sasany"
+
+msgid "2 h"
+msgstr "2 ora"
+
+msgid "Le live s'arrêtera tout seul quand le chrono atteindra {time}."
+msgstr "Hijanona ho azy ny live rehefa tonga amin'ny {time} ny famantaranandro."
+
+msgid "Arrêt automatique annulé."
+msgstr "Nofoanana ny fijanonana ho azy."
+
+msgid "Cette durée est déjà dépassée : choisissez-en une plus longue."
+msgstr "Efa lasa io faharetana io: mifidiana lava kokoa."
+
+msgid "Le live s'arrête dans 1 minute."
+msgstr "Hijanona afaka 1 minitra ny live."
