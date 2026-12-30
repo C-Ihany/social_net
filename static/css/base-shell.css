@@ -67,3 +67,11 @@ button.cs-item { background: none; border: none; cursor: pointer; padding: .6rem
 #report-reasons-wrap { display: flex; flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
 #report-comment { min-height: 72px; }
 #report-feedback { font-size: .85rem; font-weight: 600; min-height: 1.2rem; margin-bottom: .5rem; color: var(--text-muted); }
+
+/* Sur téléphone, l'image occupe toute la largeur de l'écran (même une petite photo est agrandie) */
+@media (max-width: 767px) {
+    #g-lb-img {
+        width: 100vw; max-width: 100vw; height: auto; max-height: 88vh; max-height: 88dvh;
+        border-radius: 0; box-shadow: none;
+    }
+}
