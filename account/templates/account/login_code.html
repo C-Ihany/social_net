@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Code de connexion" %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/account-login.css' %}">
+
+<div class="auth-page">
+    <div class="auth-card">
+        <a href="{% url 'landing' %}" class="auth-brand" aria-label="Vazimba">
+            <img src="{% static 'logo/Vazi_logo003.jpeg' %}" alt="Vazimba" class="auth-brand-logo" onerror="this.remove()">
+        </a>
+
+        <h1 class="auth-heading">{% trans "Code de connexion" %}</h1>
+        <p class="auth-sub">{% blocktrans %}Un code à 6 chiffres vient d'être envoyé à {{ email }}. Regardez aussi dans les indésirables.{% endblocktrans %}</p>
+
+        {% if error %}
+        <div class="auth-errors" role="alert">
+            <span class="material-icons" aria-hidden="true">error_outline</span><span>{{ error }}</span>
+        </div>
+        {% endif %}
+        {% if info %}
+        <div class="auth-info-box" role="status">
+            <span class="material-icons" aria-hidden="true">mark_email_read</span><span>{{ info }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post">{% csrf_token %}
+            <div class="auth-field">
+                <label for="inputCode">{% trans "Code reçu" %}</label>
+                <div class="auth-input-wrap">
+                    <span class="material-icons" aria-hidden="true">pin</span>
+                    <input type="text" name="code" id="inputCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                           placeholder="000000" required autofocus autocomplete="one-time-code">
+                </div>
+            </div>
+            <label class="auth-remember">
+                <input type="checkbox" name="remember" value="1">
+                <span>{% trans "Se souvenir de cet appareil pendant 30 jours" %}</span>
+            </label>
+            <button class="vz-btn vz-btn--primary vz-btn--lg vz-btn--block" type="submit">{% trans "Se connecter" %}</button>
+        </form>
+
+        <form method="post" class="auth-links">{% csrf_token %}
+            <input type="hidden" name="action" value="resend">
+            <button type="submit" class="vz-btn vz-btn--ghost vz-btn--sm">{% trans "Renvoyer un code" %}</button>
+            <a href="{% url 'login' %}">{% trans "Retour à la connexion" %}</a>
+        </form>
+    </div>
+</div>
+{% endblock content %}

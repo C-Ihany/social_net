@@ -9200,3 +9200,132 @@ msgstr "That duration has already passed: choose a longer one."
 
 msgid "Le live s'arrête dans 1 minute."
 msgstr "The live stops in 1 minute."
+
+msgid "Ce compte n'a pas d'adresse e-mail : ajoutez-en une dans votre profil."
+msgstr "This account has no e-mail address: add one in your profile."
+
+msgid "Trop d'envois : réessayez dans une heure."
+msgstr "Too many e-mails sent: try again in an hour."
+
+msgid "Confirmez votre adresse e-mail Vazimba"
+msgstr "Confirm your Vazimba e-mail address"
+
+msgid "Bonjour %(name)s,\n\nPour confirmer que cette adresse est bien la vôtre, ouvrez ce lien :\n%(link)s\n\nIl est valable %(days)s jours. Si vous n'avez pas de compte Vazimba, ignorez ce message."
+msgstr "Hello %(name)s,\n\nTo confirm this address is yours, open this link:\n%(link)s\n\nIt is valid for %(days)s days. If you have no Vazimba account, ignore this message."
+
+msgid "L'envoi de l'e-mail a échoué. Réessayez plus tard."
+msgstr "The e-mail could not be sent. Try again later."
+
+msgid "L'adresse e-mail de votre compte Vazimba a changé"
+msgstr "The e-mail address of your Vazimba account has changed"
+
+msgid "Bonjour %(name)s,\n\nL'adresse e-mail de votre compte Vazimba vient d'être remplacée par une autre.\nSi c'est vous, il n'y a rien à faire. Sinon, changez votre mot de passe tout de suite et écrivez-nous."
+msgstr "Hello %(name)s,\n\nThe e-mail address of your Vazimba account has just been replaced by another one.\nIf that was you, there is nothing to do. Otherwise, change your password right away and write to us."
+
+msgid "La double authentification a été désactivée : réactivez-la une fois la nouvelle adresse confirmée."
+msgstr "Two-step sign-in has been turned off: turn it back on once the new address is confirmed."
+
+msgid "Trop de codes demandés. Réessayez dans une heure."
+msgstr "Too many codes requested. Try again in an hour."
+
+msgid "Votre code de connexion Vazimba : %(code)s"
+msgstr "Your Vazimba sign-in code: %(code)s"
+
+msgid "Bonjour %(name)s,\n\nVotre code pour terminer la connexion à Vazimba : %(code)s\nIl est valable %(minutes)s minutes.\n\nSi ce n'est pas vous, quelqu'un connaît votre mot de passe : changez-le. Ne donnez ce code à personne, même pas à quelqu'un qui dit venir de Vazimba."
+msgstr "Hello %(name)s,\n\nYour code to finish signing in to Vazimba: %(code)s\nIt is valid for %(minutes)s minutes.\n\nIf this was not you, someone knows your password: change it. Do not give this code to anyone, not even someone who claims to be from Vazimba."
+
+msgid "L'envoi du code a échoué. Réessayez."
+msgstr "The code could not be sent. Try again."
+
+msgid "Aucun code en cours. Demandez-en un nouveau."
+msgstr "No code is pending. Ask for a new one."
+
+msgid "Votre adresse e-mail est déjà confirmée."
+msgstr "Your e-mail address is already confirmed."
+
+msgid "E-mail envoyé : ouvrez le lien reçu pour confirmer votre adresse (regardez aussi dans les indésirables)."
+msgstr "E-mail sent: open the link you received to confirm your address (check your spam folder too)."
+
+msgid "Ce compte se connecte par numéro de téléphone : il n'a pas de mot de passe à protéger."
+msgstr "This account signs in with a phone number: it has no password to protect."
+
+msgid "Confirmez d'abord votre adresse e-mail."
+msgstr "Confirm your e-mail address first."
+
+msgid "Double authentification activée : un code vous sera envoyé par e-mail à chaque connexion sur un nouvel appareil."
+msgstr "Two-step sign-in is on: a code will be e-mailed to you each time you sign in on a new device."
+
+msgid "Double authentification désactivée."
+msgstr "Two-step sign-in turned off."
+
+msgid "Nouveau code envoyé."
+msgstr "New code sent."
+
+msgid "Un e-mail vient de vous être envoyé : ouvrez le lien pour confirmer votre adresse."
+msgstr "An e-mail has just been sent to you: open the link to confirm your address."
+
+msgid "Adresse modifiée : un e-mail vient de partir pour la confirmer."
+msgstr "Address changed: an e-mail has just been sent to confirm it."
+
+msgid "Code de connexion"
+msgstr "Sign-in code"
+
+msgid "Un code à 6 chiffres vient d'être envoyé à %(email)s. Regardez aussi dans les indésirables."
+msgstr "A 6-digit code has just been sent to %(email)s. Check your spam folder too."
+
+msgid "Se souvenir de cet appareil pendant 30 jours"
+msgstr "Remember this device for 30 days"
+
+msgid "Renvoyer un code"
+msgstr "Send a new code"
+
+msgid "Retour à la connexion"
+msgstr "Back to sign-in"
+
+msgid "Adresse e-mail"
+msgstr "E-mail address"
+
+msgid "Adresse e-mail confirmée"
+msgstr "E-mail address confirmed"
+
+msgid "Merci : votre adresse est bien enregistrée. Vous pouvez maintenant activer la double authentification dans votre profil."
+msgstr "Thank you: your address is confirmed. You can now turn on two-step sign-in in your profile."
+
+msgid "Ce lien n'est plus valable"
+msgstr "This link is no longer valid"
+
+msgid "Il a expiré, ou l'adresse du compte a changé depuis. Demandez un nouveau lien depuis « Modifier le profil »."
+msgstr "It has expired, or the account's address has changed since. Ask for a new link from “Edit profile”."
+
+msgid "Sécurité du compte"
+msgstr "Account security"
+
+msgid "Ce compte n'a pas d'adresse e-mail : ajoutez-en une ci-dessus pour pouvoir la confirmer."
+msgstr "This account has no e-mail address: add one above to be able to confirm it."
+
+msgid "Adresse e-mail à confirmer"
+msgstr "E-mail address to confirm"
+
+msgid "Ouvrez le lien envoyé à %(email)s. Rien reçu ? Demandez un nouvel e-mail."
+msgstr "Open the link sent to %(email)s. Nothing received? Ask for a new e-mail."
+
+msgid "Renvoyer l'e-mail"
+msgstr "Resend the e-mail"
+
+msgid "Double authentification activée"
+msgstr "Two-step sign-in is on"
+
+msgid "Double authentification"
+msgstr "Two-step sign-in"
+
+msgid "Après votre mot de passe, un code à 6 chiffres vous est envoyé par e-mail quand vous vous connectez sur un nouvel appareil. Même avec votre mot de passe, personne d'autre ne peut entrer."
+msgstr "After your password, a 6-digit code is e-mailed to you when you sign in on a new device. Even with your password, nobody else can get in."
+
+msgid "Votre mot de passe"
+msgstr "Your password"
+
+msgid "Désactiver"
+msgstr "Turn off"
+
+msgid "Confirmez votre adresse e-mail pour protéger votre compte."
+msgstr "Confirm your e-mail address to protect your account."

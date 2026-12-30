@@ -246,6 +246,59 @@
                 </div><!-- /#phone-change-area -->
             </div><!-- /#phone-section -->
 
+            <!-- ═══ SÉCURITÉ : adresse e-mail confirmée, double authentification ═══ -->
+            <div id="security-section">
+                <div class="edit-section-title">
+                    <i class="material-icons" aria-hidden="true">shield</i> {% trans "Sécurité du compte" %}
+                </div>
+
+                {% if not has_real_email %}
+                <p class="sec-text">{% trans "Ce compte n'a pas d'adresse e-mail : ajoutez-en une ci-dessus pour pouvoir la confirmer." %}</p>
+                {% elif request.user.email_verified %}
+                <div class="phone-verified-box">
+                    <i class="material-icons phone-verified-icon" aria-hidden="true">mark_email_read</i>
+                    <div>
+                        <div class="phone-verified-title">{% trans "Adresse e-mail confirmée" %}</div>
+                        <div class="phone-verified-num">{{ request.user.email }}</div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="sec-box sec-box--warn">
+                    <i class="material-icons" aria-hidden="true">mark_email_unread</i>
+                    <div class="sec-box__body">
+                        <div class="sec-box__title">{% trans "Adresse e-mail à confirmer" %}</div>
+                        <div class="sec-box__text">{% blocktrans with email=request.user.email %}Ouvrez le lien envoyé à {{ email }}. Rien reçu ? Demandez un nouvel e-mail.{% endblocktrans %}</div>
+                    </div>
+                    <form method="post" action="{% url 'email-verify-send' %}">{% csrf_token %}
+                        <button type="submit" class="vz-btn vz-btn--secondary vz-btn--sm">{% trans "Renvoyer l'e-mail" %}</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if has_real_email and request.user.has_usable_password %}
+                <div class="sec-box{% if request.user.two_factor %} sec-box--on{% endif %}">
+                    <i class="material-icons" aria-hidden="true">{% if request.user.two_factor %}verified_user{% else %}lock{% endif %}</i>
+                    <div class="sec-box__body">
+                        <div class="sec-box__title">{% if request.user.two_factor %}{% trans "Double authentification activée" %}{% else %}{% trans "Double authentification" %}{% endif %}</div>
+                        <div class="sec-box__text">{% trans "Après votre mot de passe, un code à 6 chiffres vous est envoyé par e-mail quand vous vous connectez sur un nouvel appareil. Même avec votre mot de passe, personne d'autre ne peut entrer." %}</div>
+                        {% if request.user.email_verified or request.user.two_factor %}
+                        <form method="post" action="{% url 'two-factor' %}" class="sec-form">{% csrf_token %}
+                            <input type="hidden" name="action" value="{% if request.user.two_factor %}off{% else %}on{% endif %}">
+                            <label class="vz-sr-only" for="sec-password">{% trans "Votre mot de passe" %}</label>
+                            <input type="password" name="password" id="sec-password" class="sec-input" required
+                                   autocomplete="current-password" placeholder="{% trans 'Votre mot de passe' %}">
+                            <button type="submit" class="vz-btn {% if request.user.two_factor %}vz-btn--ghost{% else %}vz-btn--primary{% endif %} vz-btn--sm">
+                                {% if request.user.two_factor %}{% trans "Désactiver" %}{% else %}{% trans "Activer" %}{% endif %}
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="sec-box__text sec-box__text--note">{% trans "Confirmez d'abord votre adresse e-mail." %}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div><!-- /#security-section -->
+
         </div>
 
     </div>

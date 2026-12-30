@@ -9279,3 +9279,132 @@ msgstr "Efa lasa io faharetana io: mifidiana lava kokoa."
 
 msgid "Le live s'arrête dans 1 minute."
 msgstr "Hijanona afaka 1 minitra ny live."
+
+msgid "Ce compte n'a pas d'adresse e-mail : ajoutez-en une dans votre profil."
+msgstr "Tsy manana adiresy mailaka ity kaonty ity: ampio ao amin'ny mombamomba anao."
+
+msgid "Trop d'envois : réessayez dans une heure."
+msgstr "Be loatra ny fandefasana: andramo indray afaka adiny iray."
+
+msgid "Confirmez votre adresse e-mail Vazimba"
+msgstr "Hamafiso ny adiresy mailakao Vazimba"
+
+msgid "Bonjour %(name)s,\n\nPour confirmer que cette adresse est bien la vôtre, ouvrez ce lien :\n%(link)s\n\nIl est valable %(days)s jours. Si vous n'avez pas de compte Vazimba, ignorez ce message."
+msgstr "Salama %(name)s,\n\nMba hanamafisana fa anao ity adiresy ity, sokafy ity rohy ity:\n%(link)s\n\nManan-kery mandritra ny %(days)s andro izy. Raha tsy manana kaonty Vazimba ianao, aza miraharaha ity hafatra ity."
+
+msgid "L'envoi de l'e-mail a échoué. Réessayez plus tard."
+msgstr "Tsy lasa ny mailaka. Andramo indray aoriana."
+
+msgid "L'adresse e-mail de votre compte Vazimba a changé"
+msgstr "Niova ny adiresy mailaky ny kaontinao Vazimba"
+
+msgid "Bonjour %(name)s,\n\nL'adresse e-mail de votre compte Vazimba vient d'être remplacée par une autre.\nSi c'est vous, il n'y a rien à faire. Sinon, changez votre mot de passe tout de suite et écrivez-nous."
+msgstr "Salama %(name)s,\n\nVao nosoloina hafa ny adiresy mailaky ny kaontinao Vazimba.\nRaha ianao no nanao izany, tsy misy atao. Raha tsy izany, ovay avy hatrany ny tenimiafinao ary manorata aminay."
+
+msgid "La double authentification a été désactivée : réactivez-la une fois la nouvelle adresse confirmée."
+msgstr "Najanona ny fanamarinana indroa: avereno rehefa voamarina ny adiresy vaovao."
+
+msgid "Trop de codes demandés. Réessayez dans une heure."
+msgstr "Be loatra ny kaody nangatahina. Andramo indray afaka adiny iray."
+
+msgid "Votre code de connexion Vazimba : %(code)s"
+msgstr "Ny kaody fidiranao Vazimba: %(code)s"
+
+msgid "Bonjour %(name)s,\n\nVotre code pour terminer la connexion à Vazimba : %(code)s\nIl est valable %(minutes)s minutes.\n\nSi ce n'est pas vous, quelqu'un connaît votre mot de passe : changez-le. Ne donnez ce code à personne, même pas à quelqu'un qui dit venir de Vazimba."
+msgstr "Salama %(name)s,\n\nNy kaodinao hamitana ny fidirana ao amin'ny Vazimba: %(code)s\nManan-kery mandritra ny %(minutes)s minitra izy.\n\nRaha tsy ianao io, dia misy mahafantatra ny tenimiafinao: ovay. Aza omena olona ity kaody ity, na dia izay milaza fa avy amin'ny Vazimba aza."
+
+msgid "L'envoi du code a échoué. Réessayez."
+msgstr "Tsy lasa ny kaody. Andramo indray."
+
+msgid "Aucun code en cours. Demandez-en un nouveau."
+msgstr "Tsy misy kaody miandry. Mangataha vaovao."
+
+msgid "Votre adresse e-mail est déjà confirmée."
+msgstr "Efa voamarina ny adiresy mailakao."
+
+msgid "E-mail envoyé : ouvrez le lien reçu pour confirmer votre adresse (regardez aussi dans les indésirables)."
+msgstr "Lasa ny mailaka: sokafy ny rohy voaray hanamafisana ny adiresinao (jereo koa ao amin'ny spam)."
+
+msgid "Ce compte se connecte par numéro de téléphone : il n'a pas de mot de passe à protéger."
+msgstr "Amin'ny laharana finday no idiran'ity kaonty ity: tsy manana tenimiafina harovana izy."
+
+msgid "Confirmez d'abord votre adresse e-mail."
+msgstr "Hamafiso aloha ny adiresy mailakao."
+
+msgid "Double authentification activée : un code vous sera envoyé par e-mail à chaque connexion sur un nouvel appareil."
+msgstr "Mandeha ny fanamarinana indroa: handefasana kaody amin'ny mailaka ianao isaky ny miditra amin'ny fitaovana vaovao."
+
+msgid "Double authentification désactivée."
+msgstr "Najanona ny fanamarinana indroa."
+
+msgid "Nouveau code envoyé."
+msgstr "Lasa ny kaody vaovao."
+
+msgid "Un e-mail vient de vous être envoyé : ouvrez le lien pour confirmer votre adresse."
+msgstr "Vao nandefasana mailaka ianao: sokafy ny rohy hanamafisana ny adiresinao."
+
+msgid "Adresse modifiée : un e-mail vient de partir pour la confirmer."
+msgstr "Niova ny adiresy: vao lasa ny mailaka hanamafisana azy."
+
+msgid "Code de connexion"
+msgstr "Kaody fidirana"
+
+msgid "Un code à 6 chiffres vient d'être envoyé à %(email)s. Regardez aussi dans les indésirables."
+msgstr "Vao nalefa any amin'ny %(email)s ny kaody misy tarehimarika 6. Jereo koa ao amin'ny spam."
+
+msgid "Se souvenir de cet appareil pendant 30 jours"
+msgstr "Tadidio mandritra ny 30 andro ity fitaovana ity"
+
+msgid "Renvoyer un code"
+msgstr "Handefa kaody indray"
+
+msgid "Retour à la connexion"
+msgstr "Hiverina amin'ny fidirana"
+
+msgid "Adresse e-mail"
+msgstr "Adiresy mailaka"
+
+msgid "Adresse e-mail confirmée"
+msgstr "Voamarina ny adiresy mailaka"
+
+msgid "Merci : votre adresse est bien enregistrée. Vous pouvez maintenant activer la double authentification dans votre profil."
+msgstr "Misaotra: voamarina ny adiresinao. Azonao alefa izao ny fanamarinana indroa ao amin'ny mombamomba anao."
+
+msgid "Ce lien n'est plus valable"
+msgstr "Tsy manan-kery intsony ity rohy ity"
+
+msgid "Il a expiré, ou l'adresse du compte a changé depuis. Demandez un nouveau lien depuis « Modifier le profil »."
+msgstr "Lany daty izy, na niova ny adiresin'ny kaonty. Mangataha rohy vaovao ao amin'ny « Hanova ny mombamomba »."
+
+msgid "Sécurité du compte"
+msgstr "Fiarovana ny kaonty"
+
+msgid "Ce compte n'a pas d'adresse e-mail : ajoutez-en une ci-dessus pour pouvoir la confirmer."
+msgstr "Tsy manana adiresy mailaka ity kaonty ity: ampio eo ambony vao afaka manamarina azy."
+
+msgid "Adresse e-mail à confirmer"
+msgstr "Adiresy mailaka mbola hamafisina"
+
+msgid "Ouvrez le lien envoyé à %(email)s. Rien reçu ? Demandez un nouvel e-mail."
+msgstr "Sokafy ny rohy nalefa any amin'ny %(email)s. Tsy nahazo? Mangataha mailaka vaovao."
+
+msgid "Renvoyer l'e-mail"
+msgstr "Alefaso indray ny mailaka"
+
+msgid "Double authentification activée"
+msgstr "Mandeha ny fanamarinana indroa"
+
+msgid "Double authentification"
+msgstr "Fanamarinana indroa"
+
+msgid "Après votre mot de passe, un code à 6 chiffres vous est envoyé par e-mail quand vous vous connectez sur un nouvel appareil. Même avec votre mot de passe, personne d'autre ne peut entrer."
+msgstr "Aorian'ny tenimiafinao, dia alefa amin'ny mailaka ny kaody misy tarehimarika 6 rehefa miditra amin'ny fitaovana vaovao ianao. Na manana ny tenimiafinao aza, tsy misy olon-kafa afaka miditra."
+
+msgid "Votre mot de passe"
+msgstr "Ny tenimiafinao"
+
+msgid "Désactiver"
+msgstr "Ajanony"
+
+msgid "Confirmez votre adresse e-mail pour protéger votre compte."
+msgstr "Hamafiso ny adiresy mailakao hiarovana ny kaontinao."

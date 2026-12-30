@@ -2153,3 +2153,15 @@ span.vz-usertext { display: block; }
 /* Nombre d'abonnés porté par un bouton « S'abonner » */
 .vz-follow-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; margin-left: .45em; padding: .05em .45em;
     border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 16%, transparent); font-size: .82em; font-weight: 800; line-height: 1.5; }
+
+/* Rappel « adresse e-mail à confirmer » (base.html) */
+.vz-mailbar {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .5rem .9rem; font-size: .85rem;
+    background: rgba(var(--warning-rgb),.12); border-bottom: 1px solid rgba(var(--warning-rgb),.3); color: var(--text);
+}
+.vz-mailbar[hidden] { display: none; }
+.vz-mailbar > .material-icons { font-size: 1.1rem; color: var(--warning); }
+.vz-mailbar__text { flex: 1; min-width: 0; }
+.vz-mailbar__link { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.vz-mailbar__close { background: none; border: 0; padding: .2rem; color: var(--text-muted); cursor: pointer; display: inline-flex; min-width: 32px; min-height: 32px; align-items: center; justify-content: center; }

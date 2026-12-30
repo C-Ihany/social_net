@@ -1,0 +1,53 @@
+# Tests automatiques : à chaque envoi sur main (et sur les demandes de fusion), la suite
+# complète tourne sur une machine neuve, avec SQLite et sans aucun secret de production.
+# Un échec n'empêche pas Railway de déployer : il prévient par e-mail (réglage GitHub).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SECRET_KEY: ci-only-not-a-secret
+      DEBUG: "True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: ffmpeg (assemblage des rediffusions de live)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Dépendances
+        run: pip install -r requirements.txt
+      - name: Migrations à jour
+        run: python manage.py makemigrations --check --dry-run
+      - name: Traductions
+        run: python compile_messages.py
+      - name: Tests
+        run: python -W ignore manage.py test
+
+  dependances:
+    # Paquets avec une faille connue : informatif (n'échoue pas), à lire de temps en temps.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pip-audit && pip install -r requirements.txt
+      - run: pip-audit

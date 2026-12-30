@@ -5,17 +5,17 @@
 # développement (Jupyter, OpenCV, etc.) — ne pas utiliser en production.
 
 # ── Django core ──────────────────────────────────────────────────────────────
-Django==5.2.7
+Django==5.2.20
 asgiref==3.9.1
-sqlparse==0.5.3
+sqlparse==0.6.1
 pytz==2025.2
 
 # ── ASGI / WebSockets (Channels + Daphne) ────────────────────────────────────
 channels==4.3.1
 channels-redis==4.3.0
-daphne==4.2.1
+daphne==4.2.2
 redis==5.2.1
-msgpack==1.1.1
+msgpack==1.2.3
 async-timeout==4.0.3
 
 # ── Serveur WSGI (fallback / Health checks) ──────────────────────────────────
@@ -55,7 +55,7 @@ cryptography==46.0.7
 pyOpenSSL==25.3.0    # 25.1.0 exige cryptography<46 → conflit avec le pin ci-dessus
 
 # ── PDF (textes légaux, ordonnances de la section Santé) ─────────────────────
-fpdf2==2.8.3    # Python pur : aucune bibliothèque système à installer (polices dans legal/fonts/)
+fpdf2==2.8.8    # Python pur : aucune bibliothèque système à installer (polices dans legal/fonts/)
 
 # ── Web Push Notifications (VAPID) ───────────────────────────────────────────
 pywebpush==2.0.3
@@ -71,19 +71,19 @@ hyperlink==21.0.0
 automat==24.8.1
 zope.interface==7.2
 service-identity==24.2.0
-pyasn1==0.6.1
+pyasn1==0.6.5
 pyasn1-modules==0.4.2
 
 # ── HTTP ─────────────────────────────────────────────────────────────────────
-requests==2.32.5
+requests==2.33.0
 # La production tourne en Python 3.11 (runtime.txt) et reçoit urllib3 2.x,
 # entièrement corrigé. Sur Python 3.9 (poste de dev), botocore impose
 # urllib3<1.27 : on y installe la dernière 1.26.x maintenue, sinon
 # `pip install -r requirements.txt` échoue en local.
-urllib3==2.5.0 ; python_version >= "3.10"
+urllib3==2.8.0 ; python_version >= "3.10"
 urllib3==1.26.20 ; python_version < "3.10"
-certifi==2025.8.3
-idna==3.10
+certifi==2026.10.18
+idna==3.15
 charset-normalizer==3.4.3
 
 # ── Email transactionnel (HTTP API — SMTP bloqué par Railway) ────────────────
@@ -95,4 +95,4 @@ phonenumbers==8.13.55   # Numéros de tous les pays (règles de numérotation te
 
 # ── Planificateur de tâches (cron digest push) ───────────────────────────────
 APScheduler==3.11.0
-bleach==6.2.0    # Assainissement du HTML utilisateur (filtre |safe_html) — anti-XSS stocké
+bleach==6.4.0    # Assainissement du HTML utilisateur (filtre |safe_html) — anti-XSS stocké

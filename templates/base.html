@@ -295,6 +295,26 @@
 
 
 	<main id="contenu-principal" tabindex="-1">
+        {% if request.user.is_authenticated and not request.user.email_verified and request.user.email|slice:"-8:" != ".invalid" %}
+        {# Rappel discret : adresse e-mail à confirmer (refermable, revient au bout de 7 jours) #}
+        <div class="vz-mailbar" id="vz-mailbar" hidden>
+            <span class="material-icons" aria-hidden="true">mark_email_unread</span>
+            <span class="vz-mailbar__text">{% trans "Confirmez votre adresse e-mail pour protéger votre compte." %}</span>
+            <a class="vz-mailbar__link" href="{% url 'account:edit' user_id=request.user.pk %}#security-section">{% trans "Confirmer" %}</a>
+            <button type="button" class="vz-mailbar__close" id="vz-mailbar-close" aria-label="{% trans 'Fermer' %}"><span class="material-icons" aria-hidden="true">close</span></button>
+        </div>
+        <script>
+        (function () {
+            var bar = document.getElementById('vz-mailbar'), KEY = 'vz_mailbar_until';
+            try { if (Number(localStorage.getItem(KEY) || 0) > Date.now()) return; } catch (e) {}
+            bar.hidden = false;
+            document.getElementById('vz-mailbar-close').addEventListener('click', function () {
+                bar.hidden = true;
+                try { localStorage.setItem(KEY, String(Date.now() + 7 * 24 * 3600 * 1000)); } catch (e) {}
+            });
+        })();
+        </script>
+        {% endif %}
         {% if messages %}
         {# Messages Django rendus en toasts par vz-core.js (un seul système de notification) #}
         <script type="application/json" id="vz-flash">[{% for message in messages %}{"t":"{{ message.tags|escapejs }}","m":"{{ message|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]</script>

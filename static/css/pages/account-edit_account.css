@@ -215,3 +215,28 @@
 /* Aperçu rond : la photo de profil est affichée en cercle partout */
 .image-container.is-cropping .cropper-view-box,
 .image-container.is-cropping .cropper-face { border-radius: 50%; }
+
+/* Sécurité du compte (e-mail confirmé, double authentification) */
+#security-section { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+#security-section .edit-section-title { margin-top: 0; }
+.sec-text { font-size: .88rem; color: var(--text-muted); }
+.sec-box {
+    display: flex; align-items: flex-start; gap: .6rem; flex-wrap: wrap;
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: .75rem .9rem; margin-bottom: .85rem;
+}
+.sec-box > .material-icons { font-size: 1.3rem; color: var(--text-muted); margin-top: .1rem; }
+.sec-box--warn { background: rgba(var(--warning-rgb),.1); border-color: rgba(var(--warning-rgb),.35); }
+.sec-box--warn > .material-icons { color: var(--warning); }
+.sec-box--on { background: rgba(var(--success-rgb),.1); border-color: rgba(var(--success-rgb),.3); }
+.sec-box--on > .material-icons { color: var(--success); }
+.sec-box__body { flex: 1 1 220px; min-width: 0; }
+.sec-box__title { font-size: .9rem; font-weight: 700; }
+.sec-box__text { font-size: .82rem; color: var(--text-muted); margin-top: .15rem; }
+.sec-box__text--note { font-style: italic; }
+.sec-form { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+.sec-input {
+    flex: 1 1 180px; min-height: 40px; padding: .4rem .7rem;
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    background: var(--bg-card); color: var(--text); font: inherit;
+}

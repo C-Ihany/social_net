@@ -66,6 +66,8 @@ class AccountAdmin(UserAdmin):
 		('is_active', titled('compte actif')),
 		('is_staff', titled("accès à l'administration")),
 		('phone_verified', titled('téléphone vérifié')),
+		('email_verified', titled('e-mail confirmé')),
+		('two_factor', titled('double authentification')),
 		('date_joined', titled("date d'inscription")),
 		RegionFilter,
 	)
@@ -137,6 +139,7 @@ class AccountAdmin(UserAdmin):
 		('Compte', {'fields': ('id', 'email', 'username', 'password')}),
 		('Profil', {'fields': ('profile_image', 'cover_image', 'bio', 'location', 'region')}),
 		('Téléphone', {'fields': ('phone_number', 'phone_verified')}),
+		('Sécurité', {'fields': ('email_verified', 'email_verified_at', 'two_factor')}),
 		('Permissions', {'fields': ('is_active', 'is_admin', 'is_staff', 'is_superuser')}),
 		('Dates', {'fields': ('date_inscription', 'date_derniere_connexion')}),
 		('CGU & Confidentialité', {'fields': ('cgu_accepted_at',)}),

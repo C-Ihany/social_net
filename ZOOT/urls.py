@@ -24,6 +24,7 @@ from django.contrib.auth import views as auth_views
 
 
 
+from account import views_security as account_security
 from account.views import (
     register_view,
     login_view,
@@ -69,6 +70,11 @@ urlpatterns = [
     # Connexion par numéro : 10 demandes par heure et par adresse IP (envois de codes et essais
     # confondus), en plus des 3 codes par numéro et par heure et des 5 essais par code.
     path('connexion-telephone/', ratelimit('10/h', key='ip')(phone_login_view), name="phone-login"),
+    # Deuxième étape de la connexion (code par e-mail) et sécurité du compte
+    path('login/code/', ratelimit('20/h', key='ip')(account_security.login_code_view), name="login-code"),
+    path('email/confirmer/<str:token>/', account_security.email_verify_confirm, name="email-verify"),
+    path('email/renvoyer/', ratelimit('6/h', key='user')(account_security.email_verify_send), name="email-verify-send"),
+    path('securite/double-authentification/', ratelimit('10/h', key='user')(account_security.two_factor_toggle), name="two-factor"),
     path('logout/', logout_view, name="logout"),
     path('search/', account_search_view, name="search"),
     path('recherche/', global_search_view, name="recherche"),

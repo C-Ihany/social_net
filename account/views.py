@@ -59,6 +59,12 @@ def register_view(request, *args, **kwargs):
 			email = form.cleaned_data.get('email').lower()
 			raw_password = form.cleaned_data.get('password1')
 			account = authenticate(email=email, password=raw_password)
+			if account is not None:
+				# Lien de confirmation de l'adresse (l'inscription ne dépend pas de son envoi)
+				from account import security
+				if not security.send_verification(request, account):
+					from django.contrib import messages
+					messages.info(request, _("Un e-mail vient de vous être envoyé : ouvrez le lien pour confirmer votre adresse."))
 			# authenticate() peut renvoyer None (compte désactivé, backend
 			# indisponible) — login(request, None) lèverait une 500.
 			if account is not None:
@@ -99,6 +105,12 @@ def login_view(request, *args, **kwargs):
 			password = request.POST['password']
 			user = authenticate(email=email, password=password)
 			if user:
+				from account import security
+				if security.needs_second_step(request, user):
+					# Mot de passe bon, appareil inconnu : la connexion attend le code reçu par e-mail
+					security.start_second_step(request, user, destination)
+					security.send_login_code(user)
+					return redirect('login-code')
 				login(request, user)
 				if destination:
 					return redirect(destination)
@@ -364,9 +376,17 @@ def edit_account_view(request, *args, **kwargs):
 
 	context = {}
 	if request.POST:
+		old_email = (account.email or '').lower()
 		form = AccountUpdateForm(request.POST, request.FILES, instance=request.user)
 		if form.is_valid():
-			form.save()
+			saved = form.save()
+			if (saved.email or '').lower() != old_email:
+				# Nouvelle adresse : à reconfirmer (et l'ancienne est prévenue)
+				from account import security
+				from django.contrib import messages
+				security.email_changed(saved, old_email)
+				if not security.send_verification(request, saved):
+					messages.info(request, _("Adresse modifiée : un e-mail vient de partir pour la confirmer."))
 			return redirect('account:view', user_id=account.id)
 		else:
 			context['form'] = form
@@ -392,6 +412,8 @@ def edit_account_view(request, *args, **kwargs):
 	context['phone_countries'] = country_choices(get_language() or 'fr')
 	context['phone_country'] = otp_codes.guess_region(request)
 	context['phone_channels'] = otp_channels()
+	from account import security
+	context['has_real_email'] = security.has_real_email(request.user)
 	return render(request, 'account/edit_account.html', context)
 
 

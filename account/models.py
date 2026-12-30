@@ -127,6 +127,11 @@ class Account(AbstractBaseUser):
 		help_text='Format international E.164 : +indicatif du pays, puis le numéro',
 		db_index=True,
 	)
+	# Adresse e-mail confirmée par le lien reçu (account/security.py)
+	email_verified = models.BooleanField(default=False, verbose_name='E-mail confirmé')
+	email_verified_at = models.DateTimeField(null=True, blank=True, verbose_name='E-mail confirmé le')
+	# Double authentification : un code par e-mail après le mot de passe, sur un nouvel appareil
+	two_factor = models.BooleanField(default=False, verbose_name='Double authentification')
 	phone_verified = models.BooleanField(
 		default=False,
 		verbose_name='Téléphone vérifié',
