@@ -32,6 +32,7 @@
                 {% if restaurant.min_order %} · {% trans "Commande min." %} {{ restaurant.formatted_min_order }}{% endif %}
                 {% if restaurant.phone %} · <i class="material-icons rs-ico" aria-hidden="true">call</i> <a href="tel:{{ restaurant.phone }}" class="rs-link">{{ restaurant.phone }}</a>{% endif %}
             </p>
+            {% if restaurant.is_visible %}<div class="rs-actions rs-actions--sm rs-mt"><button type="button" class="vz-btn vz-btn--sm vz-btn--secondary" data-vz-share data-kind="resto" data-id="" data-url="{{ restaurant.get_absolute_url }}" data-title="{{ restaurant.name }}" data-feed="{% if user.is_authenticated %}{% url 'resto:share' restaurant.slug %}{% endif %}"><span class="material-icons" aria-hidden="true">share</span>{% trans "Partager" %}</button></div>{% endif %}
             {% if is_owner %}
             <div class="rs-actions rs-actions--sm rs-mt">
                 <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'resto:menu_manage' restaurant.slug %}"><i class="material-icons" aria-hidden="true">edit</i> {% trans "Gérer le menu" %}</a>
@@ -59,7 +60,7 @@
     <h2 class="rs-section-title" id="sec-{{ forloop.counter }}">{{ s.name }}</h2>
     <div class="vz-grid vz-grid--wide">
         {% for it in s.items %}
-        <div class="vz-card vz-card--row vz-card--link rs-dish">
+        <div class="vz-card vz-card--row vz-card--link rs-dish" id="plat-{{ it.pk }}">
             {% if it.image %}<img class="vz-card__avatar vz-card__avatar--lg vz-card__avatar--sq" src="{{ it.image.url }}" alt="{{ it.name }}" loading="lazy">{% else %}<div class="vz-card__avatar vz-card__avatar--lg vz-card__avatar--sq rs-avatar-ph"><i class="material-icons" aria-hidden="true">restaurant</i></div>{% endif %}
             <div class="vz-card__body">
                 <h3 class="vz-card__title">{{ it.name }}</h3>
@@ -68,6 +69,7 @@
                 <span class="vz-card__price">{{ it.formatted_price }}{% if it.option_groups.all %}<small>{% trans "personnalisable" %}</small>{% endif %}</span>
             </div>
             <div class="vz-card__actions vz-card__actions--end">
+                {% if restaurant.is_visible %}<button type="button" class="vz-btn vz-btn--sm vz-btn--ghost vz-btn--icon rs-dish-share" data-vz-share data-kind="plat" data-id="{{ it.pk }}" data-url="{{ restaurant.get_absolute_url }}#plat-{{ it.pk }}" data-title="{{ it.name }} — {{ restaurant.name }}" data-feed="{% if user.is_authenticated %}{% url 'resto:share' restaurant.slug %}{% endif %}" aria-label="{% blocktrans with n=it.name %}Partager {{ n }}{% endblocktrans %}"><span class="material-icons" aria-hidden="true">share</span></button>{% endif %}
                 {# Le bouton couvre toute la carte (::after) : la carte entière se touche, au clavier comme au doigt #}
                 <button class="vz-btn vz-btn--primary vz-btn--icon vz-btn--sm rs-dish-open" type="button" onclick="rsOpenItem({{ it.pk }})" aria-label="{% blocktrans with n=it.name %}Ajouter {{ n }} au panier{% endblocktrans %}"><i class="material-icons" aria-hidden="true">add</i></button>
             </div>

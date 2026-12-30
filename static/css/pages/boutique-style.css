@@ -395,3 +395,6 @@ a.bq-line__name:hover { color: var(--accent); }
 .bq-review__replyform { display: grid; gap: .5rem; width: 100%; justify-items: start; }
 .bq-review__replyform textarea, .bq-review-form textarea { width: 100%; }
 .bq-review__flag { background: none; border: 0; padding: 0; font-size: .78rem; color: var(--text-muted); cursor: pointer; text-decoration: underline; }
+
+/* Partage d'un rayon : petit bouton au-dessus de ses articles */
+.bq-rayon__tools { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }

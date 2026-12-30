@@ -654,3 +654,64 @@
     document.addEventListener('touchend', end, { passive: true });
     document.addEventListener('touchcancel', function () { pulling = false; dist = 0; reset(); }, { passive: true });
 })();
+
+
+/* ── Bouton « Partager » générique : <button data-vz-share data-url data-title
+      data-feed="adresse POST du partage dans le fil" data-kind data-id>.
+      Ouvre un menu : mon fil Vazimba, Facebook, WhatsApp, copier le lien, autres applications. ── */
+(function () {
+    'use strict';
+    function csrf() {
+        var m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+        if (m) return decodeURIComponent(m[1]);
+        var i = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        return i ? i.value : '';
+    }
+    function label(key, fallback) {
+        var t = (window.VZ_I18N && window.VZ_I18N[key]) || '';
+        return t || fallback;
+    }
+    function toFeed(btn) {
+        var fd = new FormData();
+        fd.append('kind', btn.dataset.kind || '');
+        fd.append('id', btn.dataset.id || '');
+        fd.append('csrfmiddlewaretoken', csrf());
+        fetch(btn.dataset.feed, { method: 'POST', body: fd, credentials: 'same-origin',
+                                  headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (d) {
+                if (window.vzToast) window.vzToast(d.message || d.error || label('shareError', 'Le partage a échoué.'), d.ok ? 'success' : 'error');
+            })
+            .catch(function () { if (window.vzToast) window.vzToast(label('shareError', 'Le partage a échoué.'), 'error'); });
+    }
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest && event.target.closest('[data-vz-share]');
+        if (!btn) return;
+        event.preventDefault();
+        var url = btn.dataset.url || location.href;
+        try { url = new URL(url, location.href).href; } catch (e) {}
+        var title = btn.dataset.title || document.title;
+        var items = [];
+        if (btn.dataset.feed) {
+            items.push({ icon: 'dynamic_feed', label: label('shareFeed', 'Dans mon fil Vazimba'), onClick: function () {
+                var go = function () { toFeed(btn); };
+                if (window.vzConfirm) {
+                    window.vzConfirm({ text: label('shareFeedConfirm', 'Publier ce partage dans votre fil ?'), confirmText: label('shareVerb', 'Partager') })
+                        .then(function (yes) { if (yes) go(); });
+                } else { go(); }
+            } });
+            items.push('sep');
+        }
+        items.push({ icon: 'facebook', label: 'Facebook', onClick: function () {
+            window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), '_blank', 'noopener');
+        } });
+        items.push({ icon: 'chat', label: 'WhatsApp', onClick: function () {
+            window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank', 'noopener');
+        } });
+        items.push({ icon: 'link', label: label('copyLink', 'Copier le lien'), onClick: function () { window.vzCopy(url); } });
+        if (navigator.share || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share)) {
+            items.push({ icon: 'ios_share', label: label('shareOther', 'Autres applications…'), onClick: function () { window.vzShare({ title: title, url: url }); } });
+        }
+        window.vzMenu(btn, items, { title: label('shareVerb', 'Partager') });
+    });
+})();

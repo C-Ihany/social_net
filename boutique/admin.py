@@ -49,11 +49,11 @@ class ProductPhotoInline(admin.TabularInline):
 
 @admin.register(ShopReview)
 class ShopReviewAdmin(admin.ModelAdmin):
-    list_display = ('shop', 'author', 'rating', 'is_hidden', 'updated_at')
+    list_display = ('shop', 'product', 'author', 'rating', 'is_hidden', 'updated_at')
     list_filter = ('is_hidden', 'rating')
     list_editable = ('is_hidden',)
     search_fields = ('shop__name', 'author__username', 'comment', 'reply')
-    raw_id_fields = ('shop', 'author')
+    raw_id_fields = ('shop', 'product', 'author')
 
 
 @admin.register(Product)

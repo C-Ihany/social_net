@@ -9420,3 +9420,45 @@ msgstr "Tsy afaka mamafa ity lahatsoratra ity ianao."
 
 msgid "La vérification du numéro par SMS n'est pas encore disponible. Elle arrive bientôt."
 msgstr "Mbola tsy misy ny fanamarinana laharana amin'ny SMS. Ho avy tsy ho ela."
+
+msgid "Partager ce rayon"
+msgstr "Zarao ity sokajy ity"
+
+msgid "Partager %(n)s"
+msgstr "Zarao %(n)s"
+
+msgid "Dans mon fil Vazimba"
+msgstr "Ao amin'ny pejiko Vazimba"
+
+msgid "Publier ce partage dans votre fil ?"
+msgstr "Havoaka ao amin'ny pejinao ve ity?"
+
+msgid "Autres applications…"
+msgstr "Fampiharana hafa…"
+
+msgid "Le partage a échoué."
+msgstr "Tsy nety ny fizarana."
+
+msgid "Vous l’avez déjà partagé aujourd’hui."
+msgstr "Efa nozarainao androany io."
+
+msgid "Voir sur Vazimba"
+msgstr "Jereo ao amin'ny Vazimba"
+
+msgid "Partagé dans votre fil."
+msgstr "Voazara ao amin'ny pejinao."
+
+msgid "Cette boutique n’est pas encore publiée."
+msgstr "Mbola tsy navoaka ity fivarotana ity."
+
+msgid "Rayon « %(r)s » de la boutique %(s)s"
+msgstr "Sokajy « %(r)s » ao amin'ny fivarotana %(s)s"
+
+msgid "Boutique %(s)s"
+msgstr "Fivarotana %(s)s"
+
+msgid "Restaurant %(s)s"
+msgstr "Trano fisakafoanana %(s)s"
+
+msgid "Pas encore d'avis sur cet article."
+msgstr "Mbola tsy misy hevitra momba ity entana ity."

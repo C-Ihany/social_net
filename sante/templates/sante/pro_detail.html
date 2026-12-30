@@ -6,6 +6,7 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/pages/sante-style.css' %}">
+{% load vz_tags %}{% vz_og pro.display_name pro.speciality_label pro.photo 'profile' %}
 {% endblock %}
 
 {% block content %}
@@ -57,13 +58,14 @@
             {% endif %}
         </dl>
         {% if pro.bio %}<p class="sn-profile__bio vz-usertext">{{ pro.bio }}</p>{% endif %}
-        {% if user.is_authenticated and not owner %}
         <div class="vz-btn-row">
+            {% if user.is_authenticated and not owner %}
             <button type="button" class="vz-btn vz-btn--secondary vz-btn--sm" onclick="createOrReturnPrivateChat('{{ pro.user_id }}')">
                 <span class="material-icons" aria-hidden="true">chat_bubble_outline</span>{% trans "Envoyer un message" %}
             </button>
+            {% endif %}
+            {% if pro.is_public %}<button type="button" class="vz-btn vz-btn--sm vz-btn--secondary" data-vz-share data-kind="pro" data-id="" data-url="{{ pro.get_absolute_url }}" data-title="{{ pro.display_name }} — {{ pro.speciality_label }}" data-feed="{% if user.is_authenticated %}{% url 'sante:share' pro.pk %}{% endif %}"><span class="material-icons" aria-hidden="true">share</span>{% trans "Partager" %}</button>{% endif %}
         </div>
-        {% endif %}
     </section>
 
     <section class="vz-card vz-card--panel" id="rendez-vous">

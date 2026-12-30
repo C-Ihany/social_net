@@ -162,6 +162,9 @@ def apply_product_ref(post, user, ref, clear_if_empty=False):
     ref = (ref or '').strip()
     if not ref and not clear_if_empty:
         return
+    # L'article d'une autre boutique, partagé dans son fil : on le garde quand le post est corrigé.
+    if ref and ref == 'boutique:%s' % post.shop_product_id:
+        return
     annonce, item = resolve_product_ref(user, ref) if ref else (None, None)
     shop_product = None
     if ref.startswith('boutique:') and ref[9:].isdigit():

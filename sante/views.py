@@ -344,3 +344,19 @@ def accepter(request):
             return redirect(target)
         error = _("Cochez la case pour continuer.")
     return render(request, 'sante/accepter.html', {'next': target, 'error': error})
+
+
+# ── Partage dans son fil ──────────────────────────────────────────────────────
+
+@login_required
+@require_POST
+def share_to_feed(request, pk):
+    """Partage la fiche publique d'un professionnel dans le fil du membre."""
+    from post.sharing import share_in_feed, share_response
+    pro = get_object_or_404(Practitioner, pk=pk)
+    if not pro.is_public:
+        raise Http404()
+    text = '%s — %s' % (pro.display_name, pro.speciality_label)
+    if pro.place:
+        text += ' (%s)' % pro.place
+    return share_response(*share_in_feed(request.user, pro.get_absolute_url(), text, pro.photo))

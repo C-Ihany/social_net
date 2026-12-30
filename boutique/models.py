@@ -238,7 +238,7 @@ class Shop(models.Model):
     def rating(self):
         """Note moyenne et nombre d'avis visibles : {'avg': 4.6, 'count': 12} (avg None sans avis)."""
         if not hasattr(self, '_rating'):
-            data = self.reviews.filter(is_hidden=False).aggregate(avg=models.Avg('rating'), count=models.Count('id'))
+            data = self.reviews.filter(is_hidden=False, product__isnull=True).aggregate(avg=models.Avg('rating'), count=models.Count('id'))
             self._rating = {'avg': round(data['avg'], 1) if data['avg'] is not None else None, 'count': data['count']}
         return self._rating
 
@@ -302,6 +302,14 @@ class Product(models.Model):
     @property
     def formatted_price(self):
         return _fmt(self.price, self.shop.currency)
+
+    @property
+    def rating(self):
+        """Note moyenne et nombre d'avis visibles sur cet article (comme Shop.rating)."""
+        if not hasattr(self, '_rating'):
+            data = self.reviews.filter(is_hidden=False).aggregate(avg=models.Avg('rating'), count=models.Count('id'))
+            self._rating = {'avg': round(data['avg'], 1) if data['avg'] is not None else None, 'count': data['count']}
+        return self._rating
 
     @property
     def is_service(self):
@@ -796,6 +804,9 @@ class ShopReview(models.Model):
     MAX_LENGTH = 1000
 
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='reviews', verbose_name=_('Boutique'))
+    # Vide : avis sur la boutique. Rempli : avis sur cet article (il ne compte pas dans la note de la boutique).
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, null=True, blank=True,
+                                related_name='reviews', verbose_name=_('Article'))
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                                related_name='shop_reviews', verbose_name=_('Auteur'))
     rating = models.PositiveSmallIntegerField(verbose_name=_('Note'))
@@ -811,7 +822,12 @@ class ShopReview(models.Model):
         ordering = ['-updated_at']
         verbose_name = _('Avis sur une boutique')
         verbose_name_plural = _('Avis sur les boutiques')
-        constraints = [models.UniqueConstraint(fields=['shop', 'author'], name='boutique_one_review_per_member')]
+        constraints = [
+            models.UniqueConstraint(fields=['shop', 'author'], condition=models.Q(product__isnull=True),
+                                    name='boutique_one_review_per_member'),
+            models.UniqueConstraint(fields=['product', 'author'], condition=models.Q(product__isnull=False),
+                                    name='boutique_one_product_review_per_member'),
+        ]
 
     def __str__(self):
-        return f'{self.author} → {self.shop} : {self.rating}/5'
+        return f'{self.author} → {self.product or self.shop} : {self.rating}/5'

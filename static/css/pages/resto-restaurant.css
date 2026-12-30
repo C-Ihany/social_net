@@ -35,3 +35,6 @@
 .rs-opt-mark { width: 18px; text-align: center; color: var(--success); }
 .rs-opt-mark .material-icons { font-size: 1rem; vertical-align: -.2em; }
 .rs-extras-title { margin: .5rem 0 .2rem; font-size: .8rem; }
+
+/* Partage d un plat : au-dessus de la zone cliquable qui couvre la carte */
+.rs-dish-share { position: relative; z-index: 1; }

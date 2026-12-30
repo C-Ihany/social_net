@@ -12,6 +12,7 @@ urlpatterns = [
     path('pro/<int:pk>/',                   views.pro_detail,  name='pro'),
     path('pro/<int:pk>/rendez-vous/',       ratelimit('15/h')(views.book), name='book'),
     path('pro/<int:pk>/justificatif/',      views.licence,     name='licence'),
+    path('pro/<int:pk>/partager/',          ratelimit('20/h')(views.share_to_feed), name='share'),
     path('mes-rendez-vous/',                views.mes_rdv,     name='mes_rdv'),
     path('mes-rendez-vous/<int:pk>/annuler/', ratelimit('20/h')(views.rdv_cancel), name='rdv_cancel'),
     path('document/<int:pk>/',              ratelimit('120/m', methods=('GET',))(views.document), name='document'),

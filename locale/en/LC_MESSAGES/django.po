@@ -9341,3 +9341,45 @@ msgstr "You cannot delete this post."
 
 msgid "La vérification du numéro par SMS n'est pas encore disponible. Elle arrive bientôt."
 msgstr "Phone number verification by SMS is not available yet. It is coming soon."
+
+msgid "Partager ce rayon"
+msgstr "Share this section"
+
+msgid "Partager %(n)s"
+msgstr "Share %(n)s"
+
+msgid "Dans mon fil Vazimba"
+msgstr "In my Vazimba feed"
+
+msgid "Publier ce partage dans votre fil ?"
+msgstr "Publish this share in your feed?"
+
+msgid "Autres applications…"
+msgstr "Other apps…"
+
+msgid "Le partage a échoué."
+msgstr "Sharing failed."
+
+msgid "Vous l’avez déjà partagé aujourd’hui."
+msgstr "You already shared it today."
+
+msgid "Voir sur Vazimba"
+msgstr "View on Vazimba"
+
+msgid "Partagé dans votre fil."
+msgstr "Shared in your feed."
+
+msgid "Cette boutique n’est pas encore publiée."
+msgstr "This shop is not published yet."
+
+msgid "Rayon « %(r)s » de la boutique %(s)s"
+msgstr "Section “%(r)s” of the shop %(s)s"
+
+msgid "Boutique %(s)s"
+msgstr "Shop %(s)s"
+
+msgid "Restaurant %(s)s"
+msgstr "Restaurant %(s)s"
+
+msgid "Pas encore d'avis sur cet article."
+msgstr "No reviews on this item yet."

@@ -2,13 +2,13 @@
 <section class="bq-reviews" id="avis" aria-labelledby="bq-reviews-title">
     <div class="bq-reviews__head">
         <h2 class="bq-rayon__title" id="bq-reviews-title">{% trans "Avis" %}</h2>
-        {% if shop.rating.count %}
-        <p class="bq-reviews__avg"><span class="material-icons" aria-hidden="true">star</span><strong>{{ shop.rating.avg }}</strong> / 5 · {% blocktrans count n=shop.rating.count %}{{ n }} avis{% plural %}{{ n }} avis{% endblocktrans %}</p>
+        {% if review_rating.count %}
+        <p class="bq-reviews__avg"><span class="material-icons" aria-hidden="true">star</span><strong>{{ review_rating.avg }}</strong> / 5 · {% blocktrans count n=review_rating.count %}{{ n }} avis{% plural %}{{ n }} avis{% endblocktrans %}</p>
         {% endif %}
     </div>
 
     {% if can_review %}
-    <form class="vz-card vz-card--panel bq-review-form" method="post" action="{% url 'boutique:shop_review' shop.slug %}">
+    <form class="vz-card vz-card--panel bq-review-form" method="post" action="{{ review_url }}">
         {% csrf_token %}
         <fieldset class="bq-stars">
             <legend>{% if my_review %}{% trans "Votre avis" %}{% else %}{% trans "Donnez votre avis" %}{% endif %}</legend>
@@ -73,6 +73,6 @@
     </ul>
     {% if more_reviews %}<a class="vz-btn vz-btn--secondary vz-btn--sm" href="?avis=tous#avis">{% trans "Voir tous les avis" %}</a>{% endif %}
     {% elif not can_review or is_owner %}
-    <p class="bq-muted">{% trans "Pas encore d'avis sur cette boutique." %}</p>
+    <p class="bq-muted">{% if review_product %}{% trans "Pas encore d'avis sur cet article." %}{% else %}{% trans "Pas encore d'avis sur cette boutique." %}{% endif %}</p>
     {% endif %}
 </section>

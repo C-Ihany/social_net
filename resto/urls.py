@@ -1,4 +1,5 @@
 from django.urls import path
+from ZOOT.ratelimit import ratelimit
 from . import views
 
 app_name = 'resto'
@@ -7,7 +8,8 @@ urlpatterns = [
     # ── Client ─────────────────────────────────────────────────────────────────
     path('',                                  views.resto_index,      name='index'),
     path('r/<slug:slug>/',                    views.restaurant_detail, name='restaurant'),
-    path('r/<slug:slug>/plat/<int:item_pk>/', views.item_options,     name='item_options'),   # AJAX (JSON)
+    path('r/<slug:slug>/plat/<int:item_pk>/', views.item_options,     name='item_options'),
+    path('r/<slug:slug>/partager/',           ratelimit('20/h')(views.share_to_feed), name='share'),   # AJAX (JSON)
     path('panier/',                           views.cart_view,        name='cart'),
     path('panier/ajouter/<int:item_pk>/',     views.cart_add,         name='cart_add'),       # AJAX POST
     path('panier/ligne/<int:line_pk>/',       views.cart_update_line, name='cart_update'),    # AJAX POST

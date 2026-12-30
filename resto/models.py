@@ -147,6 +147,10 @@ class Restaurant(models.Model):
         super().save(*args, **kwargs)
 
     # ── Helpers ───────────────────────────────────────────────────────────────
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('resto:restaurant', args=[self.slug])
+
     @property
     def is_visible(self):
         return self.is_approved and self.is_active

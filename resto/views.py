@@ -1092,3 +1092,25 @@ def courier_take(request, number):
             reverse('resto:vendor_orders', kwargs={'slug': order.restaurant.slug}), order)
     messages.success(request, _('Commande %(n)s prise en charge. Bonne route !') % {'n': order.number})
     return redirect('resto:order', number=order.number)
+
+
+# ── Partage dans son fil ──────────────────────────────────────────────────────
+
+@login_required
+@require_POST
+def share_to_feed(request, slug):
+    """Partage un restaurant ou un de ses plats dans le fil du membre."""
+    from post.sharing import share_in_feed, share_response
+    restaurant = get_object_or_404(Restaurant, slug=slug)
+    if not restaurant.is_visible:
+        raise Http404
+    ident = request.POST.get('id') or ''
+    if request.POST.get('kind') == 'plat':
+        item = get_object_or_404(MenuItem, pk=int(ident) if ident.isdigit() else 0,
+                                 restaurant=restaurant, is_available=True)
+        return share_response(*share_in_feed(
+            request.user, '%s#plat-%d' % (restaurant.get_absolute_url(), item.pk),
+            '%s — %s' % (item.name, item.formatted_price), item.image, menu_item=item))
+    return share_response(*share_in_feed(
+        request.user, restaurant.get_absolute_url(), _('Restaurant %(s)s') % {'s': restaurant.name},
+        restaurant.banner or restaurant.logo))

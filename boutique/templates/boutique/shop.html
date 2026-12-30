@@ -2,7 +2,7 @@
 {% load static i18n %}
 {% block page_title %}{{ shop.name }} — {% trans "Boutiques" %} — Vazimba{% endblock %}
 {% block meta_description %}{{ shop.description|default:shop.name|truncatechars:150 }}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% load vz_tags %}{% firstof shop.description shop.name as bq_og_desc %}{% if shop.banner %}{% vz_og shop.name bq_og_desc shop.banner %}{% else %}{% vz_og shop.name bq_og_desc shop.logo %}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="bq-wrap bq-wrap--wide{% if user.is_authenticated and not is_owner %} bq-wrap--cartbar{% endif %}">
@@ -29,7 +29,9 @@
             {% if shop.logo %}<img class="bq-shop__logo" src="{{ shop.logo.url }}" alt="">{% else %}<span class="bq-shop__logo bq-shop__logo--ph" aria-hidden="true"><i class="material-icons">{{ shop.icon }}</i></span>{% endif %}
             <p class="bq-shop__cat">{{ shop.get_category_display }}{% if not shop.is_open %} · <strong>{% trans "Commandes suspendues" %}</strong>{% endif %}
                 {% if shop.rating.count %}<a class="bq-rating" href="#avis"><span class="material-icons" aria-hidden="true">star</span>{{ shop.rating.avg }}<span class="bq-rating__n">({% blocktrans count n=shop.rating.count %}{{ n }} avis{% plural %}{{ n }} avis{% endblocktrans %})</span></a>{% endif %}</p>
-            {% if not is_owner %}
+            {% if is_owner %}
+            <div class="bq-shop__actions"><button type="button" class="vz-btn vz-btn--sm vz-btn--secondary" data-vz-share data-kind="shop" data-id="" data-url="{{ shop.get_absolute_url }}" data-title="{{ shop.name }}" data-feed="{% if user.is_authenticated %}{% url 'boutique:share' shop.slug %}{% endif %}"><span class="material-icons" aria-hidden="true">share</span>{% trans "Partager" %}</button></div>
+            {% else %}
             <div class="bq-shop__actions">
                 {% if user.is_authenticated %}
                 <form method="post" action="{% url 'boutique:shop_follow' shop.slug %}">{% csrf_token %}
@@ -41,6 +43,7 @@
                 <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'chat:private-chat-room' %}?user_id={{ shop.owner_id }}" title="{% trans 'Écrire à la boutique' %}"><span class="material-icons" aria-hidden="true">chat</span>{% trans "Écrire" %}</a>
                 {% endif %}
                 {% if shop.whatsapp_number %}<a class="vz-btn vz-btn--sm vz-btn--whatsapp" href="https://wa.me/{{ shop.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+                <button type="button" class="vz-btn vz-btn--sm vz-btn--secondary" data-vz-share data-kind="shop" data-id="" data-url="{{ shop.get_absolute_url }}" data-title="{{ shop.name }}" data-feed="{% if user.is_authenticated %}{% url 'boutique:share' shop.slug %}{% endif %}"><span class="material-icons" aria-hidden="true">share</span>{% trans "Partager" %}</button>
                 {% if user.is_authenticated %}<button type="button" class="vz-btn vz-btn--sm vz-btn--icon vz-btn--muted" onclick="openReportModal('shop','{{ shop.pk }}')" aria-label="{% trans 'Signaler cette boutique' %}" title="{% trans 'Signaler' %}"><span class="material-icons" aria-hidden="true">flag</span></button>{% endif %}
             </div>
             {% endif %}
@@ -77,6 +80,7 @@
     {% for g in groups %}
     <section class="bq-rayon" id="rayon-{{ g.section.pk|default:'0' }}">
         {% if has_sections %}<h2 class="bq-rayon__title">{% if g.section %}{{ g.section.name }}{% else %}{% trans "Autres articles" %}{% endif %}</h2>{% endif %}
+        {% if has_sections and g.section %}<div class="bq-rayon__tools"><button type="button" class="vz-btn vz-btn--sm vz-btn--ghost bq-rayon__share" data-vz-share data-kind="rayon" data-id="{{ g.section.pk }}" data-url="{{ shop.get_absolute_url }}#rayon-{{ g.section.pk }}" data-title="{{ g.section.name }} — {{ shop.name }}" data-feed="{% if user.is_authenticated %}{% url 'boutique:share' shop.slug %}{% endif %}"><span class="material-icons" aria-hidden="true">share</span>{% trans "Partager ce rayon" %}</button></div>{% endif %}
         <div class="vz-grid">
             {% for p in g.products %}{% include 'boutique/_product_card.html' with can_add=cart_can_add %}{% endfor %}
         </div>

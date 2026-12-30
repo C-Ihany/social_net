@@ -2,7 +2,7 @@
 {% load static i18n %}
 {% block page_title %}{{ product.name }} — {{ shop.name }} — Vazimba{% endblock %}
 {% block meta_description %}{{ product.description|default:product.name|truncatechars:150 }}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/boutique-style.css' %}">{% load vz_tags %}{% firstof product.description product.name as bq_og_desc %}{% vz_og product.name bq_og_desc product.image 'product' %}{% endblock %}
 
 {% block content %}
 <div class="bq-wrap bq-wrap--wide{% if user.is_authenticated and not is_owner %} bq-wrap--cartbar{% endif %}">
@@ -31,7 +31,9 @@
             {% elif not product.in_stock %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--danger">{% trans "Épuisé" %}</span>
             {% elif product.low_stock %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--warning">{% blocktrans with n=product.stock %}Plus que {{ n }} en stock{% endblocktrans %}</span>
             {% else %}<span class="vz-chip vz-chip--sm vz-chip--static vz-chip--success"><span class="material-icons" aria-hidden="true">check</span>{% trans "Disponible" %}</span>{% endif %}
+            {% if product.rating.count %}<a class="bq-rating" href="#avis"><span class="material-icons" aria-hidden="true">star</span>{{ product.rating.avg }}<span class="bq-rating__n">({{ product.rating.count }})</span></a>{% endif %}
             {% if product.description %}<p class="bq-sheet__desc vz-usertext">{{ product.description }}</p>{% endif %}
+            {% if product.is_available and shop.is_visible %}<button type="button" class="vz-btn vz-btn--sm vz-btn--secondary" data-vz-share data-kind="product" data-id="{{ product.pk }}" data-url="{{ product.get_absolute_url }}" data-title="{{ product.name }} — {{ shop.name }}" data-feed="{% if user.is_authenticated %}{% url 'boutique:share' shop.slug %}{% endif %}"><span class="material-icons" aria-hidden="true">share</span>{% trans "Partager" %}</button>{% endif %}
 
             {% if is_owner %}
             <a class="vz-btn vz-btn--secondary" href="{% url 'boutique:product_edit' shop.slug product.pk %}"><span class="material-icons" aria-hidden="true">edit</span>{% trans "Modifier l'article" %}</a>
@@ -78,6 +80,8 @@
         </ul>
     </section>
     {% endif %}{% endwith %}
+
+    {% include 'boutique/_reviews.html' %}
 
     {% if others %}
     <section class="bq-rayon">
