@@ -207,3 +207,5 @@ main#contenu-principal { padding: 0 !important; margin: 0 !important; max-width:
 .vf-cs-like:active { transform: scale(.9); }
 .vf-cs-like.is-liked { color: var(--danger); }
 .vf-cs-like [hidden] { display: none; }
+
+.vf-act[hidden] { display: none; }

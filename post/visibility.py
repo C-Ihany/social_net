@@ -94,3 +94,9 @@ def get_visible_post_or_404(viewer, pk, qs=None):
     if post is None:
         raise Http404("Post introuvable.")
     return post
+
+
+def can_manage_post(user, post):
+    """Qui peut modifier ou supprimer un post : son auteur seulement, y compris
+    pour un post de page ou de groupe (choix du propriétaire, 2026-12-30)."""
+    return bool(getattr(user, 'is_authenticated', False)) and post.author_id == user.pk

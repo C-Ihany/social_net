@@ -30,7 +30,7 @@ from .models import Post, Repost, Continent, Country, Follow, Comment, Reaction,
 from friend.models import FriendList
 from personal.models import HeroSettings
 from .media_utils import store_post_media
-from .visibility import get_visible_post_or_404, visible_posts, unsealed
+from .visibility import get_visible_post_or_404, visible_posts, unsealed, can_manage_post
 from .products import attach_products, apply_product_ref, user_products
 
 # Import différé pour éviter les imports circulaires
@@ -664,8 +664,9 @@ class UpdatePostView(LoginRequiredMixin, UpdateView):
 
     def dispatch(self, request, *args, **kwargs):
         post = get_object_or_404(Post, pk=kwargs["pk"])
-        if post.author != request.user:
-            return HttpResponse("Vous ne pouvez pas modifier ce post.", status=403)
+        if not can_manage_post(request.user, post):
+            return HttpResponse(_("Vous ne pouvez pas modifier ce post."), status=403)
+        self._was_published = post.status == Post.STATUS_PUBLISHED
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -674,7 +675,7 @@ class UpdatePostView(LoginRequiredMixin, UpdateView):
             ctx['existing_media'] = list(PostMedia.objects.filter(post=self.object).order_by('order'))
         except Exception:
             ctx['existing_media'] = []
-        ctx['my_products'] = user_products(self.request.user)
+        ctx['my_products'] = user_products(self.object.author)
         post = self.object
         ctx['current_product'] = ('boutique:%d' % post.shop_product_id if post.shop_product_id
                                   else 'bazar:%d' % post.annonce_id if post.annonce_id
@@ -685,9 +686,16 @@ class UpdatePostView(LoginRequiredMixin, UpdateView):
         # Un brouillon édité peut être publié depuis le formulaire (action=publish).
         if self.request.POST.get('action') == 'publish' and form.instance.status == Post.STATUS_DRAFT:
             form.instance.status = Post.STATUS_PUBLISHED
+        changed = bool(form.changed_data)
         response = super().form_valid(form)
         post = self.object
-        apply_product_ref(post, self.request.user, self.request.POST.get('product'), clear_if_empty=True)
+        apply_product_ref(post, post.author, self.request.POST.get('product'), clear_if_empty=True)
+        if (self.request.POST.getlist('delete_media') or self.request.FILES.getlist('media_files')):
+            changed = True
+        # « Modifié » : seulement pour un post déjà publié avant cette correction.
+        if changed and self._was_published:
+            post.edited_at = timezone.now()
+            post.save(update_fields=['edited_at'])
 
         # Supprimer les médias cochés
         delete_ids = self.request.POST.getlist('delete_media')
@@ -740,7 +748,9 @@ def publish_draft(request, pk):
 @require_POST
 def delete_post_now(request, pk):
     """Supprime un post de l'utilisateur (POST, après confirmation côté client)."""
-    post = get_object_or_404(Post, pk=pk, author=request.user)
+    post = get_object_or_404(Post, pk=pk)
+    if not can_manage_post(request.user, post):
+        raise Http404
     was_draft = post.status in (Post.STATUS_DRAFT, Post.STATUS_SCHEDULED)
     post.delete()
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -761,8 +771,8 @@ class DeletePostView(LoginRequiredMixin, DeleteView):
 
     def dispatch(self, request, *args, **kwargs):
         post = get_object_or_404(Post, pk=kwargs["pk"])
-        if post.author != request.user:
-            return HttpResponse("Vous ne pouvez pas supprimer ce post.", status=403)
+        if not can_manage_post(request.user, post):
+            return HttpResponse(_("Vous ne pouvez pas supprimer ce post."), status=403)
         return super().dispatch(request, *args, **kwargs)
 
 

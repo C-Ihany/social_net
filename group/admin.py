@@ -1,6 +1,9 @@
 from django.contrib import admin
 
-from .models import Group, GroupMembership
+from django.db.models import Count
+from django.utils.html import format_html
+
+from .models import Group, GroupMembership, Page
 
 
 class GroupMembershipInline(admin.TabularInline):
@@ -11,11 +14,56 @@ class GroupMembershipInline(admin.TabularInline):
 
 @admin.register(Group)
 class GroupAdmin(admin.ModelAdmin):
-    list_display = ('name', 'kind', 'creator', 'category', 'privacy', 'member_count', 'created_at')
-    list_filter = ('kind', 'category', 'privacy', 'created_at')
+    """Les groupes seulement : les pages ont leur propre rubrique (PageAdmin)."""
+    list_display = ('name', 'creator', 'category', 'privacy', 'member_count', 'created_at')
+    list_filter = ('category', 'privacy', 'created_at')
     search_fields = ('name', 'description', 'creator__username')
     prepopulated_fields = {'slug': ('name',)}
+    raw_id_fields = ('creator',)
     inlines = [GroupMembershipInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(kind=Group.KIND_GROUP)
+
+
+@admin.register(Page)
+class PageAdmin(admin.ModelAdmin):
+    list_display = ('name', 'creator', 'category', 'followers', 'publications', 'comments_open', 'created_at', 'on_site')
+    list_filter = ('category', 'comments_open', 'created_at')
+    search_fields = ('name', 'description', 'slug', 'creator__username', 'creator__email')
+    raw_id_fields = ('creator',)
+    readonly_fields = ('created_at', 'on_site')
+    date_hierarchy = 'created_at'
+    fields = ('name', 'slug', 'description', 'avatar', 'cover', 'creator', 'category', 'region',
+              'comments_open', 'created_at', 'on_site')
+    inlines = [GroupMembershipInline]
+
+    def get_queryset(self, request):
+        return (super().get_queryset(request).filter(kind=Group.KIND_PAGE)
+                .annotate(_followers=Count('memberships', distinct=True),
+                          _posts=Count('posts', distinct=True)))
+
+    def save_model(self, request, obj, form, change):
+        obj.kind = Group.KIND_PAGE
+        obj.privacy = Group.PUBLIC
+        super().save_model(request, obj, form, change)
+        # Le créateur administre sa page (comme à la création depuis le site).
+        GroupMembership.objects.get_or_create(
+            group=obj, user=obj.creator, defaults={'role': GroupMembership.ADMIN})
+
+    @admin.display(description='Abonnés', ordering='_followers')
+    def followers(self, obj):
+        return obj._followers
+
+    @admin.display(description='Publications', ordering='_posts')
+    def publications(self, obj):
+        return obj._posts
+
+    @admin.display(description='Sur le site')
+    def on_site(self, obj):
+        if not obj.pk:
+            return '—'
+        return format_html('<a href="{}" target="_blank" rel="noopener">Voir la page</a>', obj.get_absolute_url())
 
 
 @admin.register(GroupMembership)

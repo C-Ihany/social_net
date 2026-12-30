@@ -168,6 +168,16 @@ class Group(models.Model):
         return self._image_url(self.avatar)
 
 
+class Page(Group):
+    """Les pages (artistes, marques, associations) : même table que les groupes,
+    présentées à part dans l'administration."""
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Page'
+        verbose_name_plural = 'Pages'
+
+
 class GroupMembership(models.Model):
     ADMIN     = 'admin'
     MODERATOR = 'moderator'

@@ -66,7 +66,7 @@ class EditForm(ModeratedTextMixin, forms.ModelForm):
         model = Post
         fields = ('title', 'body', 'header_image', 'video', 'file')
         widgets = {
-            'title':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Titre')}),
+            'title':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Titre (facultatif)')}),
             'body':         forms.Textarea(attrs={'class': 'form-control'}),
             'header_image': forms.FileInput(attrs={'class': 'form-control', 'accept': ACCEPTED_IMAGES}),
             'video':        forms.FileInput(attrs={'class': 'form-control', 'accept': ACCEPTED_VIDEOS}),

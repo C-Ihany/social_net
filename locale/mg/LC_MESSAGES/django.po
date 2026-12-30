@@ -9408,3 +9408,12 @@ msgstr "Ajanony"
 
 msgid "Confirmez votre adresse e-mail pour protéger votre compte."
 msgstr "Hamafiso ny adiresy mailakao hiarovana ny kaontinao."
+
+msgid "Modifié"
+msgstr "Novaina"
+
+msgid "Vous ne pouvez pas modifier ce post."
+msgstr "Tsy afaka manova ity lahatsoratra ity ianao."
+
+msgid "Vous ne pouvez pas supprimer ce post."
+msgstr "Tsy afaka mamafa ity lahatsoratra ity ianao."

@@ -250,3 +250,41 @@ class NearbyTabTests(Base):
     def test_no_tab_without_location(self):
         html = self.client.get(reverse('post:post-view') + '?tab=feed').content.decode()
         self.assertNotIn('?tab=region', html)
+
+
+class EditedMarkTests(TestCase):
+    """Un post publié puis corrigé porte la mention « Modifié » ; seul son auteur le corrige."""
+
+    def setUp(self):
+        from account.models import Account
+        self.me = Account.objects.create_user(email='ed1@test.mg', username='ed1', password='x12345678')
+        self.other = Account.objects.create_user(email='ed2@test.mg', username='ed2', password='x12345678')
+        self.post = Post.objects.create(author=self.me, title='', body='avant')
+
+    def test_edit_marks_post(self):
+        self.client.force_login(self.me)
+        url = reverse('post:edit-post', args=[self.post.pk])
+        self.client.post(url, {'title': '', 'body': 'avant'})
+        self.post.refresh_from_db()
+        self.assertIsNone(self.post.edited_at)          # rien n'a changé
+        self.client.post(url, {'title': '', 'body': 'après'})
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.body, 'après')
+        self.assertIsNotNone(self.post.edited_at)
+        html = self.client.get(reverse('post:post-detail', args=[self.post.pk])).content.decode()
+        self.assertIn('pc-edited', html)
+
+    def test_draft_not_marked(self):
+        draft = Post.objects.create(author=self.me, body='b', status=Post.STATUS_DRAFT)
+        self.client.force_login(self.me)
+        self.client.post(reverse('post:edit-post', args=[draft.pk]), {'title': '', 'body': 'c', 'action': 'publish'})
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, Post.STATUS_PUBLISHED)
+        self.assertIsNone(draft.edited_at)
+
+    def test_other_member_cannot_edit_or_delete(self):
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(reverse('post:edit-post', args=[self.post.pk]), {'body': 'x'}).status_code, 403)
+        self.assertEqual(self.client.post(reverse('post:delete-post-now', args=[self.post.pk])).status_code, 404)
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.body, 'avant')

@@ -153,6 +153,8 @@ class Post(models.Model):
         help_text='Laissez vide pour publier immédiatement.',
     )
 
+    edited_at    = models.DateTimeField(null=True, blank=True, verbose_name='Modifié le')
+
     @property
     def is_locked(self):
         """Retourne True si c'est une capsule temporelle non encore révélée."""

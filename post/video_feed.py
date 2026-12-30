@@ -136,6 +136,7 @@ def video_page(user, offset, limit=PAGE_SIZE):
             'user_reaction': mine.get(pid),
             'url':           reverse('post:post-detail', args=[post.id]),
             'is_mine':       post.author_id == getattr(user, 'pk', None),
+            'edit_url':      reverse('post:edit-post', args=[post.id]) if post.author_id == getattr(user, 'pk', None) else '',
             'product':       post.product,
         })
     next_offset = offset + limit if offset + limit < len(ids) else None

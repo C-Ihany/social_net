@@ -26,7 +26,7 @@
             </a>
             <span class="pc-sub">
                 <span class="material-icons">schedule</span>
-                {{ post.created_at|default:post.post_date|vz_since }}
+                {{ post.created_at|default:post.post_date|vz_since }}{% if post.edited_at %}<span class="pc-dot">·</span><span class="pc-edited" title="{{ post.edited_at|date:'j M Y H:i' }}">{% trans 'Modifié' %}</span>{% endif %}
             </span>
         </div>
         {% include 'post/_post_menu.html' %}
@@ -64,7 +64,7 @@
                 <span class="material-icons">menu_book</span>{% trans "Page" %}
                 <span class="pc-dot">·</span>
                 <span class="material-icons">schedule</span>
-                {{ post.created_at|default:post.post_date|vz_since }}
+                {{ post.created_at|default:post.post_date|vz_since }}{% if post.edited_at %}<span class="pc-dot">·</span><span class="pc-edited" title="{{ post.edited_at|date:'j M Y H:i' }}">{% trans 'Modifié' %}</span>{% endif %}
             </span>
         </div>
         {% include 'post/_post_menu.html' %}
@@ -96,7 +96,7 @@
                 <a class="pc-sub-user-link" href="{% url 'account:view' user_id=post.author.id %}">{{ post.author.username }}</a>
                 <span class="pc-dot">·</span>
                 <span class="material-icons">schedule</span>
-                {{ post.created_at|default:post.post_date|vz_since }}
+                {{ post.created_at|default:post.post_date|vz_since }}{% if post.edited_at %}<span class="pc-dot">·</span><span class="pc-edited" title="{{ post.edited_at|date:'j M Y H:i' }}">{% trans 'Modifié' %}</span>{% endif %}
             </span>
         </div>
         {% include 'post/_post_menu.html' %}
@@ -113,7 +113,7 @@
             </a>
             <span class="pc-sub">
                 <span class="material-icons">schedule</span>
-                {{ post.created_at|default:post.post_date|vz_since }}
+                {{ post.created_at|default:post.post_date|vz_since }}{% if post.edited_at %}<span class="pc-dot">·</span><span class="pc-edited" title="{{ post.edited_at|date:'j M Y H:i' }}">{% trans 'Modifié' %}</span>{% endif %}
                 {% if post.category and post.category != 'Category' %}
                 <span class="pc-dot">·</span>
                 <span class="pc-category-tag">{{ post.category }}</span>

@@ -22,7 +22,7 @@
 
                 <!-- Titre -->
                 <div class="form-field">
-                    <label for="id_title">{% trans "Title" %} <span class="form-required">*</span></label>
+                    <label for="id_title">{% trans "Title" %}</label>
                     {{ form.title }}
                     {% if form.title.errors %}
                     <p class="form-error">{{ form.title.errors|join:", " }}</p>

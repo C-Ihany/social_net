@@ -76,6 +76,7 @@
             <button class="vf-act vf-like" type="button" aria-label="{% trans 'J’aime' %}"><span class="vf-ico"><span class="material-icons">favorite</span></span><span class="vf-n"></span></button>
             <button class="vf-act vf-comment" type="button" aria-label="{% trans 'Commentaires' %}"><span class="vf-ico"><span class="material-icons">chat_bubble</span></span><span class="vf-n"></span></button>
             <button class="vf-act vf-share" type="button" aria-label="{% trans 'Partager' %}"><span class="vf-ico"><span class="material-icons">share</span></span><span class="vf-n">{% trans "Partager" %}</span></button>
+            <a class="vf-act vf-edit" href="#" hidden aria-label="{% trans 'Modifier' %}"><span class="vf-ico"><span class="material-icons">edit</span></span><span class="vf-n">{% trans "Modifier" %}</span></a>
         </div>
         <div class="vf-progress"><i></i></div>
     </section>
@@ -149,6 +150,11 @@
         comment.querySelector('.vf-n').textContent = fmt(item.comments);
         comment.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openComments(node, item); };
         node.querySelector('.vf-share').onclick = function (e) { e.stopPropagation(); share(item); };
+        if (item.edit_url) {
+            var ed = node.querySelector('.vf-edit');
+            ed.href = item.edit_url; ed.hidden = false;
+            ed.onclick = function (e) { e.stopPropagation(); };
+        }
         if (item.product) {
             var pr = item.product, pe = node.querySelector('.vf-product');
             pe.hidden = false;

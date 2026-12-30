@@ -9329,3 +9329,12 @@ msgstr "Turn off"
 
 msgid "Confirmez votre adresse e-mail pour protéger votre compte."
 msgstr "Confirm your e-mail address to protect your account."
+
+msgid "Modifié"
+msgstr "Edited"
+
+msgid "Vous ne pouvez pas modifier ce post."
+msgstr "You cannot edit this post."
+
+msgid "Vous ne pouvez pas supprimer ce post."
+msgstr "You cannot delete this post."
