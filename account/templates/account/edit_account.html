@@ -175,6 +175,12 @@
                 {% else %}
                 <div id="phone-change-area">
                 {% endif %}
+                    {% if not phone_channels %}
+                    <p class="phone-soon" role="status">
+                        <i class="material-icons" aria-hidden="true">schedule</i>
+                        <span>{% trans "La vérification du numéro par SMS n'est pas encore disponible. Elle arrive bientôt." %}</span>
+                    </p>
+                    {% else %}
                     <!-- Champ numéro -->
                     <div class="edit-field" id="phone-input-group">
                         <label for="phone-country">{% trans "Country" %}</label>
@@ -240,6 +246,7 @@
                         </div>
                     </div>
 
+                    {% endif %}
                     <!-- Message erreur/succès -->
                     <div id="phone-msg"></div>
 

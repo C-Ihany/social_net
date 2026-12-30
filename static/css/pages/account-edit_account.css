@@ -240,3 +240,11 @@
     border: 1px solid var(--border); border-radius: var(--radius-lg);
     background: var(--bg-card); color: var(--text); font: inherit;
 }
+
+/* Confirmation du numéro pas encore ouverte (fournisseur de SMS non réglé) */
+.phone-soon {
+    display: flex; align-items: flex-start; gap: .5rem; margin: 0;
+    padding: .75rem .9rem; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    background: var(--bg-card); color: var(--text-muted, inherit); font-size: .92rem; line-height: 1.4;
+}
+.phone-soon .material-icons { font-size: 1.2rem; flex-shrink: 0; }

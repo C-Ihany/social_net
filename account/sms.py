@@ -220,13 +220,25 @@ def _send_via_whatsapp(to: str, code: str) -> dict:
     return {'status': 'ok', 'backend': 'whatsapp'}
 
 
+def sms_ready() -> bool:
+    """Vrai si un vrai SMS peut partir. Le compte « sandbox » d'Africa's Talking est un bac à
+    sable de test : il ne livre rien sur un vrai téléphone, donc le SMS n'est pas proposé tant
+    que les accès de l'application réelle (AT_USERNAME, AT_API_KEY) ne sont pas réglés."""
+    backend = getattr(settings, 'SMS_BACKEND', 'console')
+    if backend == 'console':
+        return settings.DEBUG
+    if backend == 'africastalking':
+        return (getattr(settings, 'AT_USERNAME', '') or 'sandbox').strip().lower() != 'sandbox'
+    return True
+
+
 def otp_channels() -> list:
     """Les moyens d'envoi du code proposés : WhatsApp s'il est configuré, le SMS si un
     fournisseur l'est. En développement, les deux (le code s'affiche dans le terminal)."""
     channels = []
     if getattr(settings, 'WHATSAPP_TOKEN', '') or settings.DEBUG:
         channels.append('whatsapp')
-    if getattr(settings, 'SMS_BACKEND', 'console') != 'console' or settings.DEBUG:
+    if sms_ready():
         channels.append('sms')
     return channels
 

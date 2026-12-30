@@ -752,6 +752,8 @@ def phone_send_otp(request):
 		return JsonResponse({'error': _('Connexion requise.')}, status=401)
 
 	data = request.POST or _json_body(request)
+	if not otp_channels():
+		return JsonResponse({'error': _("La vérification du numéro par SMS n'est pas encore disponible. Elle arrive bientôt.")}, status=400)
 	channel = otp_codes.pick_channel(data.get('channel', ''))
 	phone_e164 = otp_codes.read_phone(data.get('phone', ''), data.get('country', ''))
 	if not phone_e164:

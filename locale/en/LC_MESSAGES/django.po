@@ -9338,3 +9338,6 @@ msgstr "You cannot edit this post."
 
 msgid "Vous ne pouvez pas supprimer ce post."
 msgstr "You cannot delete this post."
+
+msgid "La vérification du numéro par SMS n'est pas encore disponible. Elle arrive bientôt."
+msgstr "Phone number verification by SMS is not available yet. It is coming soon."
