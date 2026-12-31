@@ -1238,7 +1238,14 @@ def react_post(request):
             existing.save(update_fields=['reaction_type'])
             user_reaction = reaction_type
     except Reaction.DoesNotExist:
-        Reaction.objects.create(post=post, user=request.user, reaction_type=reaction_type)
+        # Double appui : deux requêtes arrivent ensemble et créent chacune la réaction. La
+        # seconde bute sur la contrainte d'unicité : la réaction existe déjà, on la garde.
+        from django.db import IntegrityError, transaction
+        try:
+            with transaction.atomic():
+                Reaction.objects.create(post=post, user=request.user, reaction_type=reaction_type)
+        except IntegrityError:
+            Reaction.objects.filter(post=post, user=request.user).update(reaction_type=reaction_type)
         user_reaction = reaction_type
 
     # Compte par type

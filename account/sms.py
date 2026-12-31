@@ -224,12 +224,12 @@ def sms_ready() -> bool:
     """Vrai si un vrai SMS peut partir. Le compte « sandbox » d'Africa's Talking est un bac à
     sable de test : il ne livre rien sur un vrai téléphone, donc le SMS n'est pas proposé tant
     que les accès de l'application réelle (AT_USERNAME, AT_API_KEY) ne sont pas réglés."""
-    backend = getattr(settings, 'SMS_BACKEND', 'console')
-    if backend == 'console':
-        return settings.DEBUG
+    backend = (getattr(settings, 'SMS_BACKEND', '') or '').strip().lower()
     if backend == 'africastalking':
         return (getattr(settings, 'AT_USERNAME', '') or 'sandbox').strip().lower() != 'sandbox'
-    return True
+    # Tout autre réglage (« console », vide, inconnu) n'envoie rien : le code ne ferait que
+    # s'afficher dans le terminal, ce qui ne sert qu'en développement.
+    return bool(settings.DEBUG)
 
 
 def otp_channels() -> list:

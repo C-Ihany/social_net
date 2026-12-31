@@ -33,3 +33,11 @@ class SmsReadyTests(TestCase):
         html = self.client.get(reverse('account:edit', args=[self.user.pk])).content.decode()
         self.assertNotIn(SOON, html)
         self.assertIn('id="phone-input"', html)
+
+    @override_settings(DEBUG=False, SMS_BACKEND='', AT_USERNAME='sandbox', WHATSAPP_TOKEN='')
+    def test_empty_backend_is_not_ready(self):
+        """Variable vidée dans l'hébergeur : rien ne partirait, donc rien n'est proposé."""
+        self.assertFalse(sms_ready())
+        self.assertEqual(otp_channels(), [])
+        html = self.client.get(reverse('account:edit', args=[self.user.pk])).content.decode()
+        self.assertIn(SOON, html)

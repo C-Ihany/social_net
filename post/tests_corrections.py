@@ -288,3 +288,22 @@ class EditedMarkTests(TestCase):
         self.assertEqual(self.client.post(reverse('post:delete-post-now', args=[self.post.pk])).status_code, 404)
         self.post.refresh_from_db()
         self.assertEqual(self.post.body, 'avant')
+
+
+class ReactionRaceTests(TestCase):
+    """Deux appuis simultanés sur « J'aime » ne provoquent plus d'erreur 500."""
+
+    def test_duplicate_create_is_absorbed(self):
+        from unittest import mock
+        from account.models import Account
+        from .models import Reaction
+        me = Account.objects.create_user(email='rx@test.mg', username='rx', password='x12345678')
+        post = Post.objects.create(author=me, body='x')
+        Reaction.objects.create(post=post, user=me, reaction_type='like')
+        self.client.force_login(me)
+        # La première lecture ne voit pas encore la réaction de l'autre requête
+        with mock.patch.object(Reaction.objects, 'get', side_effect=Reaction.DoesNotExist):
+            r = self.client.post(reverse('post:react-post'), {'post_id': post.pk, 'reaction': 'heart'})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Reaction.objects.filter(post=post, user=me).count(), 1)
+        self.assertEqual(Reaction.objects.get(post=post, user=me).reaction_type, 'heart')
