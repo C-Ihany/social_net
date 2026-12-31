@@ -581,8 +581,11 @@ class AddPostView(LoginRequiredMixin, CreateView):
                     friends = []
                 # … et les abonnés, qui voient aussi ce post dans leur fil
                 seen = {f.pk for f in friends}
-                friends += list(Account.objects.filter(following_links__followed=author, is_active=True)
-                                .exclude(pk__in=seen))
+                if post.audience == Post.AUDIENCE_PUBLIC:
+                    friends += list(Account.objects.filter(following_links__followed=author, is_active=True)
+                                    .exclude(pk__in=seen))
+                elif post.audience == Post.AUDIENCE_PRIVATE:
+                    friends = []
                 channel_layer = get_channel_layer()
                 if channel_layer and friends:
                     for friend in friends:
@@ -694,7 +697,8 @@ class UpdatePostView(LoginRequiredMixin, UpdateView):
         # Un brouillon édité peut être publié depuis le formulaire (action=publish).
         if self.request.POST.get('action') == 'publish' and form.instance.status == Post.STATUS_DRAFT:
             form.instance.status = Post.STATUS_PUBLISHED
-        changed = bool(form.changed_data)
+        # Changer seulement « Visible par » n'est pas une correction du contenu.
+        changed = bool([f for f in form.changed_data if f != 'audience'])
         response = super().form_valid(form)
         post = self.object
         apply_product_ref(post, post.author, self.request.POST.get('product'), clear_if_empty=True)
@@ -750,6 +754,22 @@ def publish_draft(request, pk):
         post.save(update_fields=['status', 'scheduled_at'])
         messages.success(request, _("Votre post est publié."))
     return redirect('post:post-detail', post_id=post.pk)
+
+
+@login_required(login_url="login")
+@require_POST
+def set_audience(request, pk):
+    """Change « Visible par » d'une publication personnelle (menu ⋯ de la carte)."""
+    post = get_object_or_404(Post, pk=pk)
+    if not can_manage_post(request.user, post) or post.group_id:
+        raise Http404
+    value = request.POST.get('audience')
+    if value not in dict(Post.AUDIENCE_CHOICES):
+        return JsonResponse({'error': 'audience'}, status=400)
+    post.audience = value
+    post.save(update_fields=['audience'])
+    return JsonResponse({'ok': True, 'audience': value, 'icon': post.audience_icon,
+                         'label': str(post.get_audience_display())})
 
 
 @login_required(login_url="login")
@@ -1382,6 +1402,8 @@ def repost_post(request):
         return JsonResponse({"error": "POST only"}, status=405)
     post_id = request.POST.get("post_id")
     post = get_visible_post_or_404(request.user, post_id)
+    if not post.is_shareable and not Repost.objects.filter(user=request.user, post=post).exists():
+        return JsonResponse({"error": _("Cette publication n'est pas publique.")}, status=403)
 
     repost, created = Repost.objects.get_or_create(user=request.user, post=post)
     if not created:
@@ -1793,8 +1815,10 @@ def mes_brouillons(request):
 def mes_favoris_posts(request):
     """Page listant les posts que l'utilisateur a sauvegardés."""
     from .models import PostBookmark
+    # Une publication sauvegardée puis réservée à d'autres par son auteur disparaît d'ici.
     bookmarks = PostBookmark.objects.filter(
-        user=request.user
+        user=request.user,
+        post_id__in=visible_posts(Post.objects.filter(bookmarks__user=request.user), request.user).values('id'),
     ).select_related('post', 'post__author').order_by('-created_at')
     return render(request, 'post/mes_favoris_posts.html', {'bookmarks': bookmarks})
 

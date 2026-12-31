@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
@@ -156,6 +157,35 @@ class Post(models.Model):
     edited_at    = models.DateTimeField(null=True, blank=True, verbose_name='Modifié le')
     # Sondage : les réponses proposées sont dans PollOption (évite une requête par carte sans sondage)
     has_poll     = models.BooleanField(default=False, verbose_name='Avec sondage')
+
+    # ── Qui peut voir la publication (hors groupe ou page : là, ce sont leurs règles) ──
+    AUDIENCE_PUBLIC  = 'public'
+    AUDIENCE_FRIENDS = 'friends'
+    AUDIENCE_PRIVATE = 'private'
+    AUDIENCE_CHOICES = [
+        (AUDIENCE_PUBLIC,  _('Public')),
+        (AUDIENCE_FRIENDS, _('Amis')),
+        (AUDIENCE_PRIVATE, _('Moi uniquement')),
+    ]
+    AUDIENCE_ICONS = {AUDIENCE_PUBLIC: 'public', AUDIENCE_FRIENDS: 'group', AUDIENCE_PRIVATE: 'lock'}
+    audience     = models.CharField(
+        max_length=8, choices=AUDIENCE_CHOICES, default=AUDIENCE_PUBLIC, db_index=True,
+        verbose_name='Visible par',
+    )
+
+    @property
+    def shown_audience(self):
+        """Le réglage à afficher sur la carte : rien pour une publication de groupe ou de page."""
+        return '' if self.group_id else self.audience
+
+    @property
+    def audience_icon(self):
+        return self.AUDIENCE_ICONS.get(self.audience, 'public')
+
+    @property
+    def is_shareable(self):
+        """Partager ou republier n'a de sens que pour une publication ouverte à tous."""
+        return bool(self.group_id) or self.audience == self.AUDIENCE_PUBLIC
 
     @property
     def is_locked(self):

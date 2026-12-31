@@ -450,6 +450,11 @@
                     <!-- Barre soumission -->
                     <div id="pf-cb-submit-bar">
                         <span id="pf-cb-file-count"></span>
+                        <select id="pf-cb-audience" class="cb-audience" aria-label="{% trans 'Qui peut voir cette publication ?' %}" title="{% trans 'Qui peut voir cette publication ?' %}">
+                            <option value="public">{% trans "Public" %}</option>
+                            <option value="friends">{% trans "Amis" %}</option>
+                            <option value="private">{% trans "Moi uniquement" %}</option>
+                        </select>
                         <button type="button" id="pf-cb-cancel-btn" class="vz-btn vz-btn--muted vz-btn--sm">
                             {% trans "Cancel" %}
                         </button>
@@ -609,6 +614,7 @@
 
                     bodyHidden.value = bodyTA.value;
                     var fd=new FormData(form);
+                    var aud=document.getElementById('pf-cb-audience'); if (aud) fd.set('audience', aud.value);
                     fd.delete('media_files');
                     for (var i=0;i<selectedFiles.length;i++) fd.append('media_files',selectedFiles[i]);
 

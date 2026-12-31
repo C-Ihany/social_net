@@ -741,3 +741,14 @@
 .pc-poll.is-voted .pc-poll__bar, .pc-poll.is-voted .pc-poll__pct { display: block; }
 .pc-poll__total { margin: 0; font-size: .82rem; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .pc-poll__bar { transition: none; } }
+
+/* Visible par : petite icône à côté de la date */
+.pc-sub .pc-audience { font-size: .85rem; color: var(--text-muted); cursor: default; }
+
+/* Boîte rapide : choix « Visible par » avant Publier */
+.cb-audience {
+    margin-right: auto; max-width: 9.5rem;
+    padding: .3rem .5rem; font-size: .8rem;
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    background: var(--btn-bg); color: var(--text-primary);
+}

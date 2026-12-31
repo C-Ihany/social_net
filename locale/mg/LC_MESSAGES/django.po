@@ -9725,3 +9725,27 @@ msgstr "Manaraka"
 
 msgid "Écouter le direct"
 msgstr "Hihaino mivantana"
+
+msgid "Public"
+msgstr "Ho an'ny rehetra"
+
+msgid "Amis"
+msgstr "Namana"
+
+msgid "Moi uniquement"
+msgstr "Izaho irery"
+
+msgid "Qui peut voir cette publication ?"
+msgstr "Iza no afaka mahita ity lahatsoratra ity?"
+
+msgid "Public : tout le monde. Amis : seulement vos amis. Moi uniquement : vous seul."
+msgstr "Ho an'ny rehetra: ny olona rehetra. Namana: ny namanao ihany. Izaho irery: ianao irery."
+
+msgid "Visible par"
+msgstr "Hitan'i"
+
+msgid "Visibilité modifiée"
+msgstr "Novaina ny fahitana"
+
+msgid "Cette publication n'est pas publique."
+msgstr "Tsy ho an'ny rehetra ity lahatsoratra ity."

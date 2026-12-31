@@ -9,11 +9,30 @@ Deux fuites étaient présentes partout où une liste de posts était construite
   2. les posts publiés dans un groupe **privé** étaient visibles hors du
      groupe, alors que la page du groupe elle-même est bien protégée.
 
+S'y ajoute le réglage choisi par l'auteur pour chaque publication personnelle
+(`Post.audience`) : tout le monde, ses amis, ou lui seul.
+
 `visible_posts()` centralise la règle pour qu'elle ne puisse plus être
 oubliée dans une nouvelle vue.
 """
 from django.db.models import Q
 from django.utils import timezone
+
+
+def audience_q(viewer):
+    """Réglage « Visible par » d'une publication personnelle : public, amis, moi seul.
+
+    Les publications de groupe et de page suivent les règles de leur groupe : le
+    réglage n'y est pas proposé et n'est pas lu ici.
+    """
+    from .models import Post
+    q = Q(group__isnull=False) | Q(audience=Post.AUDIENCE_PUBLIC)
+    if getattr(viewer, 'is_authenticated', False):
+        from friend.models import FriendList
+        friend_ids = FriendList.friends.through.objects.filter(
+            friendlist__user=viewer).values('account_id')
+        q |= Q(author=viewer) | Q(audience=Post.AUDIENCE_FRIENDS, author_id__in=friend_ids)
+    return q
 
 
 def visible_posts(qs, viewer, author=None):
@@ -36,6 +55,7 @@ def visible_posts(qs, viewer, author=None):
     from .models import Post
     from .moderation import hidden_reported_ids
     qs = qs.exclude(id__in=hidden_reported_ids(Post))
+    qs = qs.filter(audience_q(viewer))
 
     from group.models import Group, GroupMembership
 

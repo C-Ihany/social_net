@@ -9646,3 +9646,27 @@ msgstr "Up next"
 
 msgid "Écouter le direct"
 msgstr "Listen live"
+
+msgid "Public"
+msgstr "Public"
+
+msgid "Amis"
+msgstr "Friends"
+
+msgid "Moi uniquement"
+msgstr "Only me"
+
+msgid "Qui peut voir cette publication ?"
+msgstr "Who can see this post?"
+
+msgid "Public : tout le monde. Amis : seulement vos amis. Moi uniquement : vous seul."
+msgstr "Public: everyone. Friends: only your friends. Only me: just you."
+
+msgid "Visible par"
+msgstr "Visible to"
+
+msgid "Visibilité modifiée"
+msgstr "Visibility updated"
+
+msgid "Cette publication n'est pas publique."
+msgstr "This post is not public."

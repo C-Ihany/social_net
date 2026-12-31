@@ -101,6 +101,16 @@
 
                 {% include 'post/_product_picker.html' %}
 
+                {% if form.audience %}
+                <!-- Qui peut voir -->
+                <div class="form-field post-audience">
+                    <label for="id_audience"><span class="material-icons" aria-hidden="true">visibility</span> {% trans "Qui peut voir cette publication ?" %}</label>
+                    {{ form.audience }}
+                    <p class="upload-sub">{% trans "Public : tout le monde. Amis : seulement vos amis. Moi uniquement : vous seul." %}</p>
+                </div>
+
+                {% endif %}
+
                 {% if form.non_field_errors %}
                 <p class="form-error form-error--block">{{ form.non_field_errors }}</p>
                 {% endif %}

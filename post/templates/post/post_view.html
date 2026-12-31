@@ -214,6 +214,11 @@
                     </a>
                 </div>
                 <div id="cb-submit-bar">
+                    <select id="cb-audience" class="cb-audience" aria-label="{% trans 'Qui peut voir cette publication ?' %}" title="{% trans 'Qui peut voir cette publication ?' %}">
+                        <option value="public">{% trans "Public" %}</option>
+                        <option value="friends">{% trans "Amis" %}</option>
+                        <option value="private">{% trans "Moi uniquement" %}</option>
+                    </select>
                     <button type="button" id="cb-cancel-btn" class="vz-btn vz-btn--ghost vz-btn--sm">
                         {% trans "Annuler" %}
                     </button>
@@ -375,6 +380,7 @@
             bodyHidden.value = bodyTA.value;
 
             var fd=new FormData(form);
+            var aud=document.getElementById('cb-audience'); if (aud) fd.set('audience', aud.value);
             fd.delete('media_files');
             for (var i=0;i<selectedFiles.length;i++) fd.append('media_files',selectedFiles[i]);
 

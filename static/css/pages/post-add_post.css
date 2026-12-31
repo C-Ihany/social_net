@@ -232,3 +232,6 @@
 .post-poll summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: .4rem; color: var(--text); }
 .post-poll__hint { font-weight: 400; color: var(--text-muted); }
 .post-poll__input { margin-top: .5rem; }
+
+.post-audience label .material-icons { font-size: 1.05rem; vertical-align: -3px; }
+.form-field select.form-control { height: auto; line-height: 1.3; }

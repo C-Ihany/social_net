@@ -114,6 +114,7 @@
             <span class="pc-sub">
                 <span class="material-icons">schedule</span>
                 {{ post.created_at|default:post.post_date|vz_since }}{% if post.edited_at %}<span class="pc-dot">·</span><span class="pc-edited" title="{{ post.edited_at|date:'j M Y H:i' }}">{% trans 'Modifié' %}</span>{% endif %}
+                {% if post.shown_audience %}<span class="pc-dot">·</span><span class="material-icons pc-audience" data-audience-icon="{{ post.id }}" title="{{ post.get_audience_display }}" aria-label="{{ post.get_audience_display }}" role="img">{{ post.audience_icon }}</span>{% endif %}
                 {% if post.category and post.category != 'Category' %}
                 <span class="pc-dot">·</span>
                 <span class="pc-category-tag">{{ post.category }}</span>
@@ -204,7 +205,7 @@
             <span id="comment-count-{{ post.id }}" class="pc-footer-count"{% if not post.total_comments %} hidden{% endif %}>{% if post.total_comments %}({{ post.total_comments }}){% endif %}</span>
         </button>
 
-        <button class="pc-footer-btn" type="button"
+        <button class="pc-footer-btn" type="button" data-share-btn="{{ post.id }}"{% if not post.is_shareable %} hidden{% endif %}
                 onclick="vzShare({title:'{{ post.title|escapejs }}', url:'{% url 'post:post-detail' post.id %}'})"
                 aria-label="{% trans 'Partager' %}">
             <span class="material-icons" aria-hidden="true">share</span>

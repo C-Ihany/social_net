@@ -828,3 +828,6 @@ body { background: var(--bg); }
 
 /* Le cadre de focus est porté par la boîte entière, pas par la zone de texte */
 #cb-body:focus, #cb-body:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+/* Avec le choix « Visible par », la barre passe sur deux lignes sur un petit écran */
+.create-box.is-open .cb-toolbar { flex-wrap: wrap; }
+.cb-toolbar #cb-submit-bar { margin-left: auto; }

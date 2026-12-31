@@ -36,14 +36,26 @@ class PostForm(ModeratedTextMixin, forms.ModelForm):
     moderated_fields = ('title', 'body')
     class Meta:
         model = Post
-        fields = ('title', 'body', 'header_image', 'video', 'file')
+        fields = ('title', 'body', 'header_image', 'video', 'file', 'audience')
         widgets = {
             'title':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Titre (facultatif)')}),
             'body':         forms.Textarea(attrs={'class': 'form-control'}),
             'header_image': forms.FileInput(attrs={'class': 'form-control', 'accept': ACCEPTED_IMAGES}),
             'video':        forms.FileInput(attrs={'class': 'form-control', 'accept': ACCEPTED_VIDEOS}),
             'file':         forms.FileInput(attrs={'class': 'form-control'}),
+            'audience':     forms.Select(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Champ absent de l'envoi (ancienne application, boîte rapide) : réglage inchangé.
+        self.fields['audience'].required = False
+        # Publication de groupe ou de page : ce sont les règles du groupe qui s'appliquent.
+        if self.instance.pk and self.instance.group_id:
+            del self.fields['audience']
+
+    def clean_audience(self):
+        return self.cleaned_data.get('audience') or self.instance.audience or Post.AUDIENCE_PUBLIC
 
 
 class CommentForm(ModeratedTextMixin, forms.ModelForm):
@@ -64,11 +76,23 @@ class EditForm(ModeratedTextMixin, forms.ModelForm):
     moderated_fields = ('title', 'body')
     class Meta:
         model = Post
-        fields = ('title', 'body', 'header_image', 'video', 'file')
+        fields = ('title', 'body', 'header_image', 'video', 'file', 'audience')
         widgets = {
             'title':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Titre (facultatif)')}),
             'body':         forms.Textarea(attrs={'class': 'form-control'}),
             'header_image': forms.FileInput(attrs={'class': 'form-control', 'accept': ACCEPTED_IMAGES}),
             'video':        forms.FileInput(attrs={'class': 'form-control', 'accept': ACCEPTED_VIDEOS}),
             'file':         forms.FileInput(attrs={'class': 'form-control'}),
+            'audience':     forms.Select(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Champ absent de l'envoi (ancienne application, boîte rapide) : réglage inchangé.
+        self.fields['audience'].required = False
+        # Publication de groupe ou de page : ce sont les règles du groupe qui s'appliquent.
+        if self.instance.pk and self.instance.group_id:
+            del self.fields['audience']
+
+    def clean_audience(self):
+        return self.cleaned_data.get('audience') or self.instance.audience or Post.AUDIENCE_PUBLIC

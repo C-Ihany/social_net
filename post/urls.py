@@ -20,6 +20,7 @@ class HashtagConverter:
 register_converter(HashtagConverter, 'hashtag')
 
 from .views import (
+    set_audience,
     Index,
     poll_vote,
     AddPostView,
@@ -60,6 +61,7 @@ urlpatterns = [
     path('edit-post/<int:pk>/',   UpdatePostView.as_view(), name='edit-post'),
     path('delete-post/<int:pk>/', DeletePostView.as_view(), name='delete-post'),
     path('delete-post/<int:pk>/now/', delete_post_now,   name='delete-post-now'),
+    path('post/<int:pk>/visible-par/', set_audience,   name='set-audience'),
     path('publish/<int:pk>/',     publish_draft,            name='publish-draft'),
     path('like/',         ratelimit('60/m')(like_post), name='like-post'),
     path('follow/<int:user_id>/', ratelimit('60/h')(follow_toggle), name='follow'),

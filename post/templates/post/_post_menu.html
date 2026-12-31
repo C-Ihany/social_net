@@ -15,6 +15,8 @@
             data-delete-url="{% url 'post:delete-post' post.pk %}"
             data-delete-now-url="{% url 'post:delete-post-now' post.pk %}"
             {% if in_group and is_mod and post.group %}data-pin-url="{% url 'group:pin-post' post.group.slug post.id %}" data-pin-label="{% if post.is_pinned %}{% trans 'Désépingler' %}{% else %}{% trans 'Épingler' %}{% endif %}"{% endif %}
+            data-audience="{{ post.shown_audience }}"
+            data-audience-url="{% url 'post:set-audience' post.pk %}"
             data-author-id="{{ post.author.id }}"
             data-author-name="{{ post.author.username }}"
             data-block-url="{% url 'account:block' post.author.id %}"

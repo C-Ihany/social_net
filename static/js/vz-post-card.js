@@ -107,17 +107,45 @@
         }).catch(function () { location.href = d.deleteUrl; });
     };
 
+    /* ── Visible par : public, amis, moi uniquement ───────────────────── */
+    var AUD = {
+        'public':  { icon: 'public', key: 'audPublic',  fr: 'Public' },
+        'friends': { icon: 'group',  key: 'audFriends', fr: 'Amis' },
+        'private': { icon: 'lock',   key: 'audPrivate', fr: 'Moi uniquement' }
+    };
+    function audLabel(v) { return AUD[v] ? t(AUD[v].key, AUD[v].fr) : v; }
+    window.vzPostAudience = function (btn) {
+        var d = btn.dataset, id = d.postId;
+        var items = Object.keys(AUD).map(function (v) {
+            return { icon: v === d.audience ? 'check' : AUD[v].icon, label: audLabel(v), onClick: function () {
+                if (v === d.audience) return;
+                post(d.audienceUrl, { audience: v }).then(function (r) {
+                    var c = card(id);
+                    (c || document).querySelectorAll('.pc-more-btn[data-post-id="' + id + '"]').forEach(function (b) { b.dataset.audience = r.audience; });
+                    document.querySelectorAll('[data-audience-icon="' + id + '"]').forEach(function (el) {
+                        el.textContent = r.icon; el.title = r.label; el.setAttribute('aria-label', r.label);
+                    });
+                    document.querySelectorAll('[data-share-btn="' + id + '"]').forEach(function (el) { el.hidden = r.audience !== 'public'; });
+                    window.vzToast(t('audSaved', 'Visibilité modifiée'), 'success');
+                }).catch(function () { window.vzToast(t('error', 'Une erreur est survenue.'), 'error'); });
+            } };
+        });
+        window.vzMenu(btn, items, { title: t('audience', 'Visible par') });
+    };
+
     /* ── Menu ⋯ ───────────────────────────────────────────────────────── */
     window.vzPostMenu = function (btn) {
         var d = btn.dataset;
         var id = d.postId, url = absolute(d.postUrl), owner = d.owner === '1';
         var saved = d.bookmarked === '1', reposted = d.reposted === '1';
+        /* Réservée aux amis ou à soi : ni partage ni republication */
+        var open = !d.audience || d.audience === 'public';
         var items = [
             { icon: 'link', label: t('copyLink', 'Copier le lien'), onClick: function () { window.vzCopy(url); } },
-            { icon: 'share', label: t('share', 'Partager'), onClick: function () { window.vzShare({ title: d.postTitle || document.title, url: url }); } },
+            open ? { icon: 'share', label: t('share', 'Partager'), onClick: function () { window.vzShare({ title: d.postTitle || document.title, url: url }); } } : null,
             { icon: saved ? 'bookmark' : 'bookmark_border', label: saved ? t('postUnsave', 'Retirer des sauvegardes') : t('postSave', 'Sauvegarder'),
               onClick: function () { window.vzPostBookmark(id); } },
-            URLS.repost ? { icon: 'repeat', label: reposted ? t('unrepost', 'Annuler la republication') : t('repost', 'Republier'),
+            URLS.repost && (open || reposted) ? { icon: 'repeat', label: reposted ? t('unrepost', 'Annuler la republication') : t('repost', 'Republier'),
               onClick: function () { window.vzPostRepost(id); } } : null,
             'sep'
         ];
@@ -125,6 +153,11 @@
             items.push({ icon: 'push_pin', label: d.pinLabel || 'Épingler', onClick: function () { window.vzPostPin(d.pinUrl); } });
         }
         if (owner) {
+            if (d.audience && d.audienceUrl) {
+                items.push({ icon: AUD[d.audience] ? AUD[d.audience].icon : 'visibility',
+                    label: t('audience', 'Visible par') + ' : ' + audLabel(d.audience),
+                    onClick: function () { setTimeout(function () { window.vzPostAudience(btn); }, 220); } });
+            }
             items.push({ icon: 'edit', label: t('edit', 'Modifier'), href: d.editUrl });
             items.push({ icon: 'delete_outline', label: t('delete', 'Supprimer'), danger: true, onClick: function () {
                 window.vzConfirm({ text: t('deleteConfirm', 'Supprimer ce post ?'), danger: true, confirmText: t('delete', 'Supprimer') })
