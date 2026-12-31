@@ -117,6 +117,12 @@
                 <div class="vz-card__actions gp-card-footer">
                     {% if group.id in my_group_ids %}
                     <span class="vz-chip vz-chip--sm vz-chip--success"><i class="material-icons" aria-hidden="true">check_circle</i> {% trans "Member" %}</span>
+                    {% if group.creator_id != user.id %}
+                    <form method="post" action="{% url 'group:leave' group.slug %}" data-vz-confirm="{% trans 'Quitter ce groupe ?' %}" data-vz-danger>
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="vz-btn vz-btn--danger-soft vz-btn--sm"><i class="material-icons" aria-hidden="true">logout</i> {% trans "Quitter" %}</button>
+                    </form>
+                    {% endif %}
                     {% elif user.is_authenticated %}
                     <form method="post" action="{% url 'group:join' group.slug %}">
                         {% csrf_token %}

@@ -9617,3 +9617,6 @@ msgid "%(n)s vote"
 msgid_plural "%(n)s votes"
 msgstr[0] "Vato %(n)s"
 msgstr[1] "Vato %(n)s"
+
+msgid "Se désabonner"
+msgstr "Hiala amin'ny famandrihana"

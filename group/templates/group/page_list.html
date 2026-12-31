@@ -83,6 +83,10 @@
                     <span class="vz-chip vz-chip--sm vz-chip--accent vz-chip--static"><i class="material-icons" aria-hidden="true">edit</i> {% trans "Ma page" %}</span>
                     {% elif page.id in followed_ids %}
                     <span class="vz-chip vz-chip--sm vz-chip--success vz-chip--static"><i class="material-icons" aria-hidden="true">check</i> {% trans "Abonné" %}<span class="vz-follow-count" data-follow-count>{{ page.num_members }}</span></span>
+                    <form method="post" action="{% url 'group:leave' page.slug %}" data-vz-confirm="{% trans 'Se désabonner de cette page ?' %}" data-vz-danger>
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="vz-btn vz-btn--secondary vz-btn--sm">{% trans "Se désabonner" %}</button>
+                    </form>
                     {% elif user.is_authenticated %}
                     <form method="post" action="{% url 'group:join' page.slug %}">
                         {% csrf_token %}

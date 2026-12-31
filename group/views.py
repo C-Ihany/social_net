@@ -598,6 +598,11 @@ def group_leave(request, slug):
             GroupMembership.objects.filter(user=request.user, group=group).delete()
             messages.success(request, _("Vous ne suivez plus cette page.") if group.is_page
                              else _("Vous avez quitté le groupe."))
+        # Depuis une liste (groupes, pages) : on y revient
+        from django.utils.http import url_has_allowed_host_and_scheme
+        nxt = request.POST.get('next', '')
+        if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+            return redirect(nxt)
     return redirect('group:detail', slug=group.slug)
 
 

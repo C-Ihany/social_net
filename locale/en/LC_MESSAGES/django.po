@@ -9538,3 +9538,6 @@ msgid "%(n)s vote"
 msgid_plural "%(n)s votes"
 msgstr[0] "%(n)s vote"
 msgstr[1] "%(n)s votes"
+
+msgid "Se désabonner"
+msgstr "Unsubscribe"
