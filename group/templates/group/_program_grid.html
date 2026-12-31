@@ -1,0 +1,44 @@
+{% load i18n %}{% comment %}Grille des programmes d'une chaîne : un jour à la fois, choisi par les puces.
+`grid` vient de group.models.program_grid ; `manage` ajoute les boutons de gestion.{% endcomment %}
+<div class="pp-days" role="tablist" aria-label="{% trans 'Jour' %}">
+    {% for day in grid.days %}
+    <button type="button" class="vz-chip pp-day{% if day.today %} is-active{% endif %}" role="tab" aria-selected="{% if day.today %}true{% else %}false{% endif %}" data-pp-day="{{ day.index }}">{% trans day.label %}{% if day.today %} · {% trans "aujourd'hui" %}{% endif %}</button>
+    {% endfor %}
+</div>
+{% for day in grid.days %}
+<div class="pp-list" data-pp-list="{{ day.index }}"{% if not day.today %} hidden{% endif %}>
+    {% for slot in day.slots %}
+    <div class="pp-slot{% if slot.is_now %} is-now{% endif %}">
+        <div class="pp-slot__time">{{ slot.start|time:"H:i" }}{% if slot.end %}<span>{{ slot.end|time:"H:i" }}</span>{% endif %}</div>
+        <div class="pp-slot__body">
+            <p class="pp-slot__title">{{ slot.title }}{% if slot.is_now %} <span class="pp-live">{% trans "En ce moment" %}</span>{% endif %}</p>
+            {% if slot.description %}<p class="pp-slot__desc">{{ slot.description }}</p>{% endif %}
+        </div>
+        {% if manage %}
+        <div class="pp-slot__tools">
+            <a class="vz-icon-btn" href="?edit={{ slot.pk }}#pp-form" title="{% trans 'Modifier' %}" aria-label="{% trans 'Modifier' %}"><span class="material-icons" aria-hidden="true">edit</span></a>
+            <form method="post" data-vz-confirm="{% trans 'Retirer cette émission de la grille ?' %}" data-vz-danger>{% csrf_token %}
+                <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ slot.pk }}">
+                <button type="submit" class="vz-icon-btn" title="{% trans 'Supprimer' %}" aria-label="{% trans 'Supprimer' %}"><span class="material-icons" aria-hidden="true">delete_outline</span></button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class="pp-empty">{% trans "Aucune émission annoncée ce jour-là." %}</p>
+    {% endfor %}
+</div>
+{% endfor %}
+<script>
+(function () {
+    var root = document.currentScript.parentNode;
+    root.addEventListener('click', function (e) {
+        var chip = e.target.closest && e.target.closest('[data-pp-day]');
+        if (!chip) return;
+        root.querySelectorAll('[data-pp-day]').forEach(function (c) {
+            var on = c === chip; c.classList.toggle('is-active', on); c.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        root.querySelectorAll('[data-pp-list]').forEach(function (l) { l.hidden = l.getAttribute('data-pp-list') !== chip.getAttribute('data-pp-day'); });
+    });
+})();
+</script>

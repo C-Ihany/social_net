@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from post.models import Post, Comment, Reaction, PostMedia, Repost
 from post.visibility import visible_posts
 from .forms import GroupForm, PageForm
-from .models import Group, GroupMembership, GroupEvent, GroupJoinRequest
+from .models import Group, GroupMembership, GroupEvent, GroupJoinRequest, PageProgram, program_grid
 
 # ── Regex pour extraire les hashtags du texte brut / HTML ────────────────────
 _HASHTAG_RE = re.compile(r'#([A-Za-zÀ-ÿ0-9_]{2,60})')
@@ -449,6 +449,7 @@ def group_detail(request, slug):
         member_count = group.memberships.exclude(role=GroupMembership.ADMIN).count()
 
     return render(request, 'group/group_detail.html', {
+        'grid':               program_grid(group) if group.is_media else None,
         'group':              group,
         'membership':         membership,
         'is_member':          is_member,
@@ -907,3 +908,72 @@ def event_agenda(request):
         ev.is_going = ev.id in attending
         ev.can_attend = ev.group_id in mine
     return render(request, 'group/event_agenda.html', {'page_obj': page, 'tab': tab})
+
+
+# ── Grille des programmes d'une chaîne (page « Télévision & Radio ») ─────────
+def _parse_clock(value):
+    import datetime
+    try:
+        return datetime.datetime.strptime((value or '').strip()[:5], '%H:%M').time()
+    except ValueError:
+        return None
+
+
+@login_required
+def page_programs(request, slug):
+    """Gérer la grille hebdomadaire : ajouter une émission (sur un ou plusieurs jours), la
+    corriger, la retirer. Réservé à qui gère la page."""
+    group = get_object_or_404(Group, slug=slug)
+    if not group.is_media or not group.can_publish(request.user):
+        return HttpResponseForbidden()
+    if not group.tz:          # les heures saisies sont celles de l'endroit où se trouve la chaîne
+        from ZOOT.middleware import TZ_COOKIE, tz_from_cookie
+        zone = tz_from_cookie(request.COOKIES.get(TZ_COOKIE))
+        if zone is not None:
+            group.tz = zone.key
+            group.save(update_fields=['tz'])
+    here = redirect('group:programs', slug=group.slug)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'delete':
+            PageProgram.objects.filter(group=group, pk=request.POST.get('id') or 0).delete()
+            return here
+        if action == 'clear_day':
+            PageProgram.objects.filter(group=group, weekday=request.POST.get('weekday') or -1).delete()
+            return here
+        if action == 'tz':
+            from ZOOT.middleware import tz_from_cookie
+            zone = tz_from_cookie(request.POST.get('tz'))
+            if zone is not None:
+                group.tz = zone.key
+                group.save(update_fields=['tz'])
+            return here
+        title = request.POST.get('title', '').strip()[:120]
+        start = _parse_clock(request.POST.get('start'))
+        end = _parse_clock(request.POST.get('end'))
+        days = sorted({int(d) for d in request.POST.getlist('days') if d.isdigit() and int(d) < 7})
+        description = request.POST.get('description', '').strip()[:300]
+        if not title or start is None or not days:
+            messages.error(request, _("Indiquez le nom de l'émission, son heure de début et au moins un jour."))
+            return here
+        edited = PageProgram.objects.filter(group=group, pk=request.POST.get('id') or 0).first()
+        if edited is not None:
+            edited.title, edited.start, edited.end, edited.description = title, start, end, description
+            edited.weekday = days[0]
+            edited.save()
+            days = days[1:]
+        if group.programs.count() + len(days) > PageProgram.MAX_PER_PAGE:
+            messages.error(request, _("La grille est pleine : retirez des émissions avant d'en ajouter."))
+            return here
+        PageProgram.objects.bulk_create([
+            PageProgram(group=group, weekday=day, start=start, end=end, title=title, description=description)
+            for day in days])
+        messages.success(request, _("Grille mise à jour."))
+        return here
+
+    editing = PageProgram.objects.filter(group=group, pk=request.GET.get('edit') or 0).first()
+    return render(request, 'group/page_programs.html', {
+        'group': group, 'grid': program_grid(group), 'editing': editing, 'days': PageProgram.DAYS,
+        'zone': group.zone.key,
+    })

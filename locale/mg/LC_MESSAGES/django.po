@@ -9620,3 +9620,108 @@ msgstr[1] "Vato %(n)s"
 
 msgid "Se désabonner"
 msgstr "Hiala amin'ny famandrihana"
+
+msgid "Adresse de votre direct (facultatif)"
+msgstr "Adiresin'ny fandefasana mivantana (tsy voatery)"
+
+msgid "Ajouter une émission"
+msgstr "Hanampy fandaharana"
+
+msgid "Ajouter à la grille"
+msgstr "Ampio ao amin'ny fandaharam-potoana"
+
+msgid "Aucune émission annoncée ce jour-là."
+msgstr "Tsy misy fandaharana nambara amin'io andro io."
+
+msgid "Début"
+msgstr "Fanombohana"
+
+msgid "En bref (facultatif)"
+msgstr "Fohifohy (tsy voatery)"
+
+msgid "En ce moment"
+msgstr "Amin'izao fotoana izao"
+
+msgid "En direct"
+msgstr "Mivantana"
+
+msgid "Fin (facultatif)"
+msgstr "Fiafarana (tsy voatery)"
+
+msgid "Grille des programmes"
+msgstr "Fandaharam-potoana"
+
+msgid "Grille mise à jour."
+msgstr "Nohavaozina ny fandaharam-potoana."
+
+msgid "Gérer la grille des programmes"
+msgstr "Hitantana ny fandaharam-potoana"
+
+msgid "Heures : fuseau %(zone)s."
+msgstr "Ora: faritr'ora %(zone)s."
+
+msgid "Heures affichées : fuseau %(zone)s."
+msgstr "Ora aseho: faritr'ora %(zone)s."
+
+msgid "Indiquez le nom de l'émission, son heure de début et au moins un jour."
+msgstr "Lazao ny anaran'ny fandaharana, ny ora anombohany ary andro iray farafahakeliny."
+
+msgid "Indiquez s’il s’agit d’une radio ou d’une télévision."
+msgstr "Lazao raha radio na fahitalavitra."
+
+msgid "Jour"
+msgstr "Andro"
+
+msgid "Journal du matin, Matinale, Feuilleton…"
+msgstr "Vaovao maraina, Fandaharana maraina, Tantara mitohy…"
+
+msgid "Jours de diffusion"
+msgstr "Andro fandefasana"
+
+msgid "La grille des programmes n'est pas encore remplie."
+msgstr "Mbola tsy feno ny fandaharam-potoana."
+
+msgid "La grille est pleine : retirez des émissions avant d'en ajouter."
+msgstr "Feno ny fandaharam-potoana: esory aloha ny fandaharana sasany vao manampy."
+
+msgid "Les émissions de %(name)s, semaine type. Vos abonnés la voient dans l'onglet « Programmes » de la page."
+msgstr "Ny fandaharan'i %(name)s mandritra ny herinandro mahazatra. Hitan'ny mpanaraka anao ao amin'ny takelaka « Fandaharana » an'ny pejy izany."
+
+msgid "L’adresse doit commencer par https://"
+msgstr "Tsy maintsy manomboka amin'ny https:// ny adiresy"
+
+msgid "Modifier l'émission"
+msgstr "Hanova ny fandaharana"
+
+msgid "Nom de l'émission"
+msgstr "Anaran'ny fandaharana"
+
+msgid "Pour une chaîne de télévision ou une radio (catégorie « Télévision & Radio ») : l’adresse en https de votre diffusion. Radio : le flux audio, écouté dans la page. Télévision : le lien de votre direct."
+msgstr "Ho an'ny fahitalavitra na radio (sokajy « Fahitalavitra & Radio »): ny adiresy https an'ny fandefasanao. Radio: ny feo mivantana, henoina ao amin'ny pejy. Fahitalavitra: ny rohy mankany amin'ny mivantana."
+
+msgid "Programmes"
+msgstr "Fandaharana"
+
+msgid "Regarder le direct"
+msgstr "Hijery mivantana"
+
+msgid "Retirer cette émission de la grille ?"
+msgstr "Hesorina ao amin'ny fandaharam-potoana ve ity fandaharana ity?"
+
+msgid "Télévision & Radio"
+msgstr "Fahitalavitra & Radio"
+
+msgid "Télévision ou radio : type de direct (facultatif)"
+msgstr "Fahitalavitra na radio: karazana mivantana (tsy voatery)"
+
+msgid "Utiliser le fuseau de cet appareil"
+msgstr "Ampiasao ny faritr'ora an'ity fitaovana ity"
+
+msgid "aujourd'hui"
+msgstr "anio"
+
+msgid "À suivre"
+msgstr "Manaraka"
+
+msgid "Écouter le direct"
+msgstr "Hihaino mivantana"

@@ -14,6 +14,7 @@ urlpatterns = [
     path('<slug:slug>/', views.group_detail, name='detail'),
     path('<slug:slug>/hashtag/<str:tag>/', views.group_hashtag, name='hashtag'),
     path('<slug:slug>/edit/', views.group_edit, name='edit'),
+    path('<slug:slug>/programmes/', ratelimit('120/h')(views.page_programs), name='programs'),
     path('<slug:slug>/delete/', views.group_delete, name='delete'),
     path('<slug:slug>/join/', views.group_join, name='join'),
     path('<slug:slug>/leave/', views.group_leave, name='leave'),

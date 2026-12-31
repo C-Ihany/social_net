@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Grille des programmes" %} — {{ group.name }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/group-group_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/group-group_form.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/group-programs.css' %}">
+
+<div class="gp-wrapper pp-wrapper">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">live_tv</span>{% trans "Grille des programmes" %}</h1>
+            <p class="vz-page-sub">{% blocktrans with name=group.name %}Les émissions de {{ name }}, semaine type. Vos abonnés la voient dans l'onglet « Programmes » de la page.{% endblocktrans %}</p>
+        </div>
+        <div class="vz-page-head__actions">
+            <a class="vz-btn vz-btn--secondary vz-btn--sm" href="{% url 'group:detail' group.slug %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Voir la page" %}</a>
+        </div>
+    </div>
+
+    <form method="post" class="vz-card pp-form" id="pp-form">{% csrf_token %}
+        <h2 class="pp-form__title">{% if editing %}{% trans "Modifier l'émission" %}{% else %}{% trans "Ajouter une émission" %}{% endif %}</h2>
+        {% if editing %}<input type="hidden" name="id" value="{{ editing.pk }}">{% endif %}
+        <div class="gp-field">
+            <label for="pp-title">{% trans "Nom de l'émission" %}</label>
+            <input class="gp-input" type="text" id="pp-title" name="title" maxlength="120" required value="{{ editing.title|default:'' }}" placeholder="{% trans 'Journal du matin, Matinale, Feuilleton…' %}">
+        </div>
+        <div class="pp-form__row">
+            <div class="gp-field">
+                <label for="pp-start">{% trans "Début" %}</label>
+                <input class="gp-input" type="time" id="pp-start" name="start" required value="{{ editing.start|time:'H:i' }}">
+            </div>
+            <div class="gp-field">
+                <label for="pp-end">{% trans "Fin (facultatif)" %}</label>
+                <input class="gp-input" type="time" id="pp-end" name="end" value="{{ editing.end|time:'H:i' }}">
+            </div>
+        </div>
+        <fieldset class="gp-field pp-daypick">
+            <legend>{% trans "Jours de diffusion" %}</legend>
+            {% for value, label in days %}
+            <label class="pp-daypick__item"><input type="checkbox" name="days" value="{{ value }}"{% if editing and editing.weekday == value %} checked{% endif %}><span>{% trans label %}</span></label>
+            {% endfor %}
+            <button type="button" class="vz-btn vz-btn--ghost vz-btn--sm" id="pp-all-days">{% trans "Tous les jours" %}</button>
+        </fieldset>
+        <div class="gp-field">
+            <label for="pp-desc">{% trans "En bref (facultatif)" %}</label>
+            <input class="gp-input" type="text" id="pp-desc" name="description" maxlength="300" value="{{ editing.description|default:'' }}">
+        </div>
+        <div class="vz-actions">
+            {% if editing %}<a class="vz-btn vz-btn--muted" href="{% url 'group:programs' group.slug %}">{% trans "Annuler" %}</a>{% endif %}
+            <button type="submit" class="vz-btn vz-btn--primary"><span class="material-icons" aria-hidden="true">{% if editing %}check{% else %}add{% endif %}</span>{% if editing %}{% trans "Enregistrer" %}{% else %}{% trans "Ajouter à la grille" %}{% endif %}</button>
+        </div>
+    </form>
+
+    <form method="post" class="pp-zone" id="pp-zone">{% csrf_token %}
+        <input type="hidden" name="action" value="tz"><input type="hidden" name="tz" value="">
+        <span class="material-icons" aria-hidden="true">schedule</span>
+        <span>{% blocktrans %}Heures affichées : fuseau {{ zone }}.{% endblocktrans %}</span>
+        <button type="submit" class="vz-btn vz-btn--ghost vz-btn--sm" hidden>{% trans "Utiliser le fuseau de cet appareil" %}</button>
+    </form>
+
+    <div class="vz-card pp-card">
+        {% include 'group/_program_grid.html' with manage=True %}
+    </div>
+</div>
+<script>
+document.getElementById('pp-all-days').addEventListener('click', function () {
+    document.querySelectorAll('.pp-daypick input').forEach(function (c) { c.checked = true; });
+});
+(function () {
+    var form = document.getElementById('pp-zone'), here = '';
+    try { here = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (here && here !== "{{ zone|escapejs }}") { form.querySelector('[name=tz]').value = here; form.querySelector('button').hidden = false; }
+})();
+</script>
+{% endblock content %}

@@ -1,0 +1,41 @@
+/* Grille des programmes d'une chaîne (page « Télévision & Radio ») */
+.pp-days { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0 .7rem; scrollbar-width: none; }
+.pp-days::-webkit-scrollbar { display: none; }
+.pp-day { flex-shrink: 0; cursor: pointer; }
+.pp-day.is-active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.pp-slot { display: flex; gap: .9rem; align-items: flex-start; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.pp-list .pp-slot:last-child { border-bottom: 0; }
+.pp-slot__time { flex: 0 0 3.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.25; }
+.pp-slot__time span { display: block; font-weight: 500; font-size: .8rem; color: var(--text-muted); }
+.pp-slot__body { flex: 1; min-width: 0; }
+.pp-slot__title { margin: 0; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.pp-slot__desc { margin: .15rem 0 0; font-size: .86rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.pp-slot.is-now { background: rgba(var(--accent-rgb), .08); margin: 0 -.6rem; padding-left: .6rem; padding-right: .6rem; border-radius: var(--radius-lg); border-bottom-color: transparent; }
+.pp-live { display: inline-block; margin-left: .3rem; padding: .05rem .45rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .68rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+.pp-slot__tools { display: flex; gap: .1rem; flex-shrink: 0; }
+.pp-slot__tools form { display: inline-flex; }
+.pp-empty { color: var(--text-muted); margin: .6rem 0; }
+
+/* Bandeau « en ce moment » en haut de la page de la chaîne */
+.pp-now { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .9rem 1.1rem; margin-bottom: 1rem; }
+.pp-now__icon { color: var(--accent); }
+.pp-now__text { flex: 1 1 12rem; min-width: 0; }
+.pp-now__label { margin: 0; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.pp-now__title { margin: 0; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.pp-now__next { margin: .1rem 0 0; font-size: .84rem; color: var(--text-muted); }
+.pp-now audio { width: 100%; flex: 1 1 100%; height: 40px; }
+
+/* Gestion */
+.pp-wrapper .pp-form, .pp-wrapper .pp-card { padding: 1rem 1.1rem; margin-bottom: 1rem; display: block; }
+.pp-form__title { font-size: 1.05rem; font-weight: 800; margin: 0 0 .8rem; color: var(--text); }
+.pp-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.pp-daypick { border: 0; padding: 0; margin-inline: 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.pp-daypick legend { font-weight: 600; margin-bottom: .4rem; font-size: .9rem; color: var(--text); padding: 0; }
+.pp-daypick__item { margin: 0; cursor: pointer; }
+.pp-daypick__item input { position: absolute; opacity: 0; pointer-events: none; }
+.pp-daypick__item span { display: inline-block; padding: .4rem .75rem; border: 1px solid var(--border); border-radius: 999px; font-size: .86rem; color: var(--text); background: var(--bg-card); }
+.pp-daypick__item input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pp-daypick__item input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pp-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--text-muted); font-size: .86rem; margin: 0 0 1rem; }
+.pp-zone .material-icons { font-size: 1.1rem; }
+.pp-card-pane { padding: 1rem 1.1rem; }

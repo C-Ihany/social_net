@@ -29,6 +29,7 @@ class PageAdminTests(TestCase):
             'name': 'Atelier Renommé', 'slug': self.page.slug, 'description': '', 'creator': self.boss.pk,
             'category': '', 'region': '', 'comments_open': 'on',
             'memberships-TOTAL_FORMS': 0, 'memberships-INITIAL_FORMS': 0,
+            'programs-TOTAL_FORMS': 0, 'programs-INITIAL_FORMS': 0, 'stream_kind': '', 'stream_url': '', 'tz': '',
         })
         self.assertEqual(r.status_code, 302, r.content.decode()[:600])
         self.page.refresh_from_db()

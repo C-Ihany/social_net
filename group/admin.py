@@ -12,6 +12,13 @@ class GroupMembershipInline(admin.TabularInline):
     raw_id_fields = ('user',)
 
 
+class PageProgramInline(admin.TabularInline):
+    """Grille des programmes d'une chaîne de télévision ou d'une radio."""
+    from .models import PageProgram as model
+    extra = 0
+    fields = ('weekday', 'start', 'end', 'title', 'description')
+
+
 @admin.register(Group)
 class GroupAdmin(admin.ModelAdmin):
     """Les groupes seulement : les pages ont leur propre rubrique (PageAdmin)."""
@@ -35,8 +42,8 @@ class PageAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at', 'on_site')
     date_hierarchy = 'created_at'
     fields = ('name', 'slug', 'description', 'avatar', 'cover', 'creator', 'category', 'region',
-              'comments_open', 'created_at', 'on_site')
-    inlines = [GroupMembershipInline]
+              'comments_open', 'stream_kind', 'stream_url', 'tz', 'created_at', 'on_site')
+    inlines = [GroupMembershipInline, PageProgramInline]
 
     def get_queryset(self, request):
         return (super().get_queryset(request).filter(kind=Group.KIND_PAGE)

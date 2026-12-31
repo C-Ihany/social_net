@@ -14,7 +14,7 @@ class Group(models.Model):
     KIND_GROUP = 'group'
     KIND_PAGE  = 'page'
     KIND_CHOICES = [(KIND_GROUP, 'Groupe'), (KIND_PAGE, 'Page')]
-    RESERVED_SLUGS = {'pages', 'create'}
+    RESERVED_SLUGS = {'pages', 'create', 'evenements'}
 
     # ── Catégories thématiques ────────────────────────────────────
     CAT_SPORT      = 'sport'
@@ -32,6 +32,7 @@ class Group(models.Model):
     CAT_MADAGASCAR = 'madagascar'
     CAT_FAMILLE    = 'famille'
     CAT_RELIGION   = 'religion'
+    CAT_MEDIA      = 'media'
     CAT_AUTRE      = 'autre'
     # Libellés sans emoji : l'icône de catégorie vient de CATEGORY_ICONS
     # (Material Icons) et se rend via le filtre `vz_group_icon`.
@@ -51,6 +52,7 @@ class Group(models.Model):
         (CAT_MADAGASCAR, 'Vie locale'),
         (CAT_FAMILLE,    'Famille'),
         (CAT_RELIGION,   'Religion & Spiritualité'),
+        (CAT_MEDIA,      'Télévision & Radio'),
         (CAT_AUTRE,      'Autre'),
     ]
     CATEGORY_ICONS = {
@@ -58,7 +60,7 @@ class Group(models.Model):
         CAT_TECH: 'computer', CAT_ART: 'palette', CAT_EDUCATION: 'school', CAT_VOYAGE: 'flight',
         CAT_BUSINESS: 'work', CAT_GAMING: 'sports_esports', CAT_BIENETRE: 'self_improvement',
         CAT_NATURE: 'eco', CAT_HUMOUR: 'mood', CAT_MADAGASCAR: 'public', CAT_FAMILLE: 'family_restroom',
-        CAT_RELIGION: 'volunteer_activism', CAT_AUTRE: 'forum',
+        CAT_RELIGION: 'volunteer_activism', CAT_MEDIA: 'live_tv', CAT_AUTRE: 'forum',
     }
 
     name        = models.CharField(max_length=100)
@@ -87,6 +89,16 @@ class Group(models.Model):
         help_text='Pays (pour le filtre "Groupes locaux")',
         db_index=True,
     )
+    # ── Page d'une chaîne de télévision ou d'une radio (catégorie « Télévision & Radio ») ──
+    STREAM_AUDIO, STREAM_VIDEO = 'audio', 'video'
+    STREAM_CHOICES = [(STREAM_AUDIO, 'Radio (son) : lecteur dans la page'),
+                      (STREAM_VIDEO, 'Télévision (vidéo) : bouton vers le direct')]
+    stream_url  = models.URLField(
+        'adresse du direct', max_length=300, blank=True, default='',
+        help_text="Chaîne de télévision ou radio : l'adresse (https) de votre diffusion en direct.")
+    stream_kind = models.CharField('type de direct', max_length=10, choices=STREAM_CHOICES, blank=True, default='')
+    # Fuseau horaire de la grille des programmes (les heures sont celles de la chaîne)
+    tz          = models.CharField('fuseau horaire', max_length=64, blank=True, default='')
     created_at  = models.DateTimeField(auto_now_add=True)
     dina        = models.TextField(
         blank=True, default='',
@@ -120,6 +132,21 @@ class Group(models.Model):
     @property
     def is_page(self):
         return self.kind == self.KIND_PAGE
+
+    @property
+    def is_media(self):
+        """Page d'une chaîne de télévision ou d'une radio : elle a une grille des programmes."""
+        return self.kind == self.KIND_PAGE and self.category == self.CAT_MEDIA
+
+    @property
+    def zone(self):
+        """Le fuseau horaire de la grille (celui de la chaîne), sinon celui du site."""
+        import zoneinfo
+        from django.conf import settings
+        try:
+            return zoneinfo.ZoneInfo(self.tz or settings.TIME_ZONE)
+        except Exception:  # noqa: BLE001 - fuseau inconnu
+            return zoneinfo.ZoneInfo(settings.TIME_ZONE)
 
     def can_publish(self, user, membership=None):
         """Groupe : tout membre publie. Page : son créateur et ses administrateurs seulement."""
@@ -242,3 +269,63 @@ class GroupJoinRequest(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.group}"
+
+
+class PageProgram(models.Model):
+    """Une émission de la grille hebdomadaire d'une chaîne (page « Télévision & Radio »).
+    Les heures sont celles du fuseau de la page (`Group.tz`). Une émission qui finit après
+    minuit a une heure de fin plus petite que son heure de début."""
+    DAYS = [(0, 'Lundi'), (1, 'Mardi'), (2, 'Mercredi'), (3, 'Jeudi'), (4, 'Vendredi'), (5, 'Samedi'), (6, 'Dimanche')]
+    MAX_PER_PAGE = 400
+    group       = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='programs')
+    weekday     = models.PositiveSmallIntegerField('jour', choices=DAYS)
+    start       = models.TimeField('début')
+    end         = models.TimeField('fin', null=True, blank=True)
+    title       = models.CharField('émission', max_length=120)
+    description = models.CharField('en bref', max_length=300, blank=True, default='')
+
+    class Meta:
+        ordering = ['weekday', 'start', 'id']
+        indexes = [models.Index(fields=['group', 'weekday', 'start'], name='pageprogram_grid_idx')]
+        verbose_name = 'Émission'
+        verbose_name_plural = 'Grille des programmes'
+
+    def __str__(self):
+        return f'{self.get_weekday_display()} {self.start:%H:%M} — {self.title}'
+
+
+def program_grid(group, now=None):
+    """La grille d'une chaîne, prête à afficher :
+    {'days': [{'index', 'label', 'today', 'slots': [émissions]}], 'now': émission en cours ou None,
+     'next': la suivante ou None, 'today': 0-6}. « En cours » : commencée, et pas finie (sans heure
+    de fin : jusqu'au début de la suivante du même jour)."""
+    from django.utils import timezone
+    now = (now or timezone.now()).astimezone(group.zone)
+    today, clock = now.weekday(), now.time()
+    by_day = {i: [] for i in range(7)}
+    for slot in group.programs.all():
+        by_day[slot.weekday].append(slot)
+    current = upcoming = None
+    slots = by_day[today]
+    for i, slot in enumerate(slots):
+        end = slot.end or (slots[i + 1].start if i + 1 < len(slots) else None)
+        if slot.start <= clock:
+            if end is None or clock < end or end <= slot.start:      # (fin après minuit : encore en cours)
+                current = slot
+        elif upcoming is None:
+            upcoming = slot
+    if current is None:          # émission de la veille qui déborde après minuit
+        for slot in by_day[(today - 1) % 7]:
+            if slot.end and slot.end <= slot.start and clock < slot.end:
+                current = slot
+    if upcoming is None:
+        for offset in range(1, 8):
+            later = by_day[(today + offset) % 7]
+            if later:
+                upcoming = later[0]
+                break
+    for slot in slots:
+        slot.is_now = slot is current
+    days = [{'index': i, 'label': label, 'today': i == today, 'slots': by_day[i]} for i, label in PageProgram.DAYS]
+    return {'days': days, 'now': current, 'next': upcoming, 'today': today,
+            'has_any': any(by_day.values())}

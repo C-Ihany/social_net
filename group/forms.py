@@ -71,7 +71,8 @@ class PageForm(GroupForm):
     """Création / édition d'une page : toujours publique, pas de choix de confidentialité."""
 
     class Meta(GroupForm.Meta):
-        fields = ['name', 'avatar', 'category', 'region', 'description', 'cover', 'comments_open']
+        fields = ['name', 'avatar', 'category', 'region', 'description', 'cover', 'comments_open',
+                  'stream_kind', 'stream_url']
         widgets = dict(GroupForm.Meta.widgets, **{
             'name': forms.TextInput(attrs={
                 'class': 'gp-input', 'maxlength': 100, 'autofocus': True,
@@ -87,9 +88,28 @@ class PageForm(GroupForm):
             'cover': _('Image de couverture'),
             'avatar': _('Photo de profil de la page'),
             'comments_open': _('Autoriser les commentaires sous mes publications'),
+            'stream_kind': _('Télévision ou radio : type de direct (facultatif)'),
+            'stream_url': _('Adresse de votre direct (facultatif)'),
         })
+        widgets['stream_kind'] = forms.Select(attrs={'class': 'gp-input'})
+        widgets['stream_url'] = forms.URLInput(attrs={'class': 'gp-input', 'placeholder': 'https://…', 'maxlength': 300})
         widgets['avatar'] = forms.ClearableFileInput(attrs={'accept': 'image/*'})
-        help_texts = {'avatar': _('La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche.'), 'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.')}
+        help_texts = {'avatar': _('La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche.'), 'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.'),
+                      'stream_url': _('Pour une chaîne de télévision ou une radio (catégorie « Télévision & Radio ») : l’adresse en https de votre diffusion. Radio : le flux audio, écouté dans la page. Télévision : le lien de votre direct.')}
+
+    def clean_stream_url(self):
+        url = (self.cleaned_data.get('stream_url') or '').strip()
+        if url and not url.lower().startswith('https://'):
+            raise forms.ValidationError(_('L’adresse doit commencer par https://'))
+        return url
+
+    def clean(self):
+        data = super().clean()
+        if data.get('stream_url') and not data.get('stream_kind'):
+            self.add_error('stream_kind', _('Indiquez s’il s’agit d’une radio ou d’une télévision.'))
+        if not data.get('stream_url'):
+            data['stream_kind'] = ''
+        return data
 
     def clean_avatar(self):
         """Une vraie image, de taille raisonnable (même contrôle que les photos du Bazar)."""

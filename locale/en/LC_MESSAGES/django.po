@@ -9541,3 +9541,108 @@ msgstr[1] "%(n)s votes"
 
 msgid "Se désabonner"
 msgstr "Unsubscribe"
+
+msgid "Adresse de votre direct (facultatif)"
+msgstr "Address of your live broadcast (optional)"
+
+msgid "Ajouter une émission"
+msgstr "Add a programme"
+
+msgid "Ajouter à la grille"
+msgstr "Add to the schedule"
+
+msgid "Aucune émission annoncée ce jour-là."
+msgstr "No programme announced for that day."
+
+msgid "Début"
+msgstr "Start"
+
+msgid "En bref (facultatif)"
+msgstr "In brief (optional)"
+
+msgid "En ce moment"
+msgstr "On now"
+
+msgid "En direct"
+msgstr "Live"
+
+msgid "Fin (facultatif)"
+msgstr "End (optional)"
+
+msgid "Grille des programmes"
+msgstr "Programme schedule"
+
+msgid "Grille mise à jour."
+msgstr "Schedule updated."
+
+msgid "Gérer la grille des programmes"
+msgstr "Manage the programme schedule"
+
+msgid "Heures : fuseau %(zone)s."
+msgstr "Times: %(zone)s time zone."
+
+msgid "Heures affichées : fuseau %(zone)s."
+msgstr "Times shown: %(zone)s time zone."
+
+msgid "Indiquez le nom de l'émission, son heure de début et au moins un jour."
+msgstr "Give the programme name, its start time and at least one day."
+
+msgid "Indiquez s’il s’agit d’une radio ou d’une télévision."
+msgstr "Say whether it is a radio or a television channel."
+
+msgid "Jour"
+msgstr "Day"
+
+msgid "Journal du matin, Matinale, Feuilleton…"
+msgstr "Morning news, Breakfast show, Series…"
+
+msgid "Jours de diffusion"
+msgstr "Broadcast days"
+
+msgid "La grille des programmes n'est pas encore remplie."
+msgstr "The programme schedule has not been filled in yet."
+
+msgid "La grille est pleine : retirez des émissions avant d'en ajouter."
+msgstr "The schedule is full: remove programmes before adding more."
+
+msgid "Les émissions de %(name)s, semaine type. Vos abonnés la voient dans l'onglet « Programmes » de la page."
+msgstr "The programmes of %(name)s for a typical week. Your followers see it in the page's “Programmes” tab."
+
+msgid "L’adresse doit commencer par https://"
+msgstr "The address must start with https://"
+
+msgid "Modifier l'émission"
+msgstr "Edit the programme"
+
+msgid "Nom de l'émission"
+msgstr "Programme name"
+
+msgid "Pour une chaîne de télévision ou une radio (catégorie « Télévision & Radio ») : l’adresse en https de votre diffusion. Radio : le flux audio, écouté dans la page. Télévision : le lien de votre direct."
+msgstr "For a television channel or a radio (category “Television & Radio”): the https address of your broadcast. Radio: the audio stream, played in the page. Television: the link to your live broadcast."
+
+msgid "Programmes"
+msgstr "Programmes"
+
+msgid "Regarder le direct"
+msgstr "Watch live"
+
+msgid "Retirer cette émission de la grille ?"
+msgstr "Remove this programme from the schedule?"
+
+msgid "Télévision & Radio"
+msgstr "Television & Radio"
+
+msgid "Télévision ou radio : type de direct (facultatif)"
+msgstr "Television or radio: type of live broadcast (optional)"
+
+msgid "Utiliser le fuseau de cet appareil"
+msgstr "Use this device's time zone"
+
+msgid "aujourd'hui"
+msgstr "today"
+
+msgid "À suivre"
+msgstr "Up next"
+
+msgid "Écouter le direct"
+msgstr "Listen live"

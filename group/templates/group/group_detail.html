@@ -250,6 +250,34 @@
     </div>
     {% endif %}
 
+    {% if grid %}
+    {# Chaîne de télévision ou radio : ce qui passe en ce moment, et le direct #}
+    <link rel="stylesheet" href="{% static 'css/pages/group-programs.css' %}">
+    {% if grid.now or grid.next or group.stream_url %}
+    <div class="gd-card pp-now">
+        <span class="material-icons pp-now__icon" aria-hidden="true">{% if group.stream_kind == 'audio' %}radio{% else %}live_tv{% endif %}</span>
+        <div class="pp-now__text">
+            {% if grid.now %}
+            <p class="pp-now__label">{% trans "En ce moment" %}</p>
+            <p class="pp-now__title">{{ grid.now.title }}</p>
+            {% elif grid.next %}
+            <p class="pp-now__label">{% trans "À suivre" %}</p>
+            <p class="pp-now__title">{{ grid.next.start|time:"H:i" }} · {{ grid.next.title }}</p>
+            {% else %}
+            <p class="pp-now__title">{% trans "En direct" %}</p>
+            {% endif %}
+            {% if grid.now and grid.next %}<p class="pp-now__next">{% trans "À suivre" %} : {{ grid.next.start|time:"H:i" }} · {{ grid.next.title }}</p>{% endif %}
+        </div>
+        {% if group.stream_url and group.stream_kind == 'video' %}
+        <a class="vz-btn vz-btn--primary vz-btn--sm" href="{{ group.stream_url }}" target="_blank" rel="noopener noreferrer"><span class="material-icons" aria-hidden="true">play_arrow</span>{% trans "Regarder le direct" %}</a>
+        {% endif %}
+        {% if group.stream_url and group.stream_kind == 'audio' %}
+        <audio controls preload="none" src="{{ group.stream_url }}" aria-label="{% trans 'Écouter le direct' %}"></audio>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+
     <!-- ── Onglets ── -->
     <div class="vz-segmented vz-segmented--block gd-tabs" role="tablist" aria-label="{% trans 'Sections du groupe' %}">
         <button class="vz-seg gd-tab active" role="tab" aria-selected="true" data-tab="posts" onclick="gdSwitchTab('posts', this)" type="button">
@@ -258,6 +286,11 @@
         <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="media" onclick="gdSwitchTab('media', this)" type="button">
             <span class="material-icons" aria-hidden="true">photo_library</span> <span class="gd-tab-label">{% trans "Media" %}</span>
         </button>
+        {% if grid %}
+        <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="programs" onclick="gdSwitchTab('programs', this)" type="button"{% if not can_post and not grid.has_any %} hidden{% endif %}>
+            <span class="material-icons" aria-hidden="true">live_tv</span> <span class="gd-tab-label">{% trans "Programmes" %}</span>
+        </button>
+        {% endif %}
         <button class="vz-seg gd-tab" role="tab" aria-selected="false" data-tab="events" onclick="gdSwitchTab('events', this)" type="button"{% if is_page and not can_post and not upcoming_events %} hidden{% endif %}>
             <span class="material-icons" aria-hidden="true">event</span> <span class="gd-tab-label">{% trans "Events" %}</span>
         </button>
@@ -266,6 +299,22 @@
             <span class="gd-tab-badge">{{ member_count }}</span>
         </button>
     </div>
+
+    {% if grid %}
+    <div id="gd-tab-programs" class="gd-tab-pane" hidden>
+        <div class="gd-card pp-card-pane">
+            {% if can_post %}
+            <p><a class="vz-btn vz-btn--secondary vz-btn--sm" href="{% url 'group:programs' group.slug %}"><span class="material-icons" aria-hidden="true">edit_calendar</span>{% trans "Gérer la grille des programmes" %}</a></p>
+            {% endif %}
+            {% if grid.has_any %}
+            {% include 'group/_program_grid.html' %}
+            <p class="pp-empty">{% blocktrans with zone=group.zone.key %}Heures : fuseau {{ zone }}.{% endblocktrans %}</p>
+            {% else %}
+            <p class="pp-empty">{% trans "La grille des programmes n'est pas encore remplie." %}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
 
     <!-- ── Onglet Posts ── -->
     <div id="gd-tab-posts" class="gd-tab-pane">
@@ -690,7 +739,7 @@ function gdSwitchTab(tab, btn) {
         b.classList.toggle('active', b === btn);
         b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
     });
-    ['posts', 'media', 'events', 'members'].forEach(function(t){
+    ['posts', 'media', 'programs', 'events', 'members'].forEach(function(t){
         var el = document.getElementById('gd-tab-' + t);
         if (el) el.hidden = (t !== tab);
     });
