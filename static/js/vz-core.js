@@ -715,3 +715,39 @@
         window.vzMenu(btn, items, { title: label('shareVerb', 'Partager') });
     });
 })();
+
+
+/* ── Sourdine d'une conversation : entrée de menu (chat à deux et de groupe) ──
+   window.VZ_MUTED = ['room:3', …] est posé par la page ; vzMuteItem('room:3') rend l'entrée
+   « Mettre en sourdine » / « Réactiver les notifications » pour vzMenu. */
+(function () {
+    'use strict';
+    function csrf() {
+        var m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+        return window.VZ_CSRF || (m ? decodeURIComponent(m[1]) : '');
+    }
+    window.vzMuteItem = function (thread) {
+        var list = window.VZ_MUTED = window.VZ_MUTED || [];
+        var t = window.VZ_I18N || {};
+        var muted = list.indexOf(thread) !== -1;
+        return {
+            icon: muted ? 'notifications' : 'notifications_off',
+            label: muted ? (t.unmute || 'Réactiver les notifications') : (t.mute || 'Mettre en sourdine'),
+            onClick: function () {
+                var fd = new FormData();
+                fd.append('thread', thread);
+                fd.append('on', muted ? '0' : '1');
+                fd.append('csrfmiddlewaretoken', csrf());
+                fetch('/notif/sourdine/', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                    .then(function (d) {
+                        var i = list.indexOf(thread);
+                        if (d.muted && i === -1) list.push(thread);
+                        if (!d.muted && i !== -1) list.splice(i, 1);
+                        if (window.vzToast) window.vzToast(d.muted ? (t.muted || 'Conversation en sourdine') : (t.unmuted || 'Notifications réactivées'));
+                    })
+                    .catch(function () { if (window.vzToast) window.vzToast(t.shareError || 'Une erreur est survenue', 'error'); });
+            }
+        };
+    };
+})();

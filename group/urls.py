@@ -8,6 +8,7 @@ app_name = 'group'
 urlpatterns = [
     path('', views.group_list, name='list'),
     path('create/', views.group_create, name='create'),
+    path('evenements/', views.event_agenda, name='events'),
     path('pages/', views.page_list, name='page-list'),
     path('pages/creer/', ratelimit('10/h')(views.page_create), name='page-create'),
     path('<slug:slug>/', views.group_detail, name='detail'),

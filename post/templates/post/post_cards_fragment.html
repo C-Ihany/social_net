@@ -139,6 +139,7 @@
     {% endif %}
     {% endif %}
 
+    {% if post.has_poll %}{% include 'post/_post_poll.html' %}{% endif %}
     {% include 'post/_post_media.html' %}
     {% include 'post/_post_product.html' %}
 

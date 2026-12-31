@@ -194,3 +194,4 @@ a.friend-container:hover { color: inherit; text-decoration: none; }
     .gc-page .chat-main { position: absolute; inset: 0; transform: none; }
     .gc-info { width: 100%; }
 }
+.gc-mute { width: 100%; margin-top: 1.2rem; }

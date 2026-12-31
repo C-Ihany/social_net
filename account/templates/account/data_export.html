@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Télécharger mes données" %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/account-login.css' %}">
+
+<div class="auth-page">
+    <div class="auth-card">
+        <h1 class="auth-heading"><span class="material-icons auth-state" aria-hidden="true">folder_zip</span><br>{% trans "Télécharger mes données" %}</h1>
+        <p class="auth-sub">{% trans "Vous recevez une archive ZIP : votre profil, vos publications, commentaires, messages envoyés, annonces, commandes… Chaque rubrique est un fichier lisible." %}</p>
+        <p class="auth-hint">{% trans "Les photos et vidéos ne sont pas recopiées : l'archive donne leur adresse. Les conversations secrètes restent chiffrées." %}</p>
+
+        {% if error %}
+        <div class="auth-errors" role="alert">
+            <span class="material-icons" aria-hidden="true">error_outline</span><span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post" data-no-guard>{% csrf_token %}
+            {% if has_password %}
+            <div class="auth-field">
+                <label for="exportPassword">{% trans "Votre mot de passe" %}</label>
+                <input type="password" name="password" id="exportPassword" autocomplete="current-password" required>
+            </div>
+            {% endif %}
+            <button class="vz-btn vz-btn--primary vz-btn--lg vz-btn--block" type="submit"><span class="material-icons" aria-hidden="true">download</span>{% trans "Télécharger l'archive" %}</button>
+        </form>
+        <p class="auth-links"><a href="{% url 'account:edit' user_id=request.user.pk %}">{% trans "Retour au profil" %}</a></p>
+    </div>
+</div>
+{% endblock content %}

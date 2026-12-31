@@ -116,3 +116,24 @@ class TimezoneScopeMiddleware:
         else:
             timezone.deactivate()
         return await self.inner(scope, receive, send)
+
+
+class HealthCheckMiddleware:
+    """Répond « ok » au contrôle de santé de l'hébergeur, avant tout le reste.
+
+    Railway interroge le conteneur en direct (hôte healthcheck.railway.app, sans passer par
+    l'entrée HTTPS, donc sans en-tête X-Forwarded-Proto). Avec la redirection HTTP→HTTPS,
+    Django lui répondrait 301 et le déploiement serait refusé. Ici la réponse part avant
+    SecurityMiddleware : le contrôle ne dépend plus de la redirection.
+    /healthz/ répond aussi, pour une surveillance extérieure."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.http import HttpResponse
+        if request.path == '/healthz/':
+            return HttpResponse('ok', content_type='text/plain')
+        if request.path == '/' and request.META.get('HTTP_HOST', '').split(':')[0].lower() == 'healthcheck.railway.app':
+            return HttpResponse('ok', content_type='text/plain')
+        return self.get_response(request)

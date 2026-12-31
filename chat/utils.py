@@ -86,6 +86,8 @@ class LazyRoomChatMessageEncoder(Serializer):
         # Chiffré de bout en bout : `message` est le texte chiffré, que le navigateur déchiffre ;
         # `ts` (heure exacte en ms) est demandé par le moteur de chiffrement.
         dump_object['encrypted']         = bool(obj.encrypted)
+        if obj.edited_at:
+            dump_object['edited'] = True
         dump_object['ts']                = int(obj.timestamp.timestamp() * 1000)
         if obj.encrypted and obj.file:
             dump_object['file_name'] = ''

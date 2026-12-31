@@ -613,6 +613,15 @@
         {% endif %}
     </div>
 
+    <div class="edit-zone-card">
+        <h2 class="edit-zone-title">
+            <span class="material-icons">folder_zip</span>{% trans "Mes données" %}
+        </h2>
+        <p class="edit-zone-text edit-zone-text--spaced">{% trans "Recevez une copie de ce que vous avez mis sur Vazimba, ou réglez vos notifications." %}</p>
+        <a class="vz-btn vz-btn--secondary vz-btn--sm" href="{% url 'account:export' %}"><span class="material-icons" aria-hidden="true">download</span>{% trans "Télécharger mes données" %}</a>
+        <a class="vz-btn vz-btn--secondary vz-btn--sm" href="{% url 'notification:preferences' %}"><span class="material-icons" aria-hidden="true">notifications_active</span>{% trans "Préférences de notification" %}</a>
+    </div>
+
     <div class="edit-zone-card edit-zone-card--danger">
         <h2 class="edit-zone-title">
             <span class="material-icons">delete_forever</span>{% trans "Supprimer mon compte" %}

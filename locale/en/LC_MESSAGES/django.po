@@ -9383,3 +9383,158 @@ msgstr "Restaurant %(s)s"
 
 msgid "Pas encore d'avis sur cet article."
 msgstr "No reviews on this item yet."
+
+msgid "Activité"
+msgstr "Activity"
+
+msgid "Adresse corrigée : un e-mail vient de partir pour la confirmer."
+msgstr "Address corrected: an email has just been sent to confirm it."
+
+msgid "Ajouter un sondage"
+msgstr "Add a poll"
+
+msgid "Aucun événement à venir pour le moment."
+msgstr "No upcoming events for now."
+
+msgid "Aucune. Pour couper les notifications d'une conversation, ouvrez-la puis touchez ⋯ et « Mettre en sourdine »."
+msgstr "None. To silence a conversation, open it, then tap ⋯ and “Mute”."
+
+msgid "Ce message ne peut plus être modifié."
+msgstr "This message can no longer be edited."
+
+msgid "Ce n'est pas la bonne adresse ?"
+msgstr "Not the right address?"
+
+msgid "Cette adresse e-mail n'est pas valable."
+msgstr "This email address is not valid."
+
+msgid "Cette adresse est déjà utilisée par un autre compte."
+msgstr "This address is already used by another account."
+
+msgid "Choisissez ce qui fait sonner votre téléphone. La cloche dans Vazimba continue de tout afficher."
+msgstr "Choose what makes your phone ring. The bell inside Vazimba still shows everything."
+
+msgid "Confirmez votre adresse e-mail"
+msgstr "Confirm your email address"
+
+msgid "Conversation en sourdine"
+msgstr "Conversation muted"
+
+msgid "Conversations en sourdine"
+msgstr "Muted conversations"
+
+msgid "Corriger l'adresse et renvoyer"
+msgstr "Correct the address and resend"
+
+msgid "Directs"
+msgstr "Live streams"
+
+msgid "Groupes et pages"
+msgstr "Groups and pages"
+
+msgid "J'y participe"
+msgstr "I'm going"
+
+msgid "Les appels et le suivi de vos commandes, réservations et rendez-vous vous sont toujours annoncés."
+msgstr "Calls and updates on your orders, bookings and appointments are always announced."
+
+msgid "Les photos et vidéos ne sont pas recopiées : l'archive donne leur adresse. Les conversations secrètes restent chiffrées."
+msgstr "Photos and videos are not copied: the archive gives their address. Secret conversations stay encrypted."
+
+msgid "Les prochains rendez-vous annoncés par les groupes et les pages."
+msgstr "Upcoming events announced by groups and pages."
+
+msgid "Mes données"
+msgstr "My data"
+
+msgid "Messages privés et conversations de groupe"
+msgstr "Private messages and group conversations"
+
+msgid "Mettre en sourdine"
+msgstr "Mute"
+
+msgid "Modification du message"
+msgstr "Editing message"
+
+msgid "Notifications réactivées"
+msgstr "Notifications turned back on"
+
+msgid "Nouvelles publications et événements"
+msgstr "New posts and events"
+
+msgid "Préférences"
+msgstr "Preferences"
+
+msgid "Préférences de notification"
+msgstr "Notification preferences"
+
+msgid "Préférences enregistrées."
+msgstr "Preferences saved."
+
+msgid "Quand une personne que vous suivez commence un direct"
+msgstr "When someone you follow starts a live stream"
+
+msgid "Recevez une copie de ce que vous avez mis sur Vazimba, ou réglez vos notifications."
+msgstr "Get a copy of what you have put on Vazimba, or adjust your notifications."
+
+msgid "Renvoyer le lien"
+msgstr "Resend the link"
+
+msgid "Retour au profil"
+msgstr "Back to profile"
+
+msgid "Réactions, commentaires, mentions, demandes d'ami, abonnés"
+msgstr "Reactions, comments, mentions, friend requests, followers"
+
+msgid "Réactiver les notifications"
+msgstr "Turn notifications back on"
+
+msgid "Réponse %(n)s"
+msgstr "Answer %(n)s"
+
+msgid "Réponse introuvable."
+msgstr "Answer not found."
+
+msgid "Résumé du jour"
+msgstr "Daily summary"
+
+msgid "Touchez une réponse pour voter"
+msgstr "Tap an answer to vote"
+
+msgid "Télécharger l'archive"
+msgstr "Download the archive"
+
+msgid "Télécharger mes données"
+msgstr "Download my data"
+
+msgid "Un e-mail a été envoyé à %(email)s. Ouvrez le lien qu'il contient pour utiliser votre compte. Regardez aussi dans les indésirables."
+msgstr "An email was sent to %(email)s. Open the link it contains to use your account. Check your spam folder too."
+
+msgid "Un rappel quotidien de ce que vous avez manqué"
+msgstr "A daily reminder of what you missed"
+
+msgid "Votre adresse e-mail"
+msgstr "Your email address"
+
+msgid "Votre compte et tout ce qu'il contient sont conservés : il s'ouvrira dès que l'adresse sera confirmée."
+msgstr "Your account and everything in it are kept: it will open as soon as the address is confirmed."
+
+msgid "Vous ne participez à aucun événement à venir."
+msgstr "You are not attending any upcoming event."
+
+msgid "Vous recevez une archive ZIP : votre profil, vos publications, commentaires, messages envoyés, annonces, commandes… Chaque rubrique est un fichier lisible."
+msgstr "You get a ZIP archive: your profile, posts, comments, sent messages, listings, orders… Each section is a readable file."
+
+msgid "modifié"
+msgstr "edited"
+
+msgid "Écrivez votre question dans le texte, puis 2 à 4 réponses possibles."
+msgstr "Write your question in the text, then 2 to 4 possible answers."
+
+msgid "Événements"
+msgstr "Events"
+
+msgid "%(n)s vote"
+msgid_plural "%(n)s votes"
+msgstr[0] "%(n)s vote"
+msgstr[1] "%(n)s votes"

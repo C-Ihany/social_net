@@ -1,0 +1,13 @@
+{% load i18n %}{% comment %}Sondage d'une publication : on touche une réponse pour voter (ou changer d'avis) ;
+les pourcentages s'affichent une fois qu'on a voté. Script : static/js/vz-post-card.js.{% endcomment %}
+{% vz_poll post as poll %}
+<div class="pc-poll{% if poll.mine %} is-voted{% endif %}" data-poll="{{ post.id }}" data-url="{% url 'post:poll-vote' %}"{% if not request.user.is_authenticated %} data-login="{% url 'login' %}?next={{ request.path }}"{% endif %}>
+    {% for o in poll.options %}
+    <button type="button" class="pc-poll__opt{% if o.id == poll.mine %} is-mine{% endif %}" data-option="{{ o.id }}" aria-pressed="{% if o.id == poll.mine %}true{% else %}false{% endif %}">
+        <span class="pc-poll__bar" style="width: {{ o.pct }}%"></span>
+        <span class="pc-poll__text">{{ o.text }}</span>
+        <span class="pc-poll__pct">{{ o.pct }} %</span>
+    </button>
+    {% endfor %}
+    <p class="pc-poll__total"><span data-poll-total>{% blocktrans count n=poll.total %}{{ n }} vote{% plural %}{{ n }} votes{% endblocktrans %}</span>{% if not poll.mine %} · {% trans "Touchez une réponse pour voter" %}{% endif %}</p>
+</div>

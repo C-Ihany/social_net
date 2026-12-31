@@ -41,3 +41,6 @@ def file_preview(file_type, file_name=''):
     if file_type == 'voice':
         return 'Message vocal'
     return f'Fichier : {file_name}' if file_name else 'Fichier'
+
+# Message corrigé par son auteur
+MSG_TYPE_EDITED = 15

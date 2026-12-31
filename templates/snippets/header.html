@@ -115,6 +115,9 @@
                 <a class="dropdown-item" href="{% url 'group:page-list' %}">
                     <span class="material-icons">menu_book</span> {% trans "Pages" %}
                 </a>
+                <a class="dropdown-item" href="{% url 'group:events' %}">
+                    <span class="material-icons">event</span> {% trans "Événements" %}
+                </a>
                 <a class="dropdown-item zoot-tint-danger" href="{% url 'video:live-list' %}">
                     <span class="material-icons">radio_button_checked</span>
                     Live
@@ -279,6 +282,9 @@
                 <a class="dropdown-item" href="{% url 'group:page-list' %}">
                     <span class="material-icons">menu_book</span> {% trans "Pages" %}
                 </a>
+                <a class="dropdown-item" href="{% url 'group:events' %}">
+                    <span class="material-icons">event</span> {% trans "Événements" %}
+                </a>
                 <a class="dropdown-item" href="{% url 'bazar:index' %}">
                     <span class="material-icons">storefront</span> {% trans "Bazar" %}
                 </a>
@@ -434,6 +440,9 @@
     </a>
     <a href="{% url 'group:page-list' %}" class="zoot-mobile-link">
         <span class="material-icons">menu_book</span> {% trans "Pages" %}
+    </a>
+    <a href="{% url 'group:events' %}" class="zoot-mobile-link">
+        <span class="material-icons">event</span> {% trans "Événements" %}
     </a>
     <a href="{% url 'video:live-list' %}" class="zoot-mobile-link zoot-tint-danger">
         <span class="material-icons">radio_button_checked</span> Live

@@ -873,3 +873,32 @@ def group_delete(request, slug):
         messages.success(request, _("Page supprimée.") if was_page else _("Groupe supprimé."))
         return redirect('group:page-list' if was_page else 'group:list')
     return render(request, 'group/group_confirm_delete.html', {'group': group})
+
+
+def event_agenda(request):
+    """Agenda : les événements à venir des groupes et pages publics, et de ceux dont on est
+    membre. Onglets : tous | ceux auxquels je participe."""
+    from django.utils import timezone
+    tab = request.GET.get('tab', 'all')
+    mine = set()
+    visible = Q(group__privacy=Group.PUBLIC)
+    if request.user.is_authenticated:
+        mine = set(GroupMembership.objects.filter(user=request.user).values_list('group_id', flat=True))
+        visible |= Q(group_id__in=mine)
+    qs = (GroupEvent.objects.filter(visible, event_date__gte=timezone.now() - timezone.timedelta(hours=3),
+                                    group__creator__is_active=True)
+          .select_related('group').annotate(going=Count('attendees', distinct=True)).order_by('event_date'))
+    attending = set()
+    if request.user.is_authenticated:
+        attending = set(request.user.attending_events.values_list('id', flat=True))
+        if tab == 'mine':
+            qs = qs.filter(id__in=attending)
+        else:
+            tab = 'all'
+    else:
+        tab = 'all'
+    page = Paginator(qs, 30).get_page(request.GET.get('page'))
+    for ev in page:
+        ev.is_going = ev.id in attending
+        ev.can_attend = ev.group_id in mine
+    return render(request, 'group/event_agenda.html', {'page_obj': page, 'tab': tab})

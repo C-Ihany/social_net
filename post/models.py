@@ -154,6 +154,8 @@ class Post(models.Model):
     )
 
     edited_at    = models.DateTimeField(null=True, blank=True, verbose_name='Modifié le')
+    # Sondage : les réponses proposées sont dans PollOption (évite une requête par carte sans sondage)
+    has_poll     = models.BooleanField(default=False, verbose_name='Avec sondage')
 
     @property
     def is_locked(self):
@@ -475,3 +477,47 @@ class PostHide(models.Model):
 
     def __str__(self):
         return f"{self.user} ⊘ {self.post_id}"
+
+
+# ── Sondage d'une publication ─────────────────────────────────────────────────
+class PollOption(models.Model):
+    MIN, MAX = 2, 4
+    post  = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='poll_options')
+    text  = models.CharField(max_length=80, verbose_name='Réponse')
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Réponse de sondage'
+        verbose_name_plural = 'Réponses de sondage'
+
+    def __str__(self):
+        return self.text
+
+
+class PollVote(models.Model):
+    """Une voix par membre et par sondage (on peut changer d'avis)."""
+    post   = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='poll_votes')
+    option = models.ForeignKey(PollOption, on_delete=models.CASCADE, related_name='votes')
+    user   = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='poll_votes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['post', 'user'], name='post_one_vote_per_member')]
+        verbose_name = 'Vote de sondage'
+        verbose_name_plural = 'Votes de sondage'
+
+
+def poll_state(post, user=None):
+    """{'options': [{'id', 'text', 'count', 'pct'}], 'total', 'mine'} pour l'affichage."""
+    from django.db.models import Count
+    options = list(post.poll_options.annotate(n=Count('votes')))
+    total = sum(o.n for o in options)
+    mine = None
+    if user is not None and getattr(user, 'is_authenticated', False):
+        mine = PollVote.objects.filter(post=post, user=user).values_list('option_id', flat=True).first()
+    return {
+        'options': [{'id': o.pk, 'text': o.text, 'count': o.n,
+                     'pct': round(100 * o.n / total) if total else 0} for o in options],
+        'total': total, 'mine': mine,
+    }

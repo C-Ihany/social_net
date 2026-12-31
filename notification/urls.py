@@ -13,4 +13,6 @@ urlpatterns = [
     path('read/<int:pk>/',    views.mark_read,             name='mark-read'),
     path('seen/',             views.mark_seen,             name='mark-seen'),
     path('journal/',          views.notification_journal,  name='journal'),
+    path('preferences/',      views.preferences,           name='preferences'),
+    path('sourdine/',         views.mute_thread,           name='mute'),
 ]

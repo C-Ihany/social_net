@@ -1,5 +1,6 @@
 from django.urls import path, include
 from ZOOT.ratelimit import ratelimit
+from . import views_security
 from .views import (
     account_view, edit_account_view, crop_image,
     global_search_api, profile_posts_more, update_cover_image,
@@ -10,6 +11,7 @@ app_name = 'account'
 
 urlpatterns = [
     path('supprimer/',                 delete_account_view, name="delete"),
+    path('mes-donnees/',               ratelimit('6/h', key='user')(views_security.data_export), name="export"),
     path('bloquer/<int:user_id>/',     toggle_block,        name="block"),
     path('<int:user_id>/',                  account_view,        name="view"),
     path('<int:user_id>/edit/',             edit_account_view,   name="edit"),

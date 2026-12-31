@@ -107,6 +107,15 @@
                     </div>
                 </div>
 
+                <!-- Sondage -->
+                <details class="form-field post-poll">
+                    <summary><span class="material-icons" aria-hidden="true">poll</span> {% trans "Ajouter un sondage" %} <span class="post-poll__hint">— {% trans "optionnel" %}</span></summary>
+                    <p class="upload-sub">{% trans "Écrivez votre question dans le texte, puis 2 à 4 réponses possibles." %}</p>
+                    {% for n in "1234" %}
+                    <input type="text" name="poll_option" class="form-control post-poll__input" maxlength="80" aria-label="{% blocktrans %}Réponse {{ n }}{% endblocktrans %}" placeholder="{% blocktrans %}Réponse {{ n }}{% endblocktrans %}{% if n == '3' or n == '4' %} ({% trans 'facultatif' %}){% endif %}">
+                    {% endfor %}
+                </details>
+
                 {% include 'post/_product_picker.html' %}
 
                 {% if form.non_field_errors %}
@@ -357,6 +366,10 @@ function _doFetch(extraAction, extraScheduledAt) {
         ['title', 'body', 'product'].forEach(function(n) {
             var el = _form.querySelector('[name=' + n + ']');
             if (el) fd.append(n, el.value || '');
+        });
+        /* Réponses du sondage (2 à 4) */
+        _form.querySelectorAll('[name=poll_option]').forEach(function(el) {
+            if (el.value.trim()) fd.append('poll_option', el.value.trim());
         });
 
         /* action + scheduled_at (peut être surchargé par submitAs) */

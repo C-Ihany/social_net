@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Confirmez votre adresse e-mail" %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/account-login.css' %}">
+
+<div class="auth-page">
+    <div class="auth-card">
+        <h1 class="auth-heading"><span class="material-icons auth-state" aria-hidden="true">mark_email_unread</span><br>{% trans "Confirmez votre adresse e-mail" %}</h1>
+        <p class="auth-sub">{% blocktrans with email=request.user.email %}Un e-mail a été envoyé à {{ email }}. Ouvrez le lien qu'il contient pour utiliser votre compte. Regardez aussi dans les indésirables.{% endblocktrans %}</p>
+        <p class="auth-hint">{% trans "Votre compte et tout ce qu'il contient sont conservés : il s'ouvrira dès que l'adresse sera confirmée." %}</p>
+
+        <form method="post">{% csrf_token %}
+            <input type="hidden" name="action" value="resend">
+            <button class="vz-btn vz-btn--primary vz-btn--lg vz-btn--block" type="submit"><span class="material-icons" aria-hidden="true">send</span>{% trans "Renvoyer le lien" %}</button>
+        </form>
+
+        <details class="auth-details">
+            <summary>{% trans "Ce n'est pas la bonne adresse ?" %}</summary>
+            <form method="post">{% csrf_token %}
+                <input type="hidden" name="action" value="change">
+                <div class="auth-field">
+                    <label for="pendingEmail">{% trans "Votre adresse e-mail" %}</label>
+                    <input type="email" name="email" id="pendingEmail" autocomplete="email" required value="{{ request.user.email }}">
+                </div>
+                <button class="vz-btn vz-btn--secondary vz-btn--block" type="submit">{% trans "Corriger l'adresse et renvoyer" %}</button>
+            </form>
+        </details>
+
+        <p class="auth-links"><a href="{% url 'logout' %}">{% trans "Se déconnecter" %}</a></p>
+    </div>
+</div>
+{% endblock content %}

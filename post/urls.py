@@ -21,6 +21,7 @@ register_converter(HashtagConverter, 'hashtag')
 
 from .views import (
     Index,
+    poll_vote,
     AddPostView,
     post_feed_view,
     post_feed_more,
@@ -68,6 +69,7 @@ urlpatterns = [
     path('comment/<int:comment_id>/delete/', delete_comment, name='delete-comment'),
     path('comment/<int:comment_id>/like/',   ratelimit('60/m')(like_comment), name='like-comment'),
     path('feed/more/',         post_feed_more,        name='feed-more'),
+    path('poll/vote/',         ratelimit('60/m')(poll_vote), name='poll-vote'),
     path('react/',             ratelimit('60/m')(react_post), name='react-post'),
     path('hashtag/<hashtag:tag>/', hashtag_view,         name='hashtag'),
     path('mention/autocomplete/', mention_autocomplete, name='mention-autocomplete'),

@@ -227,3 +227,8 @@
 .post-form-title { font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 0; }
 .media-preview-item .mp-remove .material-icons { font-size: .9rem; }
 .schedule-picker[hidden] { display: none; }
+
+/* Sondage dans le formulaire de publication */
+.post-poll summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: .4rem; color: var(--text); }
+.post-poll__hint { font-weight: 400; color: var(--text-muted); }
+.post-poll__input { margin-top: .5rem; }

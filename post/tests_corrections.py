@@ -307,3 +307,35 @@ class ReactionRaceTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Reaction.objects.filter(post=post, user=me).count(), 1)
         self.assertEqual(Reaction.objects.get(post=post, user=me).reaction_type, 'heart')
+
+
+class PollTests(TestCase):
+    def setUp(self):
+        from account.models import Account
+        self.me = Account.objects.create_user(email='pl1@test.mg', username='pl1', password='x12345678')
+        self.other = Account.objects.create_user(email='pl2@test.mg', username='pl2', password='x12345678')
+        self.client.force_login(self.me)
+
+    def test_create_vote_and_change(self):
+        from .models import PollVote, poll_state
+        self.client.post(reverse('post:addPost'), {'title': '', 'body': 'Thé ou café ?', 'action': 'publish',
+                                                   'poll_option': ['Thé', 'Café', '', '']})
+        post = Post.objects.get(author=self.me)
+        self.assertTrue(post.has_poll)
+        tea, coffee = post.poll_options.all()
+        html = self.client.get(reverse('post:post-detail', args=[post.pk])).content.decode()
+        self.assertIn('pc-poll__opt', html)
+        r = self.client.post(reverse('post:poll-vote'), {'post_id': post.pk, 'option_id': tea.pk})
+        self.assertEqual(r.json()['mine'], tea.pk)
+        self.client.post(reverse('post:poll-vote'), {'post_id': post.pk, 'option_id': coffee.pk})   # change d'avis
+        self.client.force_login(self.other)
+        r = self.client.post(reverse('post:poll-vote'), {'post_id': post.pk, 'option_id': coffee.pk})
+        self.assertEqual(PollVote.objects.count(), 2)
+        state = poll_state(post, self.other)
+        self.assertEqual([o['count'] for o in state['options']], [0, 2])
+        self.assertEqual(state['options'][1]['pct'], 100)
+        self.assertEqual(self.client.post(reverse('post:poll-vote'), {'post_id': post.pk, 'option_id': 999999}).status_code, 400)
+
+    def test_single_answer_is_not_a_poll(self):
+        self.client.post(reverse('post:addPost'), {'title': '', 'body': 'x', 'action': 'publish', 'poll_option': ['Seule']})
+        self.assertFalse(Post.objects.get(author=self.me).has_poll)

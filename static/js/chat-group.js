@@ -56,6 +56,7 @@
 
     function footer(m) {
         var f = el('div', 'bubble-footer');
+        if (m.edited) f.appendChild(el('span', 'bubble-edited', T.edited));
         f.appendChild(el('span', 'bubble-time', hm(m.ts)));
         return f;
     }
@@ -126,6 +127,7 @@
         var own = String(m.user_id) === String(ME);
         var row = el('div', 'message-container ' + (own ? 'own-msg' : 'friend-msg'));
         row.setAttribute('data-msg-id', m.id);
+        row._msg = m;
         row.setAttribute('data-uid', m.user_id == null ? '' : m.user_id);
         row.setAttribute('data-day', dayKey(m.ts));
         row.setAttribute('data-label', dayLabel(m.ts));
@@ -177,6 +179,9 @@
             if (!m.file_url && m.content) {
                 items.push({ icon: 'content_copy', label: T.copy,
                              onClick: function () { window.vzCopy(m.content, T.copied); } });
+            }
+            if (own && !m.file_url && m.content && Date.now() - m.ts < 24 * 3600 * 1000) {
+                items.push({ icon: 'edit', label: T.edit, onClick: function () { startEdit(m); } });
             }
             if (own) {
                 items.push('sep', { icon: 'delete_outline', label: T.del, danger: true, onClick: function () {
@@ -347,6 +352,7 @@
                 case 'hello':         Call.onState(d.call || []); break;
                 case 'message':       onMessage(d.message); break;
                 case 'deleted':       onDeleted(d.id); break;
+                case 'edited':        onEdited(d); break;
                 case 'typing':        showTyping(d.user_id, d.username); break;
                 case 'members':       onMembersChanged(); break;
                 case 'removed':       if (String(d.user_id) === String(ME)) kickedOut(); else Call.onLeft(d.user_id); break;
@@ -426,7 +432,31 @@
         $('reply-preview').classList.add('active');
         input.focus();
     }
-    function cancelReply() { replyTo = null; $('reply-preview').classList.remove('active'); }
+    function cancelReply() {
+        replyTo = null; $('reply-preview').classList.remove('active');
+        if (editing) { editing = null; input.value = ''; if (typeof autoGrow === 'function') autoGrow(); }
+    }
+    /* Corriger son message : le texte revient dans le champ, « Envoyer » enregistre */
+    var editing = null;
+    function startEdit(m) {
+        cancelReply();
+        editing = m;
+        $('reply-preview-author').textContent = T.editing;
+        $('reply-preview-body').textContent = (m.content || '').substring(0, 80);
+        $('reply-preview').classList.add('active');
+        input.value = m.content || '';
+        if (typeof autoGrow === 'function') autoGrow();
+        input.focus();
+    }
+    function onEdited(d) {
+        var row = log.querySelector('.message-container[data-msg-id="' + d.id + '"]');
+        if (!row) return;
+        var text = row.querySelector('.msg-text');
+        if (text) setText(text, d.content || '');
+        if (row._msg) { row._msg.content = d.content; row._msg.edited = true; }
+        var foot = row.querySelector('.bubble-footer');
+        if (foot && !foot.querySelector('.bubble-edited')) foot.insertBefore(el('span', 'bubble-edited', T.edited), foot.firstChild);
+    }
     $('reply-cancel-btn').addEventListener('click', cancelReply);
 
     /* ══ Fichier joint ═══════════════════════════════════════════════════════ */
@@ -480,6 +510,11 @@
     function sendText() {
         var text = input.value.replace(/\s+$/, '');
         if (!text.trim()) return true;
+        if (editing) {
+            if (!wsSend({ command: 'edit', id: editing.id, message: text })) { toast(T.sendFail, 'warning'); return false; }
+            cancelReply();
+            return true;
+        }
         if (!wsSend({ command: 'send', message: text, reply_to: replyTo })) { toast(T.sendFail, 'warning'); return false; }
         input.value = '';
         autoGrow();

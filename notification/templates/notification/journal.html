@@ -11,6 +11,9 @@
             <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">notifications</span>{% trans "Notifications" %}</h1>
             <p class="vz-page-sub">{% trans "Votre activité récente" %}</p>
         </div>
+        <div class="vz-page-head__actions">
+            <a class="vz-btn vz-btn--secondary vz-btn--sm" href="{% url 'notification:preferences' %}"><span class="material-icons" aria-hidden="true">tune</span>{% trans "Préférences" %}</a>
+        </div>
     </div>
 
     {% if notifications %}

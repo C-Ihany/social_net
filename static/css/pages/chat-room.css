@@ -1477,3 +1477,6 @@ body.vz-kb-open #vz-secret-banner { display: none; }
 @media (min-width: 768px) {
     #chat-lightbox-img { width: auto; height: 90vh; max-width: 92vw; object-fit: contain; border-radius: 0; box-shadow: none; }
 }
+
+/* Message corrigé par son auteur */
+.bubble-edited { font-size: .68rem; font-style: italic; opacity: .72; margin-right: .3rem; }

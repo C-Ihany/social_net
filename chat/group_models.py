@@ -100,6 +100,9 @@ class GroupChatMessage(models.Model):
                                    related_name='replies')
     timestamp  = models.DateTimeField(auto_now_add=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
+    # Texte corrigé par son auteur (dans les 24 h)
+    edited_at  = models.DateTimeField(null=True, blank=True)
+    EDIT_HOURS = 24
 
     class Meta:
         verbose_name = 'Message de groupe'
@@ -162,6 +165,8 @@ class GroupChatMessage(models.Model):
             data['deleted'] = True
             return data
         data['content'] = self.content
+        if self.edited_at:
+            data['edited'] = True
         if self.file:
             data.update(file_url=self.file_link, file_type=self.file_type or 'document',
                         file_name=self.file_name)

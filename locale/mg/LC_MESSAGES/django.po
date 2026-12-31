@@ -9462,3 +9462,158 @@ msgstr "Trano fisakafoanana %(s)s"
 
 msgid "Pas encore d'avis sur cet article."
 msgstr "Mbola tsy misy hevitra momba ity entana ity."
+
+msgid "Activité"
+msgstr "Fihetsiketsehana"
+
+msgid "Adresse corrigée : un e-mail vient de partir pour la confirmer."
+msgstr "Voahitsy ny adiresy: nisy mailaka vao nalefa hanamarinana azy."
+
+msgid "Ajouter un sondage"
+msgstr "Hanampy fanadihadiana"
+
+msgid "Aucun événement à venir pour le moment."
+msgstr "Tsy misy hetsika ho avy aloha izao."
+
+msgid "Aucune. Pour couper les notifications d'une conversation, ouvrez-la puis touchez ⋯ et « Mettre en sourdine »."
+msgstr "Tsy misy. Raha hanajanona ny fampandrenesana amin'ny resaka iray, sokafy izy dia tsindrio ⋯ sy « Atao mangina »."
+
+msgid "Ce message ne peut plus être modifié."
+msgstr "Tsy azo ovaina intsony ity hafatra ity."
+
+msgid "Ce n'est pas la bonne adresse ?"
+msgstr "Tsy io ve ny adiresy marina?"
+
+msgid "Cette adresse e-mail n'est pas valable."
+msgstr "Tsy mety io adiresy mailaka io."
+
+msgid "Cette adresse est déjà utilisée par un autre compte."
+msgstr "Efa ampiasain'ny kaonty hafa io adiresy io."
+
+msgid "Choisissez ce qui fait sonner votre téléphone. La cloche dans Vazimba continue de tout afficher."
+msgstr "Safidio izay mampaneno ny findainao. Mbola mampiseho ny zava-drehetra ny lakolosy ao amin'ny Vazimba."
+
+msgid "Confirmez votre adresse e-mail"
+msgstr "Hamarino ny adiresy mailakao"
+
+msgid "Conversation en sourdine"
+msgstr "Natao mangina ny resaka"
+
+msgid "Conversations en sourdine"
+msgstr "Resaka natao mangina"
+
+msgid "Corriger l'adresse et renvoyer"
+msgstr "Ahitsio ny adiresy dia avereno alefa"
+
+msgid "Directs"
+msgstr "Mivantana"
+
+msgid "Groupes et pages"
+msgstr "Vondrona sy pejy"
+
+msgid "J'y participe"
+msgstr "Handray anjara aho"
+
+msgid "Les appels et le suivi de vos commandes, réservations et rendez-vous vous sont toujours annoncés."
+msgstr "Ampandrenesina anao foana ny antso sy ny fanarahana ny kaomandinao, ny famandrihanao ary ny fotoananao."
+
+msgid "Les photos et vidéos ne sont pas recopiées : l'archive donne leur adresse. Les conversations secrètes restent chiffrées."
+msgstr "Tsy adika ny sary sy ny horonantsary: ny adiresiny no omen'ny tahiry. Mijanona ho voaaro ny resaka miafina."
+
+msgid "Les prochains rendez-vous annoncés par les groupes et les pages."
+msgstr "Ny hetsika ho avy nambaran'ny vondrona sy ny pejy."
+
+msgid "Mes données"
+msgstr "Ny angon-drakitro"
+
+msgid "Messages privés et conversations de groupe"
+msgstr "Hafatra manokana sy resaka am-bondrona"
+
+msgid "Mettre en sourdine"
+msgstr "Atao mangina"
+
+msgid "Modification du message"
+msgstr "Fanovana ny hafatra"
+
+msgid "Notifications réactivées"
+msgstr "Naverina ny fampandrenesana"
+
+msgid "Nouvelles publications et événements"
+msgstr "Lahatsoratra sy hetsika vaovao"
+
+msgid "Préférences"
+msgstr "Safidy"
+
+msgid "Préférences de notification"
+msgstr "Safidy momba ny fampandrenesana"
+
+msgid "Préférences enregistrées."
+msgstr "Voatahiry ny safidy."
+
+msgid "Quand une personne que vous suivez commence un direct"
+msgstr "Rehefa manomboka mivantana ny olona arahinao"
+
+msgid "Recevez une copie de ce que vous avez mis sur Vazimba, ou réglez vos notifications."
+msgstr "Makà dika mitovy amin'izay napetrakao tao amin'ny Vazimba, na amboary ny fampandrenesana."
+
+msgid "Renvoyer le lien"
+msgstr "Avereno alefa ny rohy"
+
+msgid "Retour au profil"
+msgstr "Hiverina any amin'ny mombamomba"
+
+msgid "Réactions, commentaires, mentions, demandes d'ami, abonnés"
+msgstr "Fihetseham-po, fanehoan-kevitra, fanononana, fangatahana ho namana, mpanaraka"
+
+msgid "Réactiver les notifications"
+msgstr "Avereno ny fampandrenesana"
+
+msgid "Réponse %(n)s"
+msgstr "Valiny %(n)s"
+
+msgid "Réponse introuvable."
+msgstr "Tsy hita ny valiny."
+
+msgid "Résumé du jour"
+msgstr "Famintinana isan'andro"
+
+msgid "Touchez une réponse pour voter"
+msgstr "Tsindrio ny valiny iray raha hifidy"
+
+msgid "Télécharger l'archive"
+msgstr "Alaina ny tahiry"
+
+msgid "Télécharger mes données"
+msgstr "Alaina ny angon-drakitro"
+
+msgid "Un e-mail a été envoyé à %(email)s. Ouvrez le lien qu'il contient pour utiliser votre compte. Regardez aussi dans les indésirables."
+msgstr "Nisy mailaka nalefa tany amin'ny %(email)s. Sokafy ny rohy ao anatiny raha hampiasa ny kaontinao. Jereo koa ao amin'ny spam."
+
+msgid "Un rappel quotidien de ce que vous avez manqué"
+msgstr "Fampahatsiahivana isan'andro an'izay tsy hitanao"
+
+msgid "Votre adresse e-mail"
+msgstr "Ny adiresy mailakao"
+
+msgid "Votre compte et tout ce qu'il contient sont conservés : il s'ouvrira dès que l'adresse sera confirmée."
+msgstr "Voatahiry ny kaontinao sy izay rehetra ao anatiny: hisokatra izy raha vao voamarina ny adiresy."
+
+msgid "Vous ne participez à aucun événement à venir."
+msgstr "Tsy mandray anjara amin'ny hetsika ho avy ianao."
+
+msgid "Vous recevez une archive ZIP : votre profil, vos publications, commentaires, messages envoyés, annonces, commandes… Chaque rubrique est un fichier lisible."
+msgstr "Mahazo tahiry ZIP ianao: ny mombamomba anao, ny lahatsoratrao, ny fanehoan-kevitrao, ny hafatra nalefanao, ny filazanao, ny kaomandinao… Rakitra azo vakina ny sokajy tsirairay."
+
+msgid "modifié"
+msgstr "novaina"
+
+msgid "Écrivez votre question dans le texte, puis 2 à 4 réponses possibles."
+msgstr "Soraty ao amin'ny lahatsoratra ny fanontanianao, avy eo valiny 2 ka hatramin'ny 4."
+
+msgid "Événements"
+msgstr "Hetsika"
+
+msgid "%(n)s vote"
+msgid_plural "%(n)s votes"
+msgstr[0] "Vato %(n)s"
+msgstr[1] "Vato %(n)s"

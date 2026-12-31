@@ -547,6 +547,14 @@ class AddPostView(LoginRequiredMixin, CreateView):
         # ── Lier un produit (annonce Bazar / plat Resto de l'auteur) ─────
         apply_product_ref(post, self.request.user, self.request.POST.get('product'))
 
+        # ── Sondage : 2 à 4 réponses proposées ───────────────────────────
+        from .models import PollOption
+        answers = [a.strip()[:80] for a in self.request.POST.getlist('poll_option') if a.strip()][:PollOption.MAX]
+        if len(answers) >= PollOption.MIN:
+            PollOption.objects.bulk_create([PollOption(post=post, text=a, order=i) for i, a in enumerate(answers)])
+            post.has_poll = True
+            post.save(update_fields=['has_poll'])
+
         # ── Enregistrer les fichiers média ───────────────────────────────
         files = self.request.FILES.getlist('media_files')
         _logger.info("AddPostView: %d fichier(s) reçu(s) post #%s", len(files), post.pk)
@@ -1838,3 +1846,26 @@ def reactions_who(request, post_id):
         import logging
         logging.getLogger(__name__).exception('reactions_who error post_id=%s: %s', post_id, exc)
         return JsonResponse({'error': 'Erreur serveur.', 'rows': [], 'counts': {}, 'total': 0}, status=500)
+
+
+# ── Sondage : voter ───────────────────────────────────────────────────────────
+@login_required(login_url='login')
+@require_POST
+def poll_vote(request):
+    """Vote (ou change son vote) dans le sondage d'une publication. Retourne l'état du sondage."""
+    from django.db import IntegrityError, transaction
+    from .models import PollOption, PollVote, poll_state
+    post = get_visible_post_or_404(request.user, request.POST.get('post_id'))
+    option_id = request.POST.get('option_id') or ''
+    option = PollOption.objects.filter(pk=option_id if option_id.isdigit() else 0, post=post).first()
+    if option is None:
+        return JsonResponse({'error': _('Réponse introuvable.')}, status=400)
+    try:
+        with transaction.atomic():
+            PollVote.objects.update_or_create(post=post, user=request.user, defaults={'option': option})
+    except IntegrityError:        # double appui : la voix est déjà enregistrée
+        PollVote.objects.filter(post=post, user=request.user).update(option=option)
+    from django.utils.translation import ngettext
+    state = poll_state(post, request.user)
+    label = ngettext('%(n)s vote', '%(n)s votes', state['total']) % {'n': state['total']}
+    return JsonResponse({'ok': True, 'total_label': label, **state})

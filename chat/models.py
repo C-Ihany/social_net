@@ -105,6 +105,9 @@ class RoomChatMessage(models.Model):
 	# « Supprimer pour tout le monde » : la ligne reste (la bulle devient « Message supprimé »
 	# chez les deux personnes), mais le texte est vidé et le fichier retiré du stockage.
 	deleted_at = models.DateTimeField(null=True, blank=True)
+	# Texte corrigé par son auteur (dans les 24 h) : la bulle porte « modifié »
+	edited_at  = models.DateTimeField(null=True, blank=True)
+	EDIT_HOURS = 24
 
 	objects = RoomChatMessageManager()
 

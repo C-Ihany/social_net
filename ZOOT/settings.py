@@ -128,6 +128,8 @@ INSTALLED_APPS = [
 SITE_ID = 1
 
 MIDDLEWARE = [
+    # Contrôle de santé de l'hébergeur : répond avant la redirection HTTPS
+    'ZOOT.middleware.HealthCheckMiddleware',
     'django.middleware.security.SecurityMiddleware',
     # WhiteNoise — servir les fichiers statiques en production (juste après SecurityMiddleware)
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -145,8 +147,14 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Adresse e-mail non confirmée : le compte existe mais ne s'utilise pas (account/middleware.py)
+    'account.middleware.EmailConfirmGate',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# Hors tests (qui créent des comptes sans passer par le lien) : confirmation exigée partout.
+import sys as _sys
+EMAIL_CONFIRM_REQUIRED = config('EMAIL_CONFIRM_REQUIRED', default='test' not in _sys.argv, cast=bool)
 
 ROOT_URLCONF = 'ZOOT.urls'
 
@@ -501,15 +509,13 @@ if not DEBUG:
     SESSION_COOKIE_SECURE   = True
     CSRF_COOKIE_SECURE      = True
 
-    # Redirection HTTP→HTTPS applicative — DÉSACTIVÉE par défaut.
-    # Le health check Railway interroge le conteneur en direct : s'il n'envoie
-    # pas X-Forwarded-Proto: https, Django lui répond 301 au lieu de 200, le
-    # health check échoue et le déploiement boucle sur des redémarrages
-    # (railway.toml : healthcheckPath = "/", restartPolicyMaxRetries = 3).
-    # L'edge Railway force déjà HTTPS et HSTS ci-dessous couvre les visiteurs
-    # récurrents. À passer à True une fois le health check vérifié :
-    #     railway variables --set "SECURE_SSL_REDIRECT=True"
-    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=False, cast=bool)
+    # Redirection HTTP→HTTPS applicative. Le contrôle de santé de Railway (qui interroge le
+    # conteneur en direct, sans X-Forwarded-Proto) reçoit sa réponse de HealthCheckMiddleware
+    # avant cette redirection : il ne peut plus la faire échouer. Les visiteurs passent par
+    # l'entrée Railway, qui transmet X-Forwarded-Proto (vérifié : request.scheme vaut https).
+    # Pour couper en urgence : railway variables --set "SECURE_SSL_REDIRECT=False"
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+    SECURE_REDIRECT_EXEMPT = [r'^healthz/$']
 
     # HSTS — le navigateur refuse le HTTP sur ce domaine pendant 1 an.
     # Prudence : à n'activer que si TOUS les sous-domaines sont en HTTPS.

@@ -145,6 +145,7 @@ class Command(BaseCommand):
                     title=title,
                     body=body,
                     url='/feed/',
+                    kind='digest',
                 )
                 sent += 1
                 self.stdout.write(f"  ✓ {user.username}: {body}")

@@ -226,6 +226,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 				await self.read_room()
 			elif command == "delete":
 				await self.delete_message(content.get("msg_id"))
+			elif command == "edit":
+				await self.edit_message(content.get("msg_id"), content.get("message"))
 		except ClientError as e:
 			await self.handle_client_error(e)
 		except Exception:
@@ -533,6 +535,33 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 				"ts":      ms(read_at),
 			}
 		)
+
+	async def edit_message(self, msg_id, text):
+		"""Corriger son propre message : texte en clair seulement, dans les 24 h."""
+		if not self.room_id:
+			raise ClientError("ROOM_ACCESS_DENIED", "Accès refusé à cette conversation.")
+		room = await get_room_or_error(self.room_id, self.scope["user"])
+		if await is_blocked(room):
+			raise ClientError("BLOCKED", BLOCKED_MESSAGE)
+		text = (text or '').strip()
+		if not text or len(text) > 5000:
+			raise ClientError("EDIT_DENIED", "Ce message ne peut pas être modifié.")
+		result = await edit_own_message(msg_id, room, self.scope["user"], text)
+		if result is None:
+			raise ClientError("EDIT_DENIED", "Ce message ne peut pas être modifié.")
+		await self.channel_layer.group_send(room.group_name, {
+			"type": "chat.edited", "msg_id": str(result["msg_id"]),
+			"user_id": self.scope["user"].id, "message": text, "was_last": result["was_last"],
+		})
+
+	async def chat_edited(self, event):
+		await self.send_json({
+			"msg_type": MSG_TYPE_EDITED,
+			"msg_id":   event["msg_id"],
+			"user_id":  event["user_id"],
+			"message":  event["message"],
+			"was_last": event.get("was_last", False),
+		})
 
 	async def delete_message(self, msg_id):
 		"""« Supprimer pour tout le monde » : seul l'auteur peut supprimer son message. Permis même
@@ -950,6 +979,26 @@ def get_message_reactions(msg_id):
 def mark_read(room, user):
 	from chat.models import mark_room_read
 	return mark_room_read(room, user)
+
+
+@database_sync_to_async
+def edit_own_message(msg_id, room, user, text):
+	"""Remplace le texte du message `msg_id` s'il est à `user`, dans `room`, en clair, sans
+	fichier seul, pas supprimé et envoyé depuis moins de 24 h. Renvoie None en cas de refus."""
+	from datetime import timedelta
+	try:
+		msg = RoomChatMessage.objects.get(pk=int(msg_id), room=room, user_id=user.id,
+		                                  deleted_at__isnull=True, encrypted=False)
+	except (RoomChatMessage.DoesNotExist, TypeError, ValueError):
+		return None
+	if not msg.content or msg.timestamp < timezone.now() - timedelta(hours=RoomChatMessage.EDIT_HOURS):
+		return None
+	last_id = (RoomChatMessage.objects.filter(room=room).order_by('-timestamp', '-id')
+		.values_list('id', flat=True).first())
+	msg.content = text
+	msg.edited_at = timezone.now()
+	msg.save(update_fields=['content', 'edited_at'])
+	return {'msg_id': msg.id, 'was_last': last_id == msg.id}
 
 
 @database_sync_to_async

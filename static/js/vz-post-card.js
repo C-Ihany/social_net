@@ -740,3 +740,44 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+
+/* ── Sondage : toucher une réponse vote (ou change le vote) ── */
+(function () {
+    'use strict';
+    function csrf() {
+        if (window.VZ_CSRF) return window.VZ_CSRF;
+        var m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+    document.addEventListener('click', function (event) {
+        var opt = event.target.closest && event.target.closest('.pc-poll__opt');
+        if (!opt) return;
+        var poll = opt.closest('.pc-poll');
+        if (!poll || poll.dataset.busy) return;
+        if (poll.dataset.login) { location.href = poll.dataset.login; return; }
+        poll.dataset.busy = '1';
+        var fd = new FormData();
+        fd.append('post_id', poll.dataset.poll);
+        fd.append('option_id', opt.dataset.option);
+        fd.append('csrfmiddlewaretoken', csrf());
+        fetch(poll.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (d) {
+                poll.classList.add('is-voted');
+                (d.options || []).forEach(function (o) {
+                    var b = poll.querySelector('.pc-poll__opt[data-option="' + o.id + '"]');
+                    if (!b) return;
+                    var mine = o.id === d.mine;
+                    b.classList.toggle('is-mine', mine);
+                    b.setAttribute('aria-pressed', mine ? 'true' : 'false');
+                    b.querySelector('.pc-poll__bar').style.width = o.pct + '%';
+                    b.querySelector('.pc-poll__pct').textContent = o.pct + ' %';
+                });
+                var total = poll.querySelector('.pc-poll__total');
+                if (total) total.textContent = d.total_label || String(d.total);
+            })
+            .catch(function () { if (window.vzToast) window.vzToast((window.VZ_I18N && window.VZ_I18N.error) || 'Une erreur est survenue', 'error'); })
+            .then(function () { delete poll.dataset.busy; });
+    });
+})();

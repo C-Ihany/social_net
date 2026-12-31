@@ -62,6 +62,8 @@ class GroupChatConsumer(AsyncJsonWebsocketConsumer):
                 await self._send_text(content)
             elif command == 'delete':
                 await self._delete(content.get('id'))
+            elif command == 'edit':
+                await self._edit(content.get('id'), content.get('message'))
             elif command == 'typing':
                 await self.channel_layer.group_send(self.group.channel_group, {
                     'type': 'group.event',
@@ -119,6 +121,25 @@ class GroupChatConsumer(AsyncJsonWebsocketConsumer):
         msg = GroupChatMessage.objects.create(group=group, user=user, content=text, reply_to=reply)
         service.announce(group, msg)
         return True
+
+    @database_sync_to_async
+    def _edit(self, msg_id, text):
+        """Corriger son propre message : texte seul, pas supprimé, dans les 24 h."""
+        from datetime import timedelta
+        from django.utils import timezone
+        text = (text or '').strip()
+        if not str(msg_id or '').isdigit() or not text or len(text) > 5000:
+            return
+        msg = GroupChatMessage.objects.filter(
+            pk=int(msg_id), group=self.group, user=self.scope['user'], kind=GroupChatMessage.TEXT,
+            deleted_at__isnull=True, file='',
+            timestamp__gte=timezone.now() - timedelta(hours=GroupChatMessage.EDIT_HOURS)).first()
+        if not msg or not msg.content:
+            return
+        msg.content = text
+        msg.edited_at = timezone.now()
+        msg.save(update_fields=['content', 'edited_at'])
+        service.broadcast(self.group, {'event': 'edited', 'id': msg.pk, 'content': text})
 
     @database_sync_to_async
     def _delete(self, msg_id):

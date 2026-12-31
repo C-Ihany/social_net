@@ -73,6 +73,7 @@ urlpatterns = [
     # Deuxième étape de la connexion (code par e-mail) et sécurité du compte
     path('login/code/', ratelimit('20/h', key='ip')(account_security.login_code_view), name="login-code"),
     path('email/confirmer/<str:token>/', account_security.email_verify_confirm, name="email-verify"),
+    path('email/en-attente/', ratelimit('30/h', key='user')(account_security.email_pending), name="email-pending"),
     path('email/renvoyer/', ratelimit('6/h', key='user')(account_security.email_verify_send), name="email-verify-send"),
     path('securite/double-authentification/', ratelimit('10/h', key='user')(account_security.two_factor_toggle), name="two-factor"),
     path('logout/', logout_view, name="logout"),

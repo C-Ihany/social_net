@@ -142,3 +142,26 @@ def vz_og(context, title, description='', image=None, kind='website'):
         'og_url': request.build_absolute_uri(request.path) if request is not None else '',
         'og_kind': kind,
     }
+
+
+@register.simple_tag(takes_context=True)
+def vz_poll(context, post):
+    """Le sondage d'une publication, prêt à afficher (voir post.models.poll_state)."""
+    from post.models import poll_state
+    request = context.get('request')
+    return poll_state(post, getattr(request, 'user', None))
+
+
+@register.simple_tag(takes_context=True)
+def vz_muted_threads(context):
+    """Les conversations en sourdine du membre, en JSON (['room:3', 'group:8'])."""
+    import json
+    from django.utils.safestring import mark_safe
+    request = context.get('request')
+    user = getattr(request, 'user', None)
+    if not getattr(user, 'is_authenticated', False):
+        return '[]'
+    from notification.models import MutedThread
+    keys = [k for k in MutedThread.objects.filter(user=user).values_list('key', flat=True)
+            if k.replace(':', '').isalnum()]
+    return mark_safe(json.dumps(keys))

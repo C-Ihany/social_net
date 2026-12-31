@@ -137,6 +137,12 @@ class PushSubscription(models.Model):
                 and not fcm.is_configured()):
             return  # Aucun canal push configuré (ni Web Push, ni application iPhone ou Android)
         user_id = getattr(user, 'pk', user)
+        try:
+            if not push_allowed(user_id, data):
+                return      # catégorie coupée ou conversation en sourdine (préférences du membre)
+        except Exception:   # noqa: BLE001 - une préférence illisible ne doit jamais empêcher d'envoyer
+            pass
+        data = {k: v for k, v in data.items() if k != 'kind'}
         payload = json.dumps(data)
         if getattr(cfg, 'PUSH_ASYNC', True):
             from ZOOT.background import run_in_background
@@ -145,9 +151,13 @@ class PushSubscription(models.Model):
             cls._deliver(user_id, payload)
 
     @classmethod
-    def send_notification(cls, user, title, body, url='/', icon='/static/logo/pwa-192.png'):
-        """Envoie une push notification à tous les appareils de l'utilisateur."""
-        cls._send(user, {'title': title, 'body': body, 'url': url, 'icon': icon})
+    def send_notification(cls, user, title, body, url='/', icon='/static/logo/pwa-192.png', kind=None):
+        """Envoie une push notification à tous les appareils de l'utilisateur.
+        `kind` ('call', 'digest') précise la catégorie quand l'adresse ne suffit pas."""
+        data = {'title': title, 'body': body, 'url': url, 'icon': icon}
+        if kind:
+            data['kind'] = kind
+        cls._send(user, data)
 
     @classmethod
     def send_live_notification(cls, user, host_username, host_image, live_title, room_id):
@@ -249,3 +259,85 @@ class DeviceToken(models.Model):
             return int(counts.get('general', 0)) + int(counts.get('chat', 0))
         except Exception:
             return None
+
+
+# ── Préférences de notification ───────────────────────────────────────────────
+class NotificationPrefs(models.Model):
+    """Ce que le membre accepte de recevoir sur son téléphone ou son navigateur (notifications
+    « push »). Tout est activé par défaut. Les appels et le suivi des commandes, rendez-vous et
+    réservations ne se coupent pas : ce sont des messages attendus."""
+    CATEGORIES = ('messages', 'activity', 'groups', 'lives', 'digest')
+    user     = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                    related_name='notification_prefs')
+    messages = models.BooleanField('messages', default=True)
+    activity = models.BooleanField('réactions, commentaires, mentions, amis', default=True)
+    groups   = models.BooleanField('groupes et pages', default=True)
+    lives    = models.BooleanField('directs', default=True)
+    digest   = models.BooleanField('résumé du jour', default=True)
+
+    class Meta:
+        verbose_name = 'Préférences de notification'
+        verbose_name_plural = 'Préférences de notification'
+
+    def __str__(self):
+        return f'Préférences de {self.user_id}'
+
+
+class MutedThread(models.Model):
+    """Conversation mise en sourdine : `key` vaut « room:<id> » (à deux) ou « group:<id> »."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='muted_threads')
+    key  = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'key'], name='notif_one_mute_per_thread')]
+        verbose_name = 'Conversation en sourdine'
+        verbose_name_plural = 'Conversations en sourdine'
+
+
+_THREAD_PATTERNS = None
+
+
+def push_category(data):
+    """(catégorie, conversation) d'une notification push, d'après son type et son adresse.
+    Catégorie None : jamais filtrée (appels, commandes, rendez-vous, santé…)."""
+    import re
+    kind = data.get('kind') or data.get('type')
+    if kind in ('call', 'incoming_call'):
+        return None, None
+    if kind == 'live_started':
+        return 'lives', None
+    if kind == 'digest':
+        return 'digest', None
+    url = data.get('url') or ''
+    path = re.sub(r'^https?://[^/]+', '', url)
+    found = re.search(r'^/chat/groupe/(\d+)/', path)
+    if found:
+        return 'messages', f'group:{found.group(1)}'
+    found = re.search(r'^/chat/.*[?&]room_id=(\d+)', path)
+    if found:
+        return 'messages', f'room:{found.group(1)}'
+    if path.startswith('/chat/rdv') or path.startswith('/chat/rendez-vous'):
+        return None, None
+    if path.startswith('/chat/'):
+        return 'messages', None
+    if path.startswith('/groups/'):
+        return 'groups', None
+    if path.startswith('/live/'):
+        return 'lives', None
+    if path.startswith(('/feed/', '/stories/', '/account/', '/friend/')):
+        return 'activity', None
+    return None, None
+
+
+def push_allowed(user_id, data):
+    """Faux si le membre a coupé cette catégorie ou mis cette conversation en sourdine."""
+    category, thread = push_category(data)
+    if category is None:
+        return True
+    prefs = NotificationPrefs.objects.filter(user_id=user_id).values(*NotificationPrefs.CATEGORIES).first()
+    if prefs and not prefs.get(category, True):
+        return False
+    if thread and MutedThread.objects.filter(user_id=user_id, key=thread).exists():
+        return False
+    return True

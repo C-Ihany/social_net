@@ -206,3 +206,77 @@ def mark_read(request, pk):
     from notification.models import Notification
     Notification.objects.filter(pk=pk, target=request.user, read=False).update(read=True)
     return JsonResponse(_badge_counts(request.user))
+
+
+# ── Préférences ───────────────────────────────────────────────────────────────
+@login_required(login_url='login')
+def preferences(request):
+    """Choisir ce que l'on reçoit sur son téléphone ; liste des conversations en sourdine."""
+    from django.contrib import messages
+    from django.shortcuts import redirect
+    from django.utils.translation import gettext as _
+    from .models import MutedThread, NotificationPrefs
+    prefs, _created = NotificationPrefs.objects.get_or_create(user=request.user)
+    if request.method == 'POST':
+        for name in NotificationPrefs.CATEGORIES:
+            setattr(prefs, name, request.POST.get(name) == 'on')
+        prefs.save()
+        messages.success(request, _("Préférences enregistrées."))
+        return redirect('notification:preferences')
+    return render(request, 'notification/preferences.html', {
+        'prefs': prefs, 'muted': _muted_labels(request.user),
+    })
+
+
+def _muted_labels(user):
+    """[{'key', 'name', 'url'}] des conversations en sourdine encore existantes."""
+    from django.urls import reverse
+    from chat.group_models import GroupChat
+    from chat.models import PrivateChatRoom
+    from .models import MutedThread
+    out = []
+    for key in MutedThread.objects.filter(user=user).values_list('key', flat=True):
+        kind, _sep, pk = key.partition(':')
+        if kind == 'room':
+            room = PrivateChatRoom.objects.filter(pk=pk).select_related('user1', 'user2').first()
+            if room and user.pk in (room.user1_id, room.user2_id):
+                other = room.user2 if room.user1_id == user.pk else room.user1
+                out.append({'key': key, 'name': other.username,
+                            'url': reverse('chat:private-chat-room') + f'?room_id={room.pk}'})
+        elif kind == 'group':
+            group = GroupChat.objects.filter(pk=pk, memberships__user=user).first()
+            if group:
+                out.append({'key': key, 'name': group.name, 'url': group.get_absolute_url()})
+    return out
+
+
+@login_required(login_url='login')
+@require_POST
+def mute_thread(request):
+    """Met en sourdine (ou réactive) une conversation dont on fait partie."""
+    from chat.group_models import GroupChatMember
+    from chat.models import PrivateChatRoom
+    from django.db.models import Q
+    from .models import MutedThread
+    key = (request.POST.get('thread') or '').strip()
+    kind, _sep, pk = key.partition(':')
+    if not pk.isdigit():
+        return JsonResponse({'error': 'thread'}, status=400)
+    if kind == 'room':
+        mine = PrivateChatRoom.objects.filter(Q(user1=request.user) | Q(user2=request.user), pk=pk).exists()
+    elif kind == 'group':
+        mine = GroupChatMember.objects.filter(group_id=pk, user=request.user).exists()
+    else:
+        mine = False
+    if not mine:
+        return JsonResponse({'error': 'thread'}, status=404)
+    if request.POST.get('on') == '1':
+        MutedThread.objects.get_or_create(user=request.user, key=key)
+        muted = True
+    else:
+        MutedThread.objects.filter(user=request.user, key=key).delete()
+        muted = False
+    if request.headers.get('X-Requested-With') != 'XMLHttpRequest' and request.POST.get('back'):
+        from django.shortcuts import redirect
+        return redirect('notification:preferences')
+    return JsonResponse({'ok': True, 'muted': muted})

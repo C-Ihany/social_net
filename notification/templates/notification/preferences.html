@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Préférences de notification" %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/notification-journal.css' %}">
+
+<div class="nj-wrapper">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">notifications_active</span>{% trans "Préférences de notification" %}</h1>
+            <p class="vz-page-sub">{% trans "Choisissez ce qui fait sonner votre téléphone. La cloche dans Vazimba continue de tout afficher." %}</p>
+        </div>
+        <div class="vz-page-head__actions">
+            <a class="vz-btn vz-btn--secondary vz-btn--sm" href="{% url 'notification:journal' %}"><span class="material-icons" aria-hidden="true">arrow_back</span>{% trans "Notifications" %}</a>
+        </div>
+    </div>
+
+    <form method="post" class="vz-card np-card">{% csrf_token %}
+        <label class="np-row"><span class="np-row__text"><strong>{% trans "Messages" %}</strong><small>{% trans "Messages privés et conversations de groupe" %}</small></span>
+            <input type="checkbox" name="messages" class="np-switch" {% if prefs.messages %}checked{% endif %}></label>
+        <label class="np-row"><span class="np-row__text"><strong>{% trans "Activité" %}</strong><small>{% trans "Réactions, commentaires, mentions, demandes d'ami, abonnés" %}</small></span>
+            <input type="checkbox" name="activity" class="np-switch" {% if prefs.activity %}checked{% endif %}></label>
+        <label class="np-row"><span class="np-row__text"><strong>{% trans "Groupes et pages" %}</strong><small>{% trans "Nouvelles publications et événements" %}</small></span>
+            <input type="checkbox" name="groups" class="np-switch" {% if prefs.groups %}checked{% endif %}></label>
+        <label class="np-row"><span class="np-row__text"><strong>{% trans "Directs" %}</strong><small>{% trans "Quand une personne que vous suivez commence un direct" %}</small></span>
+            <input type="checkbox" name="lives" class="np-switch" {% if prefs.lives %}checked{% endif %}></label>
+        <label class="np-row"><span class="np-row__text"><strong>{% trans "Résumé du jour" %}</strong><small>{% trans "Un rappel quotidien de ce que vous avez manqué" %}</small></span>
+            <input type="checkbox" name="digest" class="np-switch" {% if prefs.digest %}checked{% endif %}></label>
+        <p class="np-note">{% trans "Les appels et le suivi de vos commandes, réservations et rendez-vous vous sont toujours annoncés." %}</p>
+        <button type="submit" class="vz-btn vz-btn--primary">{% trans "Enregistrer" %}</button>
+    </form>
+
+    <h2 class="np-title">{% trans "Conversations en sourdine" %}</h2>
+    {% if muted %}
+    <div class="vz-card np-card">
+        {% for m in muted %}
+        <form method="post" action="{% url 'notification:mute' %}" class="np-row">{% csrf_token %}
+            <input type="hidden" name="thread" value="{{ m.key }}"><input type="hidden" name="on" value="0"><input type="hidden" name="back" value="1">
+            <a class="np-row__text" href="{{ m.url }}"><strong>{{ m.name }}</strong></a>
+            <button type="submit" class="vz-btn vz-btn--secondary vz-btn--sm"><span class="material-icons" aria-hidden="true">notifications</span>{% trans "Réactiver" %}</button>
+        </form>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="np-note">{% trans "Aucune. Pour couper les notifications d'une conversation, ouvrez-la puis touchez ⋯ et « Mettre en sourdine »." %}</p>
+    {% endif %}
+</div>
+{% endblock content %}

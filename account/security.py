@@ -101,6 +101,8 @@ def send_verification(request, user):
     except Exception as exc:  # noqa: BLE001 - le fournisseur a refusé ou ne répond pas
         logger.error('[E-MAIL] Lien de confirmation non envoyé au compte %s : %s', user.pk, exc)
         return _("L'envoi de l'e-mail a échoué. Réessayez plus tard.")
+    # (la page « Confirmez votre adresse » n'en renvoie pas un second d'elle-même aujourd'hui)
+    cache.set(f'email-pending-auto:{user.pk}', 1, timeout=86400)
     return None
 
 

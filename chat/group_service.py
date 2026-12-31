@@ -140,6 +140,6 @@ def ring(group, caller):
         for uid in others:
             PushSubscription.send_notification(
                 user=uid, title=f'📞 {group.name}',
-                body=f'{caller.username} : appel vocal de groupe', url=url)
+                body=f'{caller.username} : appel vocal de groupe', url=url, kind='call')
     except Exception:
         logger.exception('groupe : notification push de l\'appel')

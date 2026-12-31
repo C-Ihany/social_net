@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% trans "Événements" %} — Vazimba{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pages/group-group_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/group-group_detail.css' %}">
+
+<div class="gp-wrapper">
+    <div class="vz-page-head">
+        <div class="vz-page-head__main">
+            <h1 class="vz-page-title"><span class="material-icons" aria-hidden="true">event</span>{% trans "Événements" %}</h1>
+            <p class="vz-page-sub">{% trans "Les prochains rendez-vous annoncés par les groupes et les pages." %}</p>
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+    <nav class="vz-segmented gp-tabs" aria-label="{% trans 'Filtrer' %}">
+        <a href="?tab=all" class="vz-seg {% if tab == 'all' %}active{% endif %}">{% trans "Tous" %}</a>
+        <a href="?tab=mine" class="vz-seg {% if tab == 'mine' %}active{% endif %}">{% trans "J'y participe" %}</a>
+    </nav>
+    {% endif %}
+
+    {% for ev in page_obj %}
+    <div class="gd-event-card ev-agenda-card">
+        <div class="gd-event-date-badge">
+            <span class="gd-event-day">{{ ev.event_date|date:"d" }}</span>
+            <span class="gd-event-month">{{ ev.event_date|date:"M" }}</span>
+        </div>
+        <div class="gd-event-body">
+            <p class="gd-event-title">{{ ev.title }}</p>
+            <p class="gd-event-meta"><span class="material-icons" aria-hidden="true">{% if ev.group.is_page %}menu_book{% else %}groups{% endif %}</span> <a href="{% url 'group:detail' ev.group.slug %}">{{ ev.group.name }}</a></p>
+            <p class="gd-event-meta"><span class="material-icons" aria-hidden="true">schedule</span> {{ ev.event_date|date:"l j F Y, H:i" }}</p>
+            {% if ev.location %}<p class="gd-event-meta"><span class="material-icons" aria-hidden="true">location_on</span> {{ ev.location }}</p>{% endif %}
+            {% if ev.description %}<p class="gd-event-desc vz-usertext">{{ ev.description|truncatechars:220 }}</p>{% endif %}
+            <div class="gd-event-footer">
+                <span class="gd-event-attendees"><span class="material-icons" aria-hidden="true">people</span>
+                    <span data-ev-count>{{ ev.going }}</span> {% trans "going" %}</span>
+                {% if ev.can_attend %}
+                <button type="button" class="vz-btn vz-btn--sm {% if ev.is_going %}vz-btn--tonal{% else %}vz-btn--secondary{% endif %}" data-ev-attend="{% url 'group:event-attend' ev.group.slug ev.id %}"
+                        aria-pressed="{% if ev.is_going %}true{% else %}false{% endif %}" data-on="{% trans 'Going' %}" data-off="{% trans 'Participer' %}">
+                    <span class="material-icons" aria-hidden="true">{% if ev.is_going %}check_circle{% else %}add_circle_outline{% endif %}</span>
+                    <span data-ev-label>{% if ev.is_going %}{% trans "Going" %}{% else %}{% trans "Participer" %}{% endif %}</span>
+                </button>
+                {% else %}
+                <a class="vz-btn vz-btn--sm vz-btn--secondary" href="{% url 'group:detail' ev.group.slug %}">{% trans "Voir" %}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="vz-empty">
+        <span class="material-icons" aria-hidden="true">event_busy</span>
+        <p>{% if tab == 'mine' %}{% trans "Vous ne participez à aucun événement à venir." %}{% else %}{% trans "Aucun événement à venir pour le moment." %}{% endif %}</p>
+    </div>
+    {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+    <nav class="vz-actions" aria-label="{% trans 'Pages' %}">
+        {% if page_obj.has_previous %}<a class="vz-btn vz-btn--secondary vz-btn--sm" href="?tab={{ tab }}&amp;page={{ page_obj.previous_page_number }}">{% trans "Précédent" %}</a>{% endif %}
+        {% if page_obj.has_next %}<a class="vz-btn vz-btn--secondary vz-btn--sm" href="?tab={{ tab }}&amp;page={{ page_obj.next_page_number }}">{% trans "Suivant" %}</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-ev-attend]');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    fetch(btn.getAttribute('data-ev-attend'), { method: 'POST', credentials: 'same-origin',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (!d.ok) { if (window.vzToast) vzToast(d.error || '', 'error'); return; }
+            btn.setAttribute('aria-pressed', d.attending ? 'true' : 'false');
+            btn.classList.toggle('vz-btn--tonal', d.attending);
+            btn.classList.toggle('vz-btn--secondary', !d.attending);
+            btn.querySelector('.material-icons').textContent = d.attending ? 'check_circle' : 'add_circle_outline';
+            btn.querySelector('[data-ev-label]').textContent = btn.getAttribute(d.attending ? 'data-on' : 'data-off');
+            var n = btn.closest('.gd-event-footer').querySelector('[data-ev-count]');
+            if (n) n.textContent = d.count;
+        })
+        .catch(function () {})
+        .then(function () { btn.disabled = false; });
+});
+</script>
+{% endblock content %}

@@ -660,7 +660,9 @@ function uploadAndSendFile(f){
 {% trans "Ce message ne peut pas être supprimé." as ct_del_denied %}
 {% trans "Message supprimé" as ct_msg_deleted %}
 {% trans "Envoyé" as ct_sent %}
+{% trans "Modifier" as ct_edit %}{% trans "modifié" as ct_edited %}{% trans "Modification du message" as ct_editing %}{% trans "Ce message ne peut plus être modifié." as ct_edit_denied %}
 {% trans "Lu" as ct_read %}
+{% load vz_tags %}window.VZ_MUTED = {% vz_muted_threads %};
 window._CT = {
   img_unavailable: "{{ ct_img_unavailable|escapejs }}",
   del:            "{{ ct_del|escapejs }}",
@@ -669,6 +671,7 @@ window._CT = {
   del_denied:     "{{ ct_del_denied|escapejs }}",
   msg_deleted:    "{{ ct_msg_deleted|escapejs }}",
   sent:           "{{ ct_sent|escapejs }}",
+  edit: "{{ ct_edit|escapejs }}", edited: "{{ ct_edited|escapejs }}", editing: "{{ ct_editing|escapejs }}", edit_denied: "{{ ct_edit_denied|escapejs }}",
   read:           "{{ ct_read|escapejs }}",
   calling_audio:  "{{ ct_calling_audio|escapejs }}",
   calling_video:  "{{ ct_calling_video|escapejs }}",
@@ -897,6 +900,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                 { icon: 'event', label: _ct('menu_rdv', 'Proposer un rendez-vous'),
                   onClick: function(){ if(currentFriendId) location.href = "{% url 'chat:rdv-form' %}?user_id=" + encodeURIComponent(currentFriendId); } },
                 { icon: 'event_note', label: _ct('menu_rdvs', 'Mes rendez-vous'), href: "{% url 'chat:rdv-list' %}" },
+                (roomId && window.vzMuteItem) ? vzMuteItem('room:' + roomId) : null,
                 window.VZSecret ? {
                     icon: secretOn ? 'lock_open' : 'lock', danger: secretOn,
                     label: secretOn ? _ct('menu_secret_off', 'Couper la conversation secrète')
@@ -1013,9 +1017,62 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
     function cancelReply() {
         _replyToId = null; _replyToUsername = null; _replyToContent = null;
         document.getElementById('reply-preview').classList.remove('active');
+        if(_editingId){
+            _editingId = null;
+            var ta = document.getElementById('id_chat_message_input');
+            if(ta){ ta.value = ''; ta.style.height = 'auto'; ta.dispatchEvent(new Event('input')); }
+        }
+    }
+
+    /* ── Corriger son message : le texte revient dans le champ, « Envoyer » enregistre ── */
+    var _editingId = null;
+    function startEdit(msgId, text){
+        cancelReply();
+        _editingId = msgId;
+        document.getElementById('reply-preview-author').textContent = _ct('editing', 'Modification du message');
+        document.getElementById('reply-preview-body').textContent   = (text || '').substring(0, 80);
+        document.getElementById('reply-preview').classList.add('active');
+        var ta = document.getElementById('id_chat_message_input');
+        if(ta){ ta.value = String(text || '').replace(/\s+$/, ''); ta.dispatchEvent(new Event('input')); ta.focus(); }
+    }
+    function _editedMark(row, foot){
+        foot = foot || row.querySelector('.bubble-footer');
+        if(!foot || foot.querySelector('.bubble-edited')) return;
+        var m = document.createElement('span');
+        m.className = 'bubble-edited';
+        m.textContent = _ct('edited', 'modifié');
+        foot.insertBefore(m, foot.firstChild);
+    }
+    function applyEdited(data){
+        var row = document.querySelector('.message-container[data-msg-id="' + data.msg_id + '"]');
+        if(row){
+            var textEl = row.querySelector('.msg-text');
+            if(textEl){
+                try { textEl.innerHTML = validateText(data.message); } catch(e) { textEl.textContent = data.message; }
+            }
+            row.setAttribute('data-text', data.message);
+            row.setAttribute('data-raw', data.message);
+            _editedMark(row);
+        }
+        document.querySelectorAll('#id_chat_log .msg-quote[data-quote-of="' + data.msg_id + '"] .msg-quote-body').forEach(function(q){
+            q.textContent = String(data.message).substring(0, 100);
+        });
+        if(data.was_last && typeof updateSidebarPreview === 'function') updateSidebarPreview(data.user_id, data.message);
     }
 
     function sendMessage(){
+        if(_editingId){
+            var editEl = document.getElementById('id_chat_message_input');
+            var edited = editEl ? editEl.value.trim() : '';
+            if(!edited) return;
+            if(chatSocket && chatSocket.readyState === WebSocket.OPEN){
+                chatSocket.send(JSON.stringify({ "command": "edit", "msg_id": String(_editingId), "message": edited }));
+                cancelReply();
+            } else {
+                _showChatError(_ct('conn_lost', 'Connexion perdue. Reconnexion…'));
+            }
+            return;
+        }
         // Conversation secrète : tout passe par le chiffrement (chat-secret.js)
         if(window.VZSecret && VZSecret.on){ VZSecret.sendMessage(); return; }
         // If a file is selected, upload it first
@@ -1724,6 +1781,9 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         if(text)     items.push({ icon: 'content_copy', label: _ct('copy', 'Copier le texte'),
                                   onClick: function(){ vzCopy(text, _ct('copied', 'Texte copié')); } });
         var msgId = row.getAttribute('data-msg-id');
+        if(msgId && row.getAttribute('data-editable') === '1' && !(window.VZSecret && VZSecret.on))
+                     items.push({ icon: 'edit', label: _ct('edit', 'Modifier'),
+                                  onClick: function(){ startEdit(msgId, row.getAttribute('data-raw') || text); } });
         if(msgId)    items.push({ icon: 'forward', label: _ct('fwd', 'Transférer'),
                                   onClick: function(){ setTimeout(function(){ openForwardPicker(msgId, anchor || row); }, 200); } });
         if(delBtn)   items.push('sep', { icon: 'delete_outline', label: _ct('del', 'Supprimer'), danger: true,
@@ -1938,6 +1998,8 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
                     errMsg = _ct('room_invalid', 'Conversation introuvable.');
                 } else if(data.error === 'BLOCKED'){
                     errMsg = _ct('unavailable', "Cette conversation n'est pas disponible.");
+                } else if(data.error === 'EDIT_DENIED'){
+                    errMsg = _ct('edit_denied', 'Ce message ne peut plus être modifié.');
                 } else if(data.error === 'DELETE_DENIED'){
                     errMsg = _ct('del_denied', 'Ce message ne peut pas être supprimé.');
                 } else if(data.error === 500){
@@ -2017,6 +2079,7 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
             if (data.msg_type == 11){ applyReactions(data.msg_id, data.reactions); }   // réaction emoji
             if (data.msg_type == 12 && window.VZSecret){ VZSecret.onToggle(data); }    // conversation secrète
             if (data.msg_type == 13){ applyRead(data); }       // accusé de lecture
+            if (data.msg_type == 15){ applyEdited(data); }     // message corrigé par son auteur
             if (data.msg_type == 14){ applyDeleted(data); }    // message supprimé par son auteur
             if (data.messages_payload) { handleMessagesPayload(data.messages, data.new_page_number) }
         };
@@ -2275,6 +2338,10 @@ function _ct(key, fallback){ return (window._CT && window._CT[key]) || fallback 
         bFooter.appendChild(bTime);
         if(isOwn) bFooter.appendChild(_makeCheck(row, data));
         bubble.appendChild(bFooter);
+        row.setAttribute('data-raw', msg);
+        /* Corrigeable : son propre texte, en clair, de moins de 24 h (le serveur revérifie) */
+        if(isOwn && msg_id && !data.encrypted && (!data.ts || Date.now() - data.ts < 24 * 3600 * 1000)) row.setAttribute('data-editable', '1');
+        if(data.edited) _editedMark(row, bFooter);
 
         /* ── Wrapper bulle — ancre pour les badges de réaction ── */
         var bWrap = document.createElement("div");

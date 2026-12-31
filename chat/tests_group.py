@@ -215,6 +215,20 @@ class GroupRealtimeTests(TransactionTestCase):
         await ca.disconnect()
         await cb.disconnect()
 
+    async def test_edit_own_message_only(self):
+        ca = await self._open(self.a)
+        cb = await self._open(self.b)
+        await ca.send_json_to({'command': 'send', 'message': 'bonjour a tous'})
+        msg = (await self._until(ca, 'message'))['message']
+        await cb.send_json_to({'command': 'edit', 'id': msg['id'], 'message': 'pirate'})
+        await ca.send_json_to({'command': 'edit', 'id': msg['id'], 'message': 'bonjour à tous'})
+        got = await self._until(cb, 'edited')
+        self.assertEqual(got['content'], 'bonjour à tous')
+        stored = await database_sync_to_async(GroupChatMessage.objects.get)(pk=msg['id'])
+        self.assertEqual(stored.content, 'bonjour à tous')
+        self.assertTrue(stored.edited_at)
+        await ca.disconnect(); await cb.disconnect()
+
     async def test_voice_call_join_signal_leave(self):
         ca, cb = await self._open(self.a), await self._open(self.b)
         await ca.send_json_to({'command': 'call_join'})

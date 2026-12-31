@@ -302,3 +302,8 @@
 form.auth-links { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; }
 .auth-state { font-size: 2.4rem; color: var(--text-muted); }
 .auth-state--ok { color: var(--success); }
+
+/* Page « Confirmez votre adresse » : corriger une adresse mal tapée */
+.auth-details { margin-top: 1rem; }
+.auth-details summary { cursor: pointer; font-weight: 700; color: var(--text); padding: .4rem 0; }
+.auth-details form { margin-top: .6rem; }

@@ -250,6 +250,28 @@
             <p class="gc-info-note">{% blocktrans with n=max_members %}Le groupe est complet ({{ n }} personnes).{% endblocktrans %}</p>
             {% endif %}
 
+            {% load vz_tags %}
+            <script>window.VZ_MUTED = {% vz_muted_threads %};</script>
+            <button type="button" class="vz-btn vz-btn--secondary gc-mute" id="gc-mute" data-thread="group:{{ group.pk }}">
+                <span class="material-icons" aria-hidden="true">notifications_off</span><span data-label></span>
+            </button>
+            <script>
+            (function () {
+                var btn = document.getElementById('gc-mute');
+                function paint() {
+                    var it = window.vzMuteItem(btn.dataset.thread);
+                    btn.querySelector('.material-icons').textContent = it.icon;
+                    btn.querySelector('[data-label]').textContent = it.label;
+                    return it;
+                }
+                document.addEventListener('DOMContentLoaded', function () {
+                    if (!window.vzMuteItem) { btn.hidden = true; return; }
+                    paint();
+                    btn.addEventListener('click', function () { paint().onClick(); setTimeout(paint, 700); setTimeout(paint, 2000); });
+                });
+            })();
+            </script>
+
             <form method="post" action="{% url 'chat:group-leave' group.pk %}" class="gc-leave" data-vz-danger
                   data-vz-confirm="{% trans 'Quitter ce groupe ? Vous ne recevrez plus ses messages.' %}" data-vz-confirm-label="{% trans 'Quitter' %}">
                 {% csrf_token %}
@@ -315,6 +337,7 @@
  "t": {
   "sys": {"created": "{{ s_created|escapejs }}", "added": "{{ s_added|escapejs }}", "removed": "{{ s_removed|escapejs }}", "left": "{{ s_left|escapejs }}", "renamed": "{{ s_renamed|escapejs }}", "call_started": "{{ s_call_started|escapejs }}", "call_ended": "{{ s_call_ended|escapejs }}"},
   "deleted": "{{ t_deleted|escapejs }}", "today": "{{ t_today|escapejs }}", "yesterday": "{{ t_yesterday|escapejs }}",
+  "edit": "{% trans 'Modifier'|escapejs %}", "edited": "{% trans 'modifié'|escapejs %}", "editing": "{% trans 'Modification du message'|escapejs %}",
   "reply": "{{ t_reply|escapejs }}", "copy": "{{ t_copy|escapejs }}", "copied": "{{ t_copied|escapejs }}", "more": "{{ t_more|escapejs }}", "del": "{{ t_delete|escapejs }}", "delQ": "{{ t_delete_q|escapejs }}",
   "download": "{{ t_download|escapejs }}", "file": "{{ t_file|escapejs }}", "voice": "{{ t_voice|escapejs }}",
   "typing": "{{ t_typing|escapejs }}", "empty": "{{ t_empty|escapejs }}", "sendFail": "{{ t_send_fail|escapejs }}",

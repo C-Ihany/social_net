@@ -88,6 +88,7 @@
         shareVerb: "{{ vzc_share|escapejs }}", shareFeed: "{% trans 'Dans mon fil Vazimba'|escapejs %}",
         shareFeedConfirm: "{% trans 'Publier ce partage dans votre fil ?'|escapejs %}",
         shareOther: "{% trans 'Autres applications…'|escapejs %}", shareError: "{% trans 'Le partage a échoué.'|escapejs %}",
+        mute: "{% trans 'Mettre en sourdine'|escapejs %}", unmute: "{% trans 'Réactiver les notifications'|escapejs %}", muted: "{% trans 'Conversation en sourdine'|escapejs %}", unmuted: "{% trans 'Notifications réactivées'|escapejs %}",
         edit: "{% trans 'Modifier'|escapejs %}", delete: "{% trans 'Supprimer'|escapejs %}",
         deleteConfirm: "{% trans 'Supprimer ce post ?'|escapejs %}",
         undo: "{% trans 'Annuler'|escapejs %}", view: "{% trans 'Voir'|escapejs %}",
@@ -298,7 +299,7 @@
 
 
 	<main id="contenu-principal" tabindex="-1">
-        {% if request.user.is_authenticated and not request.user.email_verified and request.user.email|slice:"-8:" != ".invalid" %}
+        {% if request.user.is_authenticated and not request.user.email_verified and request.user.email|slice:"-8:" != ".invalid" and request.resolver_match.url_name != "email-pending" %}
         {# Rappel discret : adresse e-mail à confirmer (refermable, revient au bout de 7 jours) #}
         <div class="vz-mailbar" id="vz-mailbar" hidden>
             <span class="material-icons" aria-hidden="true">mark_email_unread</span>
