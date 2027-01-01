@@ -758,6 +758,18 @@ def publish_draft(request, pk):
 
 @login_required(login_url="login")
 @require_POST
+def record_post_views(request):
+    """Les cartes restées à l'écran (vz-post-card.js) : une vue par membre et par publication."""
+    from .models import record_views
+    ids = []
+    for part in (request.POST.get('ids') or '').split(','):
+        if part.strip().isdigit():
+            ids.append(int(part))
+    return JsonResponse({'ok': True, 'counts': record_views(request.user, ids) if ids else {}})
+
+
+@login_required(login_url="login")
+@require_POST
 def set_audience(request, pk):
     """Change « Visible par » d'une publication personnelle (menu ⋯ de la carte)."""
     post = get_object_or_404(Post, pk=pk)

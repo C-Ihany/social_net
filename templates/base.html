@@ -100,7 +100,8 @@
     };
     window.VZ_URLS = {
         bookmark: "{% url 'post:bookmark' %}", bookmarks: "{% url 'post:mes-favoris-posts' %}",
-        hide: "{% url 'post:hide' %}", repost: "{% url 'post:repost' %}"
+        hide: "{% url 'post:hide' %}", repost: "{% url 'post:repost' %}",
+        views: "{% url 'post:views' %}"
     };
     {% if request.user.is_authenticated %}window.VZ_CSRF = "{{ csrf_token }}";{% endif %}
     /* Fuseau horaire de l'appareil → cookie lu par le serveur pour afficher les heures locales */

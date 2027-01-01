@@ -404,6 +404,7 @@
         if (current === slide) return;
         if (current) { current.querySelector('video').pause(); current.classList.remove('vf-user-paused'); }
         current = slide;
+        if (window.vzPostSeen && !slide.dataset.mine) window.vzPostSeen(slide.dataset.id);
         if (csPost && csPost.node !== slide) closeComments();   // on a changé de vidéo
         var idx = slides.indexOf(slide);
         /* Seule la vidéo visible et la suivante sont téléchargées (3G/4G) */

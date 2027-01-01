@@ -165,3 +165,17 @@ def vz_muted_threads(context):
     keys = [k for k in MutedThread.objects.filter(user=user).values_list('key', flat=True)
             if k.replace(':', '').isalnum()]
     return mark_safe(json.dumps(keys))
+
+
+@register.filter(name='vz_compact')
+def vz_compact(value):
+    """1234 → « 1,2 k », 2500000 → « 2,5 M » : compteurs courts sur les cartes."""
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return ''
+    for limit, suffix in ((1_000_000, 'M'), (1_000, 'k')):
+        if n >= limit:
+            txt = ('%.1f' % (n / limit)).rstrip('0').rstrip('.').replace('.', ',')
+            return f'{txt}\u00a0{suffix}'
+    return str(n)

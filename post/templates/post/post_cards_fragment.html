@@ -2,7 +2,7 @@
 {% load post_tags %}
 {% load i18n %}
 {% for post in posts_of_the_page %}
-<article class="post-card{% if post.post_type == 'kabary' %} post-card-kabary{% endif %}{% if post.post_type == 'vintana' %} post-card-vintana{% endif %}{% if detail %} post-card--detail{% endif %}" id="post-{{ post.id }}">
+<article data-post="{{ post.id }}"{% if request.user.id == post.author_id %} data-mine="1"{% endif %} class="post-card{% if post.post_type == 'kabary' %} post-card-kabary{% endif %}{% if post.post_type == 'vintana' %} post-card-vintana{% endif %}{% if detail %} post-card--detail{% endif %}" id="post-{{ post.id }}">
     {% if post.post_type == 'kabary' %}
     <div class="pc-kabary-badge">
         <span class="material-icons" aria-hidden="true">record_voice_over</span> {% trans "Discours" %}
@@ -216,6 +216,13 @@
             <span class="material-icons" aria-hidden="true">repeat</span>
             <span id="repost-count-{{ post.id }}">{% if post.repost_count %}{{ post.repost_count }}{% endif %}</span>
             <span class="vz-sr-only">{% trans "Republications" %}</span>
+        </span>
+
+        {% comment %} Vues : membres différents qui ont eu la carte à l'écran (voir record_views). {% endcomment %}
+        <span class="pc-repost-count pc-view-count" data-view-count="{{ post.id }}" title="{% trans 'Vues' %}"{% if not post.view_count %} hidden{% endif %}>
+            <span class="material-icons" aria-hidden="true">visibility</span>
+            <span data-view-num>{{ post.view_count|default:0|vz_compact }}</span>
+            <span class="vz-sr-only">{% trans "Vues" %}</span>
         </span>
 
         <button class="pc-footer-btn{% if post.is_bookmarked %} bookmarked{% endif %}" type="button"

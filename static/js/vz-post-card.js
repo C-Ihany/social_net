@@ -180,6 +180,69 @@
         window.vzMenu(btn, items, { title: d.authorName ? '@' + d.authorName : '' });
     };
 
+    /* ── Vues : une carte restée une seconde à l'écran compte une vue ──── */
+    (function () {
+        if (!URLS.views || !window.VZ_CSRF || !('IntersectionObserver' in window)) return;
+        var sent = {}, queue = [], timers = {}, flushTimer = null;
+        function compact(n) {
+            function f(x, s) { return (Math.round(x * 10) / 10).toString().replace('.', ',') + '\u00a0' + s; }
+            return n >= 1e6 ? f(n / 1e6, 'M') : n >= 1e3 ? f(n / 1e3, 'k') : String(n);
+        }
+        function flush(beacon) {
+            flushTimer = null;
+            if (!queue.length) return;
+            var ids = queue.splice(0, queue.length).join(',');
+            if (beacon && navigator.sendBeacon) {
+                var fd = new FormData(); fd.append('ids', ids); fd.append('csrfmiddlewaretoken', csrf());
+                navigator.sendBeacon(URLS.views, fd); return;
+            }
+            post(URLS.views, { ids: ids }).then(function (r) {
+                Object.keys(r.counts || {}).forEach(function (id) {
+                    document.querySelectorAll('[data-view-count="' + id + '"]').forEach(function (el) {
+                        var num = el.querySelector('[data-view-num]');
+                        if (num) num.textContent = compact(r.counts[id]);
+                        el.hidden = !(r.counts[id] > 0);
+                    });
+                });
+            }).catch(function () {});
+        }
+        window.vzPostSeen = function (id) {
+            id = String(id || '');
+            if (!/^\d+$/.test(id) || sent[id]) return;
+            sent[id] = 1; queue.push(id);
+            if (!flushTimer) flushTimer = setTimeout(flush, 2000);
+        };
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                var id = e.target.getAttribute('data-post');
+                /* carte plus haute que l'écran : il suffit qu'elle occupe la moitié de l'écran */
+                var seen = e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= window.innerHeight * 0.5);
+                if (seen) {
+                    if (!timers[id] && !sent[id]) timers[id] = setTimeout(function () {
+                        delete timers[id]; io.unobserve(e.target);
+                        if (!document.hidden) window.vzPostSeen(id);
+                    }, 1000);
+                } else if (timers[id]) { clearTimeout(timers[id]); delete timers[id]; }
+            });
+        }, { threshold: [0, 0.1, 0.25, 0.5, 0.75] });
+        function watch(root) {
+            var list = root.querySelectorAll ? root.querySelectorAll('article.post-card[data-post]:not([data-mine])') : [];
+            for (var i = 0; i < list.length; i++) {
+                if (!list[i]._vzSeen) { list[i]._vzSeen = 1; io.observe(list[i]); }
+            }
+            if (root.matches && root.matches('article.post-card[data-post]:not([data-mine])') && !root._vzSeen) { root._vzSeen = 1; io.observe(root); }
+        }
+        function start() {
+            watch(document);
+            if ('MutationObserver' in window) new MutationObserver(function (muts) {
+                muts.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) watch(m.addedNodes[i]); });
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+        window.addEventListener('pagehide', function () { flush(true); });
+        document.addEventListener('visibilitychange', function () { if (document.hidden) flush(true); });
+    })();
+
     /* ── Compte à rebours des capsules : une seule boucle ─────────────────── */
     function tickCapsules() {
         var nodes = document.querySelectorAll('.vt-cntdwn[data-target]');

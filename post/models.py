@@ -158,6 +158,10 @@ class Post(models.Model):
     # Sondage : les réponses proposées sont dans PollOption (évite une requête par carte sans sondage)
     has_poll     = models.BooleanField(default=False, verbose_name='Avec sondage')
 
+    # Nombre de membres différents qui ont vu la publication (détail dans PostView) ;
+    # tenu à jour ici pour que la carte l'affiche sans requête de plus.
+    view_count   = models.PositiveIntegerField(default=0, verbose_name='Vues')
+
     # ── Qui peut voir la publication (hors groupe ou page : là, ce sont leurs règles) ──
     AUDIENCE_PUBLIC  = 'public'
     AUDIENCE_FRIENDS = 'friends'
@@ -400,6 +404,43 @@ class Hashtag(models.Model):
         verbose_name = 'Hashtag'
         verbose_name_plural = 'Hashtags'
         ordering = ['-count']
+
+
+# ── Vues ─────────────────────────────────────────────────────────────────────
+class PostView(models.Model):
+    """Une vue par membre et par publication, comme pour les stories."""
+    post      = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='views')
+    viewer    = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='post_views')
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('post', 'viewer')
+        verbose_name = 'Vue de publication'
+        verbose_name_plural = 'Vues de publications'
+
+    def __str__(self):
+        return f"{self.viewer} → post#{self.post_id}"
+
+
+def record_views(user, post_ids):
+    """Compte une vue de `user` sur chacune de ces publications, une seule fois.
+
+    Ne compte ni ses propres publications, ni celles qu'il n'a pas le droit de voir.
+    Renvoie {id: nombre de vues} pour les publications nouvellement vues.
+    """
+    from django.db.models import F
+    from .visibility import visible_posts
+    ids = set(visible_posts(Post.objects.filter(id__in=list(post_ids)[:60]), user)
+              .exclude(author=user).values_list('id', flat=True))
+    ids -= set(PostView.objects.filter(viewer=user, post_id__in=ids).values_list('post_id', flat=True))
+    new = []
+    for pid in ids:
+        _obj, created = PostView.objects.get_or_create(post_id=pid, viewer=user)
+        if created:
+            new.append(pid)
+    if new:
+        Post.objects.filter(id__in=new).update(view_count=F('view_count') + 1)
+    return dict(Post.objects.filter(id__in=new).values_list('id', 'view_count'))
 
 
 # ── Repost ────────────────────────────────────────────────────────────────────
