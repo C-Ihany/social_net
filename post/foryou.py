@@ -47,6 +47,11 @@ def ranked_feed_post_ids(user):
     with_media = set(PostMedia.objects.filter(post_id__in=post_ids).values_list('post_id', flat=True))
     friends = _friend_ids(user)
     followed = Follow.followed_ids(user)
+    # Page officielle et compte administrateur : mis en avant pour tous les membres
+    from django.db.models import Q
+    official = set(Post.objects.filter(id__in=post_ids).filter(
+        Q(group__is_official=True, group__kind='page') | Q(author__is_superuser=True, group__isnull=True)
+    ).values_list('id', flat=True))
     my_region = getattr(user, 'region', '') or ''
     today = timezone.localdate()
 
@@ -64,6 +69,8 @@ def ranked_feed_post_ids(user):
             bonus *= 1.2
         if p.annonce_id or p.menu_item_id:
             bonus *= 1.1
+        if p.id in official:
+            bonus *= 4
         return engagement * bonus / ((age_days + 1.5) ** 1.2)
 
     posts.sort(key=lambda p: (-score(p), -p.id))

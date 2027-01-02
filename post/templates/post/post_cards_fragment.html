@@ -61,7 +61,7 @@
         <div class="pc-meta">
             <a class="pc-author" href="{% url 'group:detail' post.group.slug %}">{{ post.group.name }}</a>
             <span class="pc-sub">
-                <span class="material-icons">menu_book</span>{% trans "Page" %}
+                <span class="material-icons">menu_book</span>{% if post.group.is_official %}{% trans "Page officielle" %}{% else %}{% trans "Page" %}{% endif %}
                 <span class="pc-dot">·</span>
                 <span class="material-icons">schedule</span>
                 {{ post.created_at|default:post.post_date|vz_since }}{% if post.edited_at %}<span class="pc-dot">·</span><span class="pc-edited" title="{{ post.edited_at|date:'j M Y H:i' }}">{% trans 'Modifié' %}</span>{% endif %}

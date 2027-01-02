@@ -353,9 +353,13 @@ def _feed_page(user, tab, page_number, friends):
     my_shops = list(ShopFollow.objects.filter(user=user, shop__is_active=True, shop__is_approved=True)
                     .values_list('shop_id', flat=True))
     from django.db.models import Q
+    # … et le réseau lui-même : la ou les pages officielles, et ce que le compte
+    # administrateur publie en son nom (hors groupe), pour tous les membres.
+    official = (Q(group__is_official=True, group__kind='page')
+                | Q(author__is_superuser=True, group__isnull=True))
     qs = visible_posts(
         Post.objects.filter(Q(author_id__in=authors) | Q(group_id__in=my_pages)
-                            | Q(shop_product__shop_id__in=my_shops))
+                            | Q(shop_product__shop_id__in=my_shops) | official)
         .select_related('author', 'group').order_by('-id'),
         user,
     )

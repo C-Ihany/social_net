@@ -9749,3 +9749,6 @@ msgstr "Novaina ny fahitana"
 
 msgid "Cette publication n'est pas publique."
 msgstr "Tsy ho an'ny rehetra ity lahatsoratra ity."
+
+msgid "Page officielle"
+msgstr "Pejy ofisialy"

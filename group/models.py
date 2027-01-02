@@ -93,6 +93,10 @@ class Group(models.Model):
     STREAM_AUDIO, STREAM_VIDEO = 'audio', 'video'
     STREAM_CHOICES = [(STREAM_AUDIO, 'Radio (son) : lecteur dans la page'),
                       (STREAM_VIDEO, 'Télévision (vidéo) : bouton vers le direct')]
+    # Page officielle du réseau : ses publications arrivent dans le fil de tous les membres.
+    is_official = models.BooleanField(
+        'page officielle', default=False, db_index=True,
+        help_text="Ses publications s'affichent dans le fil d'actualité de tous les membres.")
     stream_url  = models.URLField(
         'adresse du direct', max_length=300, blank=True, default='',
         help_text="Chaîne de télévision ou radio : l'adresse (https) de votre diffusion en direct.")

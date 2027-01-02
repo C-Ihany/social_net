@@ -35,13 +35,13 @@ class GroupAdmin(admin.ModelAdmin):
 
 @admin.register(Page)
 class PageAdmin(admin.ModelAdmin):
-    list_display = ('name', 'creator', 'category', 'followers', 'publications', 'comments_open', 'created_at', 'on_site')
+    list_display = ('name', 'is_official', 'creator', 'category', 'followers', 'publications', 'comments_open', 'created_at', 'on_site')
     list_filter = ('category', 'comments_open', 'created_at')
     search_fields = ('name', 'description', 'slug', 'creator__username', 'creator__email')
     raw_id_fields = ('creator',)
     readonly_fields = ('created_at', 'on_site')
     date_hierarchy = 'created_at'
-    fields = ('name', 'slug', 'description', 'avatar', 'cover', 'creator', 'category', 'region',
+    fields = ('name', 'slug', 'is_official', 'description', 'avatar', 'cover', 'creator', 'category', 'region',
               'comments_open', 'stream_kind', 'stream_url', 'tz', 'created_at', 'on_site')
     inlines = [GroupMembershipInline, PageProgramInline]
 

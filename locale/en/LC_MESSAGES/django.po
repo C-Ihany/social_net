@@ -9670,3 +9670,6 @@ msgstr "Visibility updated"
 
 msgid "Cette publication n'est pas publique."
 msgstr "This post is not public."
+
+msgid "Page officielle"
+msgstr "Official page"
