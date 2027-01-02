@@ -119,5 +119,16 @@ def vz_admin_nav(context):
             'current': any(m['current'] for m in models) or path == app.get('app_url'),
             '_rank': order.get(label, len(order)),
         })
+    # Les pages partagent la table des groupes, mais on les cherche sous « Pages » :
+    # elles ont leur propre rubrique, juste après « Groupes ».
+    for app in list(nav):
+        if app['label'] != 'group':
+            continue
+        pages = [m for m in app['models'] if '/group/page/' in m['url']]
+        if pages:
+            app['models'] = [m for m in app['models'] if m not in pages]
+            app['current'] = any(m['current'] for m in app['models'])
+            nav.append({'label': 'pages', 'name': 'Pages', 'icon': 'menu_book', 'models': pages,
+                        'current': any(m['current'] for m in pages), '_rank': app['_rank'] + 0.5})
     nav.sort(key=lambda a: (a['_rank'], a['name'].lower()))
     return nav

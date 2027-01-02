@@ -36,3 +36,15 @@ class PageAdminTests(TestCase):
         self.assertEqual(self.page.name, 'Atelier Renommé')
         self.assertEqual(self.page.kind, Group.KIND_PAGE)
         self.assertTrue(GroupMembership.objects.filter(group=self.page, user=self.boss, role=GroupMembership.ADMIN).exists())
+
+
+class AdminNavPagesTests(TestCase):
+    """« Pages » a sa propre rubrique dans le menu de l'administration."""
+
+    def test_pages_rubric_in_menu(self):
+        from account.models import Account
+        boss = Account.objects.create_superuser(email='chef@test.mg', username='chef', password='x12345678')
+        self.client.force_login(boss)
+        html = self.client.get('/admin/').content.decode()
+        self.assertIn('<span class="vza-nav-app-name" title="Pages">Pages</span>', html)
+        self.assertIn('href="/admin/group/page/"', html)
