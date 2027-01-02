@@ -8,7 +8,6 @@ from django.http import FileResponse, Http404, HttpResponseRedirect
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy as _lazy
 
 from .models import AccessLog
 
@@ -108,25 +107,7 @@ def serve_private(fieldfile, download_name='document'):
     return response
 
 
-VERIFIED_SUBJECT = _lazy('Félicitations : votre fiche Vazimba Santé est vérifiée')
-VERIFIED_BODY = _lazy(
-    "Bonjour %(name)s,\n\n"
-    "Félicitations ! Nous avons examiné votre justificatif : votre fiche professionnelle "
-    "est maintenant vérifiée sur Vazimba Santé.\n\n"
-    "Ce que cela change dès aujourd'hui :\n"
-    "- votre fiche apparaît dans l'annuaire Santé, avec la mention « Vérifié » ;\n"
-    "- les patients peuvent prendre rendez-vous avec vous en ligne.\n\n"
-    "Pour bien démarrer :\n"
-    "1. Réglez vos jours et heures de consultation : %(hours)s\n"
-    "2. Complétez votre fiche (photo, présentation, adresse et repère sur la carte) : %(profile)s\n"
-    "3. Suivez vos rendez-vous dans votre espace professionnel : %(dashboard)s\n\n"
-    "Votre fiche publique : %(public)s\n\n"
-    "Une question ? Écrivez-nous à contact@vazimba.io, nous vous répondrons avec plaisir.\n\n"
-    "Merci de votre confiance et bienvenue parmi les professionnels de Vazimba Santé.\n\n"
-    "Ny ekipa,\n\n"
-    "Vazimba SARL\n"
-    "www.vazimba.io"
-)
+VERIFIED_SUBJECT = 'Félicitations : votre fiche Vazimba Santé est vérifiée'
 
 
 def send_verified_email(pro, request=None):
@@ -144,14 +125,22 @@ def send_verified_email(pro, request=None):
         path = reverse(name, args=args)
         return request.build_absolute_uri(path) if request is not None else 'https://vazimba.io' + path
 
+    # Le texte est dans deux fichiers que l'on peut corriger sans toucher au code :
+    # sante/templates/sante/emails/pro_verifie_fr.txt et pro_verifie_mg.txt (ajouté sous le français s'il est rempli).
+    from django.template.loader import render_to_string
+    context = {
+        'name': pro.display_name or user.username,
+        'hours': link('sante:horaires'), 'profile': link('sante:pro_register'),
+        'dashboard': link('sante:dashboard'), 'public': link('sante:pro', pro.pk),
+    }
     try:
+        body = render_to_string('sante/emails/pro_verifie_fr.txt', context).strip()
+        malagasy = render_to_string('sante/emails/pro_verifie_mg.txt', context).strip()
+        if malagasy:
+            body += '\n\n' + '-' * 40 + '\n\n' + malagasy
         send_mail(
-            subject=str(VERIFIED_SUBJECT),
-            message=str(VERIFIED_BODY) % {
-                'name': pro.display_name or user.username,
-                'hours': link('sante:horaires'), 'profile': link('sante:pro_register'),
-                'dashboard': link('sante:dashboard'), 'public': link('sante:pro', pro.pk),
-            },
+            subject=VERIFIED_SUBJECT,
+            message=body,
             from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', None),
             recipient_list=[user.email],
         )

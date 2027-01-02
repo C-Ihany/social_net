@@ -1,0 +1,23 @@
+{% autoescape off %}Bonjour {{ name }},
+
+Félicitations ! Nous avons examiné votre justificatif : votre fiche professionnelle est maintenant vérifiée sur Vazimba Santé.
+
+Ce que cela change dès aujourd'hui :
+- votre fiche apparaît dans l'annuaire Santé, avec la mention « Vérifié » ;
+- les patients peuvent prendre rendez-vous avec vous en ligne.
+
+Pour bien démarrer :
+1. Réglez vos jours et heures de consultation : {{ hours }}
+2. Complétez votre fiche (photo, présentation, adresse et repère sur la carte) : {{ profile }}
+3. Suivez vos rendez-vous dans votre espace professionnel : {{ dashboard }}
+
+Votre fiche publique : {{ public }}
+
+Une question ? Écrivez-nous à contact@vazimba.io, nous vous répondrons avec plaisir.
+
+Merci de votre confiance et bienvenue parmi les professionnels de Vazimba Santé.
+
+Ny ekipa,
+
+Vazimba SARL
+www.vazimba.io{% endautoescape %}

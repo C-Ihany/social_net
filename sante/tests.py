@@ -744,3 +744,22 @@ class VerifiedEmailTests(SanteBase):
         user.save()
         self.assertFalse(send_verified_email(self.other_pro))
         self.assertEqual(mail.outbox, [])
+
+    def test_malagasy_version_is_appended_when_written(self):
+        from unittest import mock
+        from django.core import mail
+        from django.template.loader import render_to_string as real
+        from .services import send_verified_email
+
+        def fake(name, context=None, *a, **kw):
+            if name.endswith('pro_verifie_mg.txt'):
+                return 'Miarahaba %s,' % context['name']
+            return real(name, context, *a, **kw)
+
+        with mock.patch('django.template.loader.render_to_string', side_effect=fake):
+            self.assertTrue(send_verified_email(self.other_pro))
+        body = mail.outbox[0].body
+        self.assertLess(body.index('Bonjour'), body.index('Miarahaba'))
+        self.assertTrue(send_verified_email(self.other_pro))          # fichier malgache vide : français seul
+        self.assertNotIn('-' * 40, mail.outbox[1].body)
+        self.assertNotIn('&#x27;', mail.outbox[1].body)

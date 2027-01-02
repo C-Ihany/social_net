@@ -1,0 +1,12 @@
+{% autoescape off %}{% comment %}
+  VERSION MALGACHE du mail envoyé quand une fiche de professionnel de santé est vérifiée.
+  Écrivez le texte SOUS cette note. Tant que ce fichier ne contient que cette note,
+  le mail part en français seulement ; dès qu'il y a du texte, il est ajouté sous le français.
+
+  Mots remplacés automatiquement (à recopier tels quels, avec les accolades) :
+    {{ name }}       nom d'exercice du professionnel
+    {{ hours }}      lien vers ses horaires
+    {{ profile }}    lien vers sa fiche à compléter
+    {{ dashboard }}  lien vers son espace professionnel
+    {{ public }}     lien vers sa fiche publique
+{% endcomment %}{% endautoescape %}
