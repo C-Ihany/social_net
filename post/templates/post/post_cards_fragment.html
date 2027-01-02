@@ -146,7 +146,7 @@
     {% if post.group_id and post.group.post_signature %}{% vz_page_signature post %}{% endif %}
 
     <!-- Reaction summary bar -->
-    <div class="pc-reaction-bar" id="reaction-bar-{{ post.id }}"{% if not post.total_reactions %} hidden{% endif %}>
+    <div class="pc-reaction-bar" id="reaction-bar-{{ post.id }}" data-reactions-of="{{ post.id }}" role="button" tabindex="0" title="{% trans 'Voir qui a réagi' %}" aria-label="{% trans 'Voir qui a réagi' %}"{% if not post.total_reactions %} hidden{% endif %}>
         <div class="rc-emoji-group" id="reaction-summary-{{ post.id }}">
             {% for rtype, cnt in post.reaction_counts.items %}
             <span class="rc-emoji" data-type="{{ rtype }}">

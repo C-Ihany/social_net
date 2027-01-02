@@ -1847,7 +1847,12 @@ def reactions_who(request, post_id):
     post = get_visible_post_or_404(request.user, post_id)
     try:
         filter_type = request.GET.get('type', '')  # '' = tous
-        qs = Reaction.objects.filter(post=post).select_related('user')
+        qs = Reaction.objects.filter(post=post, user__is_active=True).select_related('user')
+        if request.user.is_authenticated:
+            from account.models import UserBlock
+            hidden = UserBlock.hidden_user_ids(request.user)
+            if hidden:
+                qs = qs.exclude(user_id__in=hidden)
         if filter_type:
             qs = qs.filter(reaction_type=filter_type)
         qs = qs.order_by('-created_at')[:200]

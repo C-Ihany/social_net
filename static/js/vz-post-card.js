@@ -180,6 +180,54 @@
         window.vzMenu(btn, items, { title: d.authorName ? '@' + d.authorName : '' });
     };
 
+    /* ── Qui a réagi : toucher les émojis sous la publication ──────────── */
+    function showReactors(bar) {
+        if (!URLS.reactions || bar.dataset.busy) return;
+        bar.dataset.busy = '1';
+        fetch(URLS.reactions.replace('/0/', '/' + bar.getAttribute('data-reactions-of') + '/'),
+              { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (d) {
+                var rows = d.rows || [];
+                if (!rows.length) return;
+                var profile = ((window.VZ_CARD || {}).urls || {}).profile || '/account/0/';
+                var items = rows.map(function (u) {
+                    return { label: u.username, hint: u.emoji, href: profile.replace('/0/', '/' + u.id + '/') };
+                });
+                if (d.total > rows.length) items.push({ label: t('reactedMore', 'et d’autres personnes') });
+                window.vzMenu(bar, items, { title: t('reactedBy', 'Réactions') + ' · ' + d.total });
+                /* photo de profil devant chaque nom */
+                var list = document.querySelectorAll('.vz-menu-overlay .vz-menu-item:not(.vz-menu-cancel)');
+                rows.forEach(function (u, i) {
+                    if (!list[i] || !u.avatar) return;
+                    var img = document.createElement('img');
+                    img.className = 'pc-reactor-avatar'; img.alt = ''; img.src = u.avatar; img.loading = 'lazy';
+                    list[i].insertBefore(img, list[i].firstChild);
+                });
+                var menu = document.querySelector('.vz-menu-overlay .vz-menu');
+                if (menu) {
+                    menu.classList.add('vz-menu--people');
+                    /* ordinateur : la liste s'ouvre sous les émojis, pas à l'autre bout de la carte */
+                    if (!menu.classList.contains('vz-menu--sheet')) {
+                        var r = bar.getBoundingClientRect(), mh = menu.offsetHeight;
+                        menu.style.left = Math.max(8, Math.min(r.left + 12, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+                        menu.style.top = (r.bottom + mh > window.innerHeight - 8 ? Math.max(8, r.top - mh - 4) : r.bottom + 2) + 'px';
+                    }
+                }
+            })
+            .catch(function () { window.vzToast(t('error', 'Une erreur est survenue'), 'error'); })
+            .then(function () { delete bar.dataset.busy; });
+    }
+    document.addEventListener('click', function (e) {
+        var bar = e.target.closest && e.target.closest('[data-reactions-of]');
+        if (bar) showReactors(bar);
+    });
+    document.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-reactions-of]')) {
+            e.preventDefault(); showReactors(e.target);
+        }
+    });
+
     /* ── Vues : une carte restée une seconde à l'écran compte une vue ──── */
     (function () {
         if (!URLS.views || !window.VZ_CSRF || !('IntersectionObserver' in window)) return;

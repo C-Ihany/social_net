@@ -769,3 +769,8 @@
 .pc-signature__row { display: flex; align-items: center; gap: .75rem; }
 .pc-signature__logo { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: var(--radius-lg); }
 .pc-signature__text { min-width: 0; }
+
+/* Qui a réagi : la barre d'émojis est cliquable, la liste montre photo, nom et émoji */
+.pc-reaction-bar[data-reactions-of] { cursor: pointer; }
+.pc-reaction-bar[data-reactions-of]:hover .rc-count { text-decoration: underline; }
+.pc-reactor-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }

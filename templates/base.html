@@ -86,6 +86,7 @@
         audience: "{% trans 'Visible par'|escapejs %}", audPublic: "{% trans 'Public'|escapejs %}",
         audFriends: "{% trans 'Amis'|escapejs %}", audPrivate: "{% trans 'Moi uniquement'|escapejs %}",
         audSaved: "{% trans 'Visibilité modifiée'|escapejs %}",
+        reactedBy: "{% trans 'Réactions'|escapejs %}", reactedMore: "{% trans 'et d’autres personnes'|escapejs %}",
         report: "{% trans 'Signaler'|escapejs %}", block: "{% trans 'Bloquer'|escapejs %}",
         blockConfirm: "{% trans 'Bloquer cette personne ? Vous ne verrez plus ses publications.'|escapejs %}",
         shareVerb: "{{ vzc_share|escapejs }}", shareFeed: "{% trans 'Dans mon fil Vazimba'|escapejs %}",
@@ -101,7 +102,8 @@
     window.VZ_URLS = {
         bookmark: "{% url 'post:bookmark' %}", bookmarks: "{% url 'post:mes-favoris-posts' %}",
         hide: "{% url 'post:hide' %}", repost: "{% url 'post:repost' %}",
-        views: "{% url 'post:views' %}"
+        views: "{% url 'post:views' %}",
+        reactions: "{% url 'post:reactions-who' 0 %}"
     };
     {% if request.user.is_authenticated %}window.VZ_CSRF = "{{ csrf_token }}";{% endif %}
     /* Fuseau horaire de l'appareil → cookie lu par le serveur pour afficher les heures locales */

@@ -1637,6 +1637,8 @@ body.vz-lock { overflow: hidden !important; }
     transition: opacity .14s, transform .14s;
 }
 .vz-menu-overlay.open .vz-menu { opacity: 1; transform: none; }
+/* Liste de personnes (qui a réagi) : défile au lieu de dépasser l'écran */
+.vz-menu--people { max-height: min(70vh, 460px); overflow-y: auto; }
 .vz-menu--sheet {
     width: 100%; max-width: 520px;
     padding: .5rem .6rem calc(.6rem + env(safe-area-inset-bottom, 0px));
@@ -2165,3 +2167,4 @@ span.vz-usertext { display: block; }
 .vz-mailbar__text { flex: 1; min-width: 0; }
 .vz-mailbar__link { font-weight: 700; color: var(--accent); white-space: nowrap; }
 .vz-mailbar__close { background: none; border: 0; padding: .2rem; color: var(--text-muted); cursor: pointer; display: inline-flex; min-width: 32px; min-height: 32px; align-items: center; justify-content: center; }
+.vz-menu--people .vz-menu-hint { font-size: 1.15rem; margin-left: auto; }

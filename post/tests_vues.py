@@ -51,3 +51,27 @@ class PostViewsTests(TestCase):
     def test_compact(self):
         self.assertEqual(vz_compact(999), '999')
         self.assertEqual(vz_compact(2_500_000), '2,5\u00a0M')
+
+
+class ReactorsListTests(TestCase):
+    """Toucher les émojis : la liste de ceux qui ont réagi."""
+
+    def test_list_hides_blocked_and_closed_posts(self):
+        from account.models import UserBlock
+        from post.models import Reaction
+        author, fan, other = _user('a1'), _user('fan'), _user('o1')
+        post = Post.objects.create(author=author, body='x')
+        Reaction.objects.create(post=post, user=fan, reaction_type='heart')
+        Reaction.objects.create(post=post, user=other, reaction_type='like')
+        url = reverse('post:reactions-who', args=[post.pk])
+        self.client.force_login(author)
+        data = self.client.get(url).json()
+        self.assertEqual({r['username'] for r in data['rows']}, {'fan', 'o1'})
+        self.assertEqual(data['total'], 2)
+        self.assertIn('data-reactions-of="%d"' % post.pk,
+                      self.client.get(reverse('post:post-detail', args=[post.pk])).content.decode())
+        UserBlock.objects.create(blocker=author, blocked=other)
+        self.assertEqual([r['username'] for r in self.client.get(url).json()['rows']], ['fan'])
+        Post.objects.filter(pk=post.pk).update(audience='private')
+        self.client.force_login(fan)
+        self.assertEqual(self.client.get(url).status_code, 404)
