@@ -6,6 +6,8 @@
 {% block extra_head %}{% load vz_tags %}{% vz_og username bio profile_image 'profile' %}{% endblock %}
 
 {% block content %}
+{# La carte de publication commune d'abord (bouton « Voir plus », sondage, signature, compteurs) ; les réglages propres au profil ensuite. #}
+<link rel="stylesheet" href="{% static 'css/pages/post-card.css' %}">
 <link rel="stylesheet" href="{% static 'css/pages/account-account.css' %}">
 
 <div class="profile-wrapper">

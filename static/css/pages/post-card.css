@@ -765,3 +765,4 @@
 .pc-signature__badges a { display: inline-flex; }
 .pc-signature__apple { height: 34px; width: auto; }
 .pc-signature__play { height: 50px; width: auto; margin-left: -8px; }   /* le badge Google a une marge transparente */
+.pc-read-more:focus-visible { outline-offset: 3px; border-radius: 4px; }
