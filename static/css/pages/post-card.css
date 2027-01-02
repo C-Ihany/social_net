@@ -761,8 +761,11 @@
 }
 .pc-signature__text a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .pc-signature__text a:hover { text-decoration: underline; }
-.pc-signature__badges { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .5rem; margin-top: .45rem; }
+.pc-signature__badges { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .35rem; margin-top: .35rem; }
 .pc-signature__badges a { display: inline-flex; }
-.pc-signature__apple { height: 34px; width: auto; }
-.pc-signature__play { height: 50px; width: auto; margin-left: -8px; }   /* le badge Google a une marge transparente */
+.pc-signature__apple { height: 26px; width: auto; }
+.pc-signature__play { height: 38px; width: auto; margin-left: -6px; }   /* le badge Google a une marge transparente */
 .pc-read-more:focus-visible { outline-offset: 3px; border-radius: 4px; }
+.pc-signature__row { display: flex; align-items: center; gap: .75rem; }
+.pc-signature__logo { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: var(--radius-lg); }
+.pc-signature__text { min-width: 0; }

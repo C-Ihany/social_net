@@ -1,6 +1,9 @@
 {% load i18n static %}{% if signature %}
 <div class="pc-signature">
-    <div class="pc-signature__text">{{ signature|urlize|linebreaksbr }}</div>
+    <div class="pc-signature__row">
+        {% if group.avatar_url %}<img class="pc-signature__logo" src="{{ group.avatar_url }}" alt="" loading="lazy" decoding="async">{% endif %}
+        <div class="pc-signature__text">{{ signature|urlize|linebreaksbr }}</div>
+    </div>
     {% if badges %}
     <div class="pc-signature__badges">
         <a href="https://apps.apple.com/app/vazimba/id6846164913" target="_blank" rel="noopener" title="{% trans 'Vazimba sur l’App Store' %}">
