@@ -31,6 +31,8 @@
         <section class="vz-card vz-card--panel bq-block">
             <h2 class="bq-h2"><span class="material-icons" aria-hidden="true">place</span>{% trans "Où vous trouver" %}</h2>
             {% include 'boutique/_field.html' with field=form.address %}
+            {% trans "Touchez la carte à l'endroit de votre boutique : vos clients la verront sur votre page, avec un bouton d'itinéraire." as bq_map_help %}
+            {% if form.is_bound %}{% include 'snippets/map_picker.html' with lat=form.data.latitude lng=form.data.longitude help=bq_map_help %}{% else %}{% include 'snippets/map_picker.html' with lat=shop.latitude lng=shop.longitude help=bq_map_help %}{% endif %}
             <div class="bq-row2">
                 {% include 'boutique/_field.html' with field=form.region %}
                 {% include 'boutique/_field.html' with field=form.phone %}

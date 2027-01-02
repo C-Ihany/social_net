@@ -1,0 +1,14 @@
+{% load i18n static %}
+{% comment %}
+  Carte d'un lieu (boutique, cabinet). Paramètres : lat, lng, label (nom affiché sur le repère).
+  La carte n'est téléchargée que lorsqu'elle approche de l'écran (static/js/vz-map.js).
+{% endcomment %}
+<div class="vz-map-block">
+    <div class="vz-map" data-vz-map data-lat="{{ lat|stringformat:'.6f' }}" data-lng="{{ lng|stringformat:'.6f' }}" data-label="{{ label }}" role="img" aria-label="{% blocktrans %}Carte : {{ label }}{% endblocktrans %}"></div>
+    <a class="vz-btn vz-btn--sm vz-btn--secondary vz-map-block__go" target="_blank" rel="noopener"
+       href="https://www.google.com/maps/dir/?api=1&amp;destination={{ lat|stringformat:'.6f' }},{{ lng|stringformat:'.6f' }}">
+        <span class="material-icons" aria-hidden="true">directions</span> {% trans "Itinéraire" %}
+    </a>
+</div>
+<link rel="stylesheet" href="{% static 'css/vz-map.css' %}">
+<script src="{% static 'js/vz-map.js' %}" defer></script>

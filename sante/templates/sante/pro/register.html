@@ -78,6 +78,8 @@
                 <label for="r-address">{% trans "Adresse du cabinet" %}</label>
                 <input type="text" id="r-address" name="address" maxlength="250" value="{% if v %}{{ v.address }}{% else %}{{ pro.address|default:'' }}{% endif %}">
             </div>
+            {% trans "Touchez la carte à l'endroit de votre cabinet : vos patients la verront sur votre fiche, avec un bouton d'itinéraire." as sn_map_help %}
+            {% if v %}{% include 'snippets/map_picker.html' with lat=v.latitude lng=v.longitude help=sn_map_help %}{% else %}{% include 'snippets/map_picker.html' with lat=pro.latitude lng=pro.longitude help=sn_map_help %}{% endif %}
             <div class="sn-row2">
                 <div class="vz-field">
                     <label for="r-phone">{% trans "Téléphone du cabinet" %}</label>

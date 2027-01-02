@@ -1,0 +1,20 @@
+{% load i18n static %}
+{% comment %}
+  Poser un repère sur la carte (boutique, cabinet). Paramètres : lat, lng (valeurs
+  enregistrées ou ressaisies), help (phrase d'aide). Envoie les champs « latitude »
+  et « longitude » ; vides = pas de repère. Script : static/js/vz-map.js.
+{% endcomment %}
+<div class="vz-field vz-map-field" data-vz-map-pick>
+    <span class="vz-map-field__label"><span class="material-icons" aria-hidden="true">map</span> {% trans "Position sur la carte" %} <span class="vz-map-field__opt">— {% trans "optionnel" %}</span></span>
+    <p class="vz-field-help">{{ help }}</p>
+    <div class="vz-btn-row">
+        <button type="button" class="vz-btn vz-btn--sm vz-btn--secondary" data-vz-map-locate><span class="material-icons" aria-hidden="true">my_location</span> {% trans "Ma position" %}</button>
+        <button type="button" class="vz-btn vz-btn--sm vz-btn--muted" data-vz-map-clear hidden><span class="material-icons" aria-hidden="true">location_off</span> {% trans "Retirer le repère" %}</button>
+    </div>
+    <div class="vz-map vz-map--pick" data-vz-map-canvas role="application" aria-label="{% trans 'Carte : touchez pour placer le repère' %}"></div>
+    <p class="vz-field-help" data-vz-map-state data-on="{% trans 'Repère placé. Vous pouvez le déplacer en touchant la carte.' %}" data-off="{% trans 'Aucun repère : touchez la carte pour en placer un.' %}" data-denied="{% trans 'Position indisponible' %}" data-fail="{% trans 'La carte n’a pas pu être chargée.' %}"></p>
+    <input type="hidden" name="latitude" value="{{ lat|stringformat:'.6f' }}">
+    <input type="hidden" name="longitude" value="{{ lng|stringformat:'.6f' }}">
+</div>
+<link rel="stylesheet" href="{% static 'css/vz-map.css' %}">
+<script src="{% static 'js/vz-map.js' %}" defer></script>

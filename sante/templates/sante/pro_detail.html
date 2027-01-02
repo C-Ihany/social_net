@@ -57,6 +57,7 @@
             <div><dt><span class="material-icons" aria-hidden="true">translate</span>{% trans "Langues" %}</dt><dd>{{ pro.languages }}</dd></div>
             {% endif %}
         </dl>
+        {% if pro.has_position and pro.at_office %}{% include 'snippets/map_view.html' with lat=pro.latitude lng=pro.longitude label=pro.display_name %}{% endif %}
         {% if pro.bio %}<p class="sn-profile__bio vz-usertext">{{ pro.bio }}</p>{% endif %}
         <div class="vz-btn-row">
             {% if user.is_authenticated and not owner %}

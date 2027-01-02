@@ -89,6 +89,9 @@ class ShopForm(_ImagesMixin, forms.ModelForm):
         self._clean_images()
         self.hours_error = ''
         self.cleaned_hours = self._clean_hours()
+        # Le repère sur la carte arrive par deux champs cachés : les deux, ou rien.
+        from ZOOT.geo import parse_point
+        self.map_point = parse_point(self.data)
         if not data.get('offers_delivery') and not data.get('offers_pickup'):
             self.add_error('offers_pickup', _('Choisissez au moins la livraison ou le retrait en boutique.'))
         for name in ('delivery_fee', 'min_order'):
@@ -103,6 +106,7 @@ class ShopForm(_ImagesMixin, forms.ModelForm):
             shop.opening_hours = ''
         elif shop.hours:                # tous les jours décochés
             shop.hours = {}
+        shop.latitude, shop.longitude = self.map_point
         if commit:
             shop.save()
         return shop

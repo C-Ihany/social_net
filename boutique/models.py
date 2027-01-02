@@ -18,6 +18,7 @@ import re
 import secrets
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -118,6 +119,10 @@ class Shop(models.Model):
         'autre': 'storefront',
     }
 
+    @property
+    def has_position(self):
+        return self.latitude is not None and self.longitude is not None
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                               related_name='shops', verbose_name=_('Propriétaire'))
     name        = models.CharField(max_length=120, verbose_name=_('Nom de la boutique'))
@@ -133,6 +138,11 @@ class Shop(models.Model):
                                help_text=_('Ville, quartier, rue, repère'))
     region  = models.CharField(max_length=30, choices=REGION_CHOICES, blank=True, default='',
                                verbose_name=_('Pays'), db_index=True)
+    # Repère sur la carte, posé par le commerçant (facultatif)
+    latitude  = models.FloatField(null=True, blank=True, verbose_name=_('Latitude'),
+                                  validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.FloatField(null=True, blank=True, verbose_name=_('Longitude'),
+                                  validators=[MinValueValidator(-180), MaxValueValidator(180)])
     opening_hours = models.CharField(max_length=250, blank=True, default='', verbose_name=_('Horaires'),
                                      help_text=_('Ex : Lun–Sam 8h–18h'))
 

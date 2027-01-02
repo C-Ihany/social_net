@@ -139,6 +139,8 @@ def pro_register(request):
             'currency': _text(p, 'currency'),
             'timezone': _text(p, 'timezone', 64),
         }
+        from ZOOT.geo import parse_point
+        values['latitude'], values['longitude'] = parse_point(p)
         if not values['display_name']:
             error = _("Indiquez votre nom d'exercice.")
         elif values['speciality'] not in SPECIALITY_CODES:

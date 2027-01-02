@@ -110,6 +110,14 @@ class Practitioner(models.Model):
     city          = models.CharField(max_length=100, blank=True, default='', verbose_name=_('Ville'))
     address       = models.CharField(max_length=250, blank=True, default='', verbose_name=_('Adresse du cabinet'))
     phone         = models.CharField(max_length=30, blank=True, default='', verbose_name=_('Téléphone du cabinet'))
+    # Repère du cabinet sur la carte, posé par le professionnel (facultatif)
+    latitude      = models.FloatField(null=True, blank=True, verbose_name=_('Latitude'))
+    longitude     = models.FloatField(null=True, blank=True, verbose_name=_('Longitude'))
+
+    @property
+    def has_position(self):
+        return self.latitude is not None and self.longitude is not None
+
     photo         = models.ImageField(upload_to='sante/photos/%Y/%m/', null=True, blank=True, verbose_name=_('Photo'))
     at_office     = models.BooleanField(default=True, verbose_name=_('Consulte au cabinet'))
     remote        = models.BooleanField(default=False, verbose_name=_('Consulte à distance'))

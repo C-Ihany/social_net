@@ -9752,3 +9752,28 @@ msgstr "Tsy ho an'ny rehetra ity lahatsoratra ity."
 
 msgid "Page officielle"
 msgstr "Pejy ofisialy"
+
+msgid "Retirer le repère"
+msgstr "Esory ny marika"
+
+msgid "Carte : touchez pour placer le repère"
+msgstr "Sarintany: tsindrio mba hametrahana ny marika"
+
+msgid "Repère placé. Vous pouvez le déplacer en touchant la carte."
+msgstr "Voapetraka ny marika. Azonao afindra amin'ny fitsindriana ny sarintany."
+
+msgid "Aucun repère : touchez la carte pour en placer un."
+msgstr "Tsy misy marika: tsindrio ny sarintany mba hametrahana iray."
+
+msgid "La carte n’a pas pu être chargée."
+msgstr "Tsy afaka nampidirina ny sarintany."
+
+#, python-format
+msgid "Carte : %(label)s"
+msgstr "Sarintany: %(label)s"
+
+msgid "Touchez la carte à l'endroit de votre boutique : vos clients la verront sur votre page, avec un bouton d'itinéraire."
+msgstr "Tsindrio ny sarintany eo amin'ny toerana misy ny fivarotanao: ho hitan'ny mpanjifanao eo amin'ny pejinao izany, miaraka amin'ny bokotra lalana mankany."
+
+msgid "Touchez la carte à l'endroit de votre cabinet : vos patients la verront sur votre fiche, avec un bouton d'itinéraire."
+msgstr "Tsindrio ny sarintany eo amin'ny toerana misy ny kabinetranao: ho hitan'ny marary eo amin'ny takelakao izany, miaraka amin'ny bokotra lalana mankany."

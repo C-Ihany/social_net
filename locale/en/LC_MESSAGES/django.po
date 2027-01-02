@@ -9673,3 +9673,28 @@ msgstr "This post is not public."
 
 msgid "Page officielle"
 msgstr "Official page"
+
+msgid "Retirer le repère"
+msgstr "Remove the marker"
+
+msgid "Carte : touchez pour placer le repère"
+msgstr "Map: tap to place the marker"
+
+msgid "Repère placé. Vous pouvez le déplacer en touchant la carte."
+msgstr "Marker placed. You can move it by tapping the map."
+
+msgid "Aucun repère : touchez la carte pour en placer un."
+msgstr "No marker: tap the map to place one."
+
+msgid "La carte n’a pas pu être chargée."
+msgstr "The map could not be loaded."
+
+#, python-format
+msgid "Carte : %(label)s"
+msgstr "Map: %(label)s"
+
+msgid "Touchez la carte à l'endroit de votre boutique : vos clients la verront sur votre page, avec un bouton d'itinéraire."
+msgstr "Tap the map where your shop is: your customers will see it on your page, with a directions button."
+
+msgid "Touchez la carte à l'endroit de votre cabinet : vos patients la verront sur votre fiche, avec un bouton d'itinéraire."
+msgstr "Tap the map where your practice is: your patients will see it on your profile, with a directions button."

@@ -57,6 +57,7 @@
                 {% if shop.offers_pickup %}<li><span class="material-icons" aria-hidden="true">storefront</span>{% trans "Retrait en boutique" %}</li>{% endif %}
                 {% if shop.min_order %}<li><span class="material-icons" aria-hidden="true">shopping_basket</span>{% trans "Commande minimum" %} : {{ shop.formatted_min_order }}</li>{% endif %}
             </ul>
+            {% if shop.has_position %}{% include 'snippets/map_view.html' with lat=shop.latitude lng=shop.longitude label=shop.name %}{% endif %}
         </div>
     </header>
 
