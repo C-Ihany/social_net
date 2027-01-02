@@ -97,6 +97,20 @@ class Group(models.Model):
     is_official = models.BooleanField(
         'page officielle', default=False, db_index=True,
         help_text="Ses publications s'affichent dans le fil d'actualité de tous les membres.")
+    # Signature affichée sous chaque publication de la page (bloc à part, pas recopiée dans le texte)
+    post_signature = models.TextField('signature des publications', max_length=300, blank=True, default='')
+
+    def signature_for(self, body):
+        """La signature à afficher sous une publication de la page ; rien si l'auteur
+        l'a déjà écrite à la main dans son texte (anciennes publications)."""
+        signature = (self.post_signature or '').strip()
+        if not self.is_page or not signature:
+            return ''
+        last_line = signature.splitlines()[-1].strip()
+        if last_line and last_line in (body or ''):
+            return ''
+        return signature
+
     stream_url  = models.URLField(
         'adresse du direct', max_length=300, blank=True, default='',
         help_text="Chaîne de télévision ou radio : l'adresse (https) de votre diffusion en direct.")

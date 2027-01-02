@@ -42,7 +42,7 @@ class PageAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at', 'on_site')
     date_hierarchy = 'created_at'
     fields = ('name', 'slug', 'is_official', 'description', 'avatar', 'cover', 'creator', 'category', 'region',
-              'comments_open', 'stream_kind', 'stream_url', 'tz', 'created_at', 'on_site')
+              'comments_open', 'post_signature', 'stream_kind', 'stream_url', 'tz', 'created_at', 'on_site')
     inlines = [GroupMembershipInline, PageProgramInline]
 
     def get_queryset(self, request):

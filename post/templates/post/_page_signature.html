@@ -1,0 +1,15 @@
+{% load i18n static %}{% if signature %}
+<div class="pc-signature">
+    <div class="pc-signature__text">{{ signature|urlize|linebreaksbr }}</div>
+    {% if badges %}
+    <div class="pc-signature__badges">
+        <a href="https://apps.apple.com/app/vazimba/id6846164913" target="_blank" rel="noopener" title="{% trans 'Vazimba sur l’App Store' %}">
+            <img class="pc-signature__apple" src="{% static 'logo/app-store-badge-fr.svg' %}" alt="{% trans 'Télécharger dans l’App Store' %}" width="108" height="34" loading="lazy">
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.vazimba.io" target="_blank" rel="noopener" title="{% trans 'Vazimba sur Google Play' %}">
+            <img class="pc-signature__play" src="{% static 'logo/google-play-badge-fr.png' %}" alt="{% trans 'Disponible sur Google Play' %}" height="50" loading="lazy">
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}

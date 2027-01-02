@@ -143,6 +143,7 @@
     {% if post.has_poll %}{% include 'post/_post_poll.html' %}{% endif %}
     {% include 'post/_post_media.html' %}
     {% include 'post/_post_product.html' %}
+    {% if post.group_id and post.group.post_signature %}{% vz_page_signature post %}{% endif %}
 
     <!-- Reaction summary bar -->
     <div class="pc-reaction-bar" id="reaction-bar-{{ post.id }}"{% if not post.total_reactions %} hidden{% endif %}>

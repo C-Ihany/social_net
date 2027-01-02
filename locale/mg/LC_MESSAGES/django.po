@@ -9777,3 +9777,9 @@ msgstr "Tsindrio ny sarintany eo amin'ny toerana misy ny fivarotanao: ho hitan'n
 
 msgid "Touchez la carte à l'endroit de votre cabinet : vos patients la verront sur votre fiche, avec un bouton d'itinéraire."
 msgstr "Tsindrio ny sarintany eo amin'ny toerana misy ny kabinetranao: ho hitan'ny marary eo amin'ny takelakao izany, miaraka amin'ny bokotra lalana mankany."
+
+msgid "Signature de vos publications (facultatif)"
+msgstr "Sonia amin'ny lahatsoratrao (tsy voatery)"
+
+msgid "Affichée automatiquement sous chacune de vos publications : inutile de la retaper. Laissez vide pour ne rien afficher."
+msgstr "Aseho ho azy eo ambanin'ny lahatsoratrao tsirairay: tsy ilaina soratana indray. Avelao ho foana raha tsy haneho na inona na inona."

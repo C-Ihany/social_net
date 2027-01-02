@@ -9698,3 +9698,9 @@ msgstr "Tap the map where your shop is: your customers will see it on your page,
 
 msgid "Touchez la carte à l'endroit de votre cabinet : vos patients la verront sur votre fiche, avec un bouton d'itinéraire."
 msgstr "Tap the map where your practice is: your patients will see it on your profile, with a directions button."
+
+msgid "Signature de vos publications (facultatif)"
+msgstr "Signature of your posts (optional)"
+
+msgid "Affichée automatiquement sous chacune de vos publications : inutile de la retaper. Laissez vide pour ne rien afficher."
+msgstr "Shown automatically under each of your posts: no need to retype it. Leave empty to show nothing."

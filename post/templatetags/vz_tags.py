@@ -179,3 +179,15 @@ def vz_compact(value):
             txt = ('%.1f' % (n / limit)).rstrip('0').rstrip('.').replace('.', ',')
             return f'{txt}\u00a0{suffix}'
     return str(n)
+
+
+@register.inclusion_tag('post/_page_signature.html', takes_context=True)
+def vz_page_signature(context, post):
+    """Signature de la page sous ses publications ; badges des applications pour la page officielle."""
+    group = getattr(post, 'group', None)
+    signature = group.signature_for(post.body) if group is not None else ''
+    return {
+        'signature': signature,
+        'group': group,
+        'badges': bool(signature) and group.is_official and not context.get('vz_native'),
+    }

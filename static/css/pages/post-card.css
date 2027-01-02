@@ -752,3 +752,16 @@
     border: 1px solid var(--border); border-radius: var(--radius-lg);
     background: var(--btn-bg); color: var(--text-primary);
 }
+
+/* Signature d'une page sous ses publications */
+.pc-signature {
+    margin: .8rem 1.1rem .5rem; padding: .15rem 0 .15rem .8rem;
+    border-left: 3px solid var(--accent);
+    font-size: .86rem; line-height: 1.45; color: var(--text-secondary);
+}
+.pc-signature__text a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.pc-signature__text a:hover { text-decoration: underline; }
+.pc-signature__badges { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .5rem; margin-top: .45rem; }
+.pc-signature__badges a { display: inline-flex; }
+.pc-signature__apple { height: 34px; width: auto; }
+.pc-signature__play { height: 50px; width: auto; margin-left: -8px; }   /* le badge Google a une marge transparente */

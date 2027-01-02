@@ -72,7 +72,7 @@ class PageForm(GroupForm):
 
     class Meta(GroupForm.Meta):
         fields = ['name', 'avatar', 'category', 'region', 'description', 'cover', 'comments_open',
-                  'stream_kind', 'stream_url']
+                  'post_signature', 'stream_kind', 'stream_url']
         widgets = dict(GroupForm.Meta.widgets, **{
             'name': forms.TextInput(attrs={
                 'class': 'gp-input', 'maxlength': 100, 'autofocus': True,
@@ -88,13 +88,15 @@ class PageForm(GroupForm):
             'cover': _('Image de couverture'),
             'avatar': _('Photo de profil de la page'),
             'comments_open': _('Autoriser les commentaires sous mes publications'),
+            'post_signature': _('Signature de vos publications (facultatif)'),
             'stream_kind': _('Télévision ou radio : type de direct (facultatif)'),
             'stream_url': _('Adresse de votre direct (facultatif)'),
         })
         widgets['stream_kind'] = forms.Select(attrs={'class': 'gp-input'})
+        widgets['post_signature'] = forms.Textarea(attrs={'class': 'gp-input', 'rows': 4, 'maxlength': 300})
         widgets['stream_url'] = forms.URLInput(attrs={'class': 'gp-input', 'placeholder': 'https://…', 'maxlength': 300})
         widgets['avatar'] = forms.ClearableFileInput(attrs={'accept': 'image/*'})
-        help_texts = {'avatar': _('La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche.'), 'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.'),
+        help_texts = {'post_signature': _('Affichée automatiquement sous chacune de vos publications : inutile de la retaper. Laissez vide pour ne rien afficher.'), 'avatar': _('La photo qui représente la page, à la place de votre photo personnelle. Sans photo, c’est la vôtre qui s’affiche.'), 'region': _('Le pays où vous exercez, pour que l’on vous trouve plus facilement.'), 'comments_open': _('Décochez pour publier au calme : les abonnés peuvent toujours réagir, mais plus commenter.'),
                       'stream_url': _('Pour une chaîne de télévision ou une radio (catégorie « Télévision & Radio ») : l’adresse en https de votre diffusion. Radio : le flux audio, écouté dans la page. Télévision : le lien de votre direct.')}
 
     def clean_stream_url(self):
