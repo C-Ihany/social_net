@@ -708,3 +708,39 @@ def _pdf_texts(consultation):
     with mock.patch.object(VazimbaPDF, 'cell', cell), mock.patch.object(VazimbaPDF, 'multi_cell', multi_cell):
         data = prescription_pdf(consultation)
     return data, ' | '.join(seen)
+
+
+class VerifiedEmailTests(SanteBase):
+    """Vérifier une fiche envoie un e-mail de félicitations au professionnel."""
+
+    def _boss(self):
+        boss = User.objects.create_superuser(email='chef-sante@test.mg', username='chefsante', password='x12345678')
+        self.client.force_login(boss)
+        return boss
+
+    def test_action_sends_mail_once(self):
+        from django.core import mail
+        self._boss()
+        self.other_pro.is_verified = False
+        self.other_pro.save()
+        url = reverse('admin:sante_practitioner_changelist')
+        data = {'action': 'verify', '_selected_action': [self.other_pro.pk]}
+        self.client.post(url, data)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.other_pro.user.email])
+        self.assertIn('Félicitations', message.subject)
+        self.assertIn(self.other_pro.display_name, message.body)
+        self.assertIn(reverse('sante:horaires'), message.body)
+        self.assertIn('Vazimba SARL', message.body)
+        self.client.post(url, data)                       # déjà vérifiée : pas de second e-mail
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_no_mail_without_real_address(self):
+        from django.core import mail
+        from .services import send_verified_email
+        user = self.other_pro.user
+        user.email = 'x@pola.invalid'
+        user.save()
+        self.assertFalse(send_verified_email(self.other_pro))
+        self.assertEqual(mail.outbox, [])
